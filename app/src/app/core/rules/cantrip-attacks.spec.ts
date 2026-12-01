@@ -64,7 +64,14 @@ describe('cantrip attacks', () => {
       ['quarterstaff', 'longsword', 'dagger'],
     );
     const [ts] = cantripAttacks(sheet, known, attacks);
-    expect(ts.weapons.map((w) => w.name)).toEqual(['Quarterstaff', 'Dagger']);
+    // every weapon is listed; the one without proficiency can't be picked
+    expect(ts.weapons.map((w) => [w.name, w.blocked])).toEqual([
+      ['Quarterstaff', null],
+      ['Longsword', 'notProficient'],
+      ['Dagger', null],
+    ]);
+    // picking it anyway keeps a usable weapon
+    expect(cantripAttacks(sheet, known, attacks, { 'true-strike': 'e1' })[0].weaponId).toBe('e0');
     expect(ts).toMatchObject({
       kind: 'weapon',
       weaponId: 'e0',
@@ -88,7 +95,10 @@ describe('cantrip attacks', () => {
     );
     const [bb, gfb] = cantripAttacks(sheet, known, attacks);
     // only melee weapons; a weapon without proficiency still works (no PB)
-    expect(bb.weapons.map((w) => w.name)).toEqual(['Longsword']);
+    expect(bb.weapons.map((w) => [w.name, w.blocked])).toEqual([
+      ['Longsword', null],
+      ['Longbow', 'notMelee'],
+    ]);
     expect(bb).toMatchObject({
       bonus: 3,
       ability: 'STR',
@@ -117,10 +127,18 @@ describe('cantrip attacks', () => {
     expect(gfb.notes).toContainEqual({ id: 'leapRider', params: { dmg: '4', type: 'fire' } });
   });
 
+  it('a single usable weapon is still listed (the selector always shows)', () => {
+    const { sheet, attacks, known } = setup(['true-strike'], ['dagger']);
+    expect(cantripAttacks(sheet, known, attacks)[0].weapons).toHaveLength(1);
+  });
+
   it('a weapon cantrip with no weapon to use says so', () => {
     const { sheet, attacks, known } = setup(['booming-blade'], ['longbow']);
     const [bb] = cantripAttacks(sheet, known, attacks);
     expect(bb.weaponId).toBeNull();
+    expect(bb.weapons).toEqual([
+      { entryId: 'e0', name: 'Longbow', equipped: true, blocked: 'notMelee' },
+    ]);
     expect(bb.notes).toContainEqual({ id: 'noMeleeWeapon' });
   });
 });

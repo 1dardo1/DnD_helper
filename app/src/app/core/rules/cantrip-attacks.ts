@@ -19,6 +19,8 @@ export interface CantripWeapon {
   /** English name of the weapon. */
   name: string;
   equipped: boolean;
+  /** Why it can't be used: 'notProficient' (True Strike) or 'notMelee' (the Blades); null = it can. */
+  blocked: 'notProficient' | 'notMelee' | null;
 }
 
 /** One line of the cantrips table under the weapon attacks. */
@@ -216,13 +218,16 @@ function weaponCantrip(
   // "make a melee attack with it": a melee weapon; "a weapon with which you have proficiency"
   const melee = /\bmake a melee attack with it\b/i.test(text);
   const proficient = /with which you have proficiency/i.test(spell.components?.material ?? '');
-  const usable = attacks.filter(
-    (a) => !!a.entryId && (!melee || a.reach !== null) && (!proficient || a.proficient),
-  );
-  const weapons: CantripWeapon[] = usable.map((a) => ({
+  // every weapon of the inventory, the ones the spell can't use marked (shown, not hidden)
+  const blockedOf = (a: Attack): CantripWeapon['blocked'] =>
+    melee && a.reach === null ? 'notMelee' : proficient && !a.proficient ? 'notProficient' : null;
+  const inventory = attacks.filter((a) => !!a.entryId);
+  const usable = inventory.filter((a) => !blockedOf(a));
+  const weapons: CantripWeapon[] = inventory.map((a) => ({
     entryId: a.entryId,
     name: a.name,
     equipped: a.equipped,
+    blocked: blockedOf(a),
   }));
   const chosen =
     usable.find((a) => a.entryId === pick) ?? usable.find((a) => a.equipped) ?? usable[0] ?? null;

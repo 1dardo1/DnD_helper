@@ -52,4 +52,6 @@ export const sheetEn = {
   'sheetx.cantrip.note.leapRider': 'another creature within 5 ft of the target: {dmg} {type}',
   'sheetx.cantrip.note.noWeapon': 'no proficient weapon in the inventory',
   'sheetx.cantrip.note.noMeleeWeapon': 'no melee weapon in the inventory',
+  'sheetx.cantrip.blocked.notProficient': 'not proficient',
+  'sheetx.cantrip.blocked.notMelee': 'not a melee weapon',
 } as const;
