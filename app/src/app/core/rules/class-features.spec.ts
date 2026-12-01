@@ -30,7 +30,7 @@ describe('choices inside class features', () => {
     expect(s.proficiencies.armor).not.toContain('Heavy armor');
     expect(s.warnings).toContainEqual({
       key: 'sheet.warn.traitChoiceMissing',
-      params: { trait: 'Divine Order' },
+      params: { trait: 'Divine Order', from: 'class' },
     });
   });
 
@@ -1103,7 +1103,7 @@ describe('subclass choices read from their text: element, domain, patron, tattoo
       expect(p?.pick.from).toEqual(['Bat', 'Butterfly', 'Crane', 'Horse', 'Tortoise']);
       expect(s.warnings).toContainEqual({
         key: 'sheet.warn.traitPickMissing',
-        params: { trait: 'Beast Tattoo' },
+        params: { trait: 'Beast Tattoo', from: 'class' },
       });
     });
     it('Bat and Horse: Blindsight 10 ft, Dancing Lights and Message; nothing of the others', () => {

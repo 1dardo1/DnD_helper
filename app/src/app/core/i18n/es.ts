@@ -1072,6 +1072,16 @@ export const es: Record<keyof typeof en, string> = {
     'Crescendo creativo: crea hasta {n} objetos a la vez con Actuación de creación',
   'combat.note.bardicDamage':
     'Daño bárdico: con un golpe sin armas, {die} + {mod} de daño contundente en vez del normal (no gasta el dado)',
+  'combat.stat.inspiredEclipse':
+    'Eclipse inspirado: al dar Inspiración bárdica, puedes volverte invisible y teletransportarte hasta 30 pies (hasta el inicio de tu siguiente turno, o hasta que ataques, hagas daño o lances un conjuro)',
+  'combat.stat.lunarVitality':
+    'Vitalidad lunar: una vez por turno, cuando un conjuro tuyo restaura PG, + {die} PG y +10 pies de velocidad a esa criatura hasta el final de su siguiente turno',
+  'combat.stat.blessingOfMoonlight':
+    'Bendición de la luz de la luna: al lanzar Rayo de luna, brillas (luz tenue a 5 pies); cada vez que una criatura falla la salvación contra él, otra criatura a menos de 60 pies recupera 2d4 PG',
+  'combat.stat.shadowOfTheNewMoon':
+    'Sombra de la luna nueva: con Eclipse inspirado, la criatura inspirada también se vuelve invisible y puede teletransportarse hasta 30 pies con su reacción',
+  'combat.stat.vibranceOfTheFullMoon':
+    'Fulgor de la luna llena: con Vitalidad lunar, tira 1d6 en vez de gastar un dado de Inspiración bárdica',
   'combat.stat.balmOfPeace':
     'Bálsamo de paz: 2d6 {mod} PG a cada criatura a menos de 5 pies de tu movimiento',
   'combat.note.pullOfDeath':

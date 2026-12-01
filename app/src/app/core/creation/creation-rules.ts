@@ -731,13 +731,16 @@ export function review(ch: Character, ctx: ReviewContext): StepNotes {
     );
   // a species/variant trait whose text embeds its own choice (a lineage, a reprint's internal
   // tribe/creed...) and nothing picked for it yet (core/rules/trait-choices.ts).
-  for (const w of ctx.sheet?.warnings ?? [])
+  // Class and subclass features (Divine Order, Primal Lore...) are chosen in the Choices step.
+  for (const w of ctx.sheet?.warnings ?? []) {
+    const step: Step = w.params?.['from'] === 'class' ? 'choices' : 'species';
     if (w.key === 'sheet.warn.traitChoiceMissing')
-      miss('species', 'create.missing.traitChoice', { trait: w.params!['trait'] });
+      miss(step, 'create.missing.traitChoice', { trait: w.params!['trait'] });
     else if (w.key === 'sheet.warn.traitPickMissing')
-      miss('species', 'create.missing.traitPick', { trait: w.params!['trait'] });
+      miss(step, 'create.missing.traitPick', { trait: w.params!['trait'] });
     else if (w.key === 'sheet.warn.speciesAbilityMissing')
       miss('species', 'create.missing.speciesAbility', { trait: w.params!['trait'] });
+  }
   if (ctx.species && ctx.species.size.length > 1 && !ch.size)
     miss('species', 'create.missing.size');
   const chosen = ch.choices.languages;

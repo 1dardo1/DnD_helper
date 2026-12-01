@@ -1381,12 +1381,12 @@
       {
         "name": "Conocimiento primigenio",
         "level": 3,
-        "description": "Aprendes druida y un truco de la lista de conjuros Druida. Cuenta como un conjuro Bardo para ti, pero no cuenta para la cantidad de trucos que conoces. Siempre que ganes un nivel Bardo, puedes reemplazar este truco con otro truco de tu elección de la lista de conjuros Druida.\n\nAdemás, elige una de las siguientes habilidades: Manejo de animales, Perspicacia, Medicina, Naturaleza, Percepción o Supervivencia. Tienes competencia en esa habilidad."
+        "description": "Aprendes druídico y un truco de la lista de conjuros Druida. Cuenta como un conjuro Bardo para ti, pero no cuenta para la cantidad de trucos que conoces. Siempre que ganes un nivel Bardo, puedes reemplazar este truco con otro truco de tu elección de la lista de conjuros Druida.\n\nAdemás, elige una de las siguientes habilidades: Manejo de animales, Perspicacia, Medicina, Naturaleza, Percepción o Supervivencia. Tienes competencia en esa habilidad."
       },
       {
         "name": "Bendición de la luz de la luna",
         "level": 6,
-        "description": "Siempre tienes preparado el conjuro Rayo de Luna.\n\nCuando lanzas Moonbeam, puedes modificar el conjuro para que brille levemente mientras el conjuro está activo. Mientras brillas, arrojas Luz tenue a 5 pies, y cada vez que una criatura falla su tirada de salvación contra los efectos de este Rayo de luna, otra criatura de tu elección que puedas ver a 60 pies de ti recupera 2d4 puntos de golpe.\n\nUna vez que uses esta función para modificar un lanzamiento de Moonbeam, no podrás volver a usarla hasta que termines un descanso largo."
+        "description": "Siempre tienes preparado el conjuro Rayo de Luna.\n\nCuando lanzas Rayo de luna, puedes modificar el conjuro para que brille levemente mientras el conjuro está activo. Mientras brillas, arrojas Luz tenue a 5 pies, y cada vez que una criatura falla su tirada de salvación contra los efectos de este Rayo de luna, otra criatura de tu elección que puedas ver a 60 pies de ti recupera 2d4 puntos de golpe.\n\nUna vez que uses esta función para modificar un lanzamiento de Rayo de luna, no podrás volver a usarla hasta que termines un descanso largo."
       },
       {
         "name": "El esplendor del atardecer",
@@ -3528,7 +3528,7 @@
         "spells": [
           "Faerie Fire",
           "Sleep",
-          "Moonbeam",
+          "Rayo de luna",
           "See Invisibility"
         ]
       },
@@ -4165,7 +4165,7 @@
         "classLevel": 3,
         "spells": [
           "Cure Wounds",
-          "Moonbeam",
+          "Rayo de luna",
           "Starry Wisp"
         ]
       },
@@ -7139,7 +7139,7 @@
         "classLevel": 5,
         "spells": [
           "Misty Step",
-          "Moonbeam"
+          "Rayo de luna"
         ]
       },
       {
@@ -7466,7 +7466,7 @@
       {
         "classLevel": 5,
         "spells": [
-          "Moonbeam",
+          "Rayo de luna",
           "See Invisibility"
         ]
       },

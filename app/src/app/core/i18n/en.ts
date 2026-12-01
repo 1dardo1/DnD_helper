@@ -1056,6 +1056,16 @@ export const en = {
     'Creative Crescendo: create up to {n} items at once with Performance of Creation',
   'combat.note.bardicDamage':
     "Bardic Damage: on an Unarmed Strike, {die} + {mod} Bludgeoning damage instead of the strike's normal damage (doesn't expend the die)",
+  'combat.stat.inspiredEclipse':
+    'Inspired Eclipse: when you give Bardic Inspiration, you can also turn Invisible and teleport up to 30 feet (until the start of your next turn, or until you attack, deal damage or cast a spell)',
+  'combat.stat.lunarVitality':
+    'Lunar Vitality: once per turn, when a spell of yours restores Hit Points, + {die} HP and +10 feet Speed to that creature until the end of its next turn',
+  'combat.stat.blessingOfMoonlight':
+    'Blessing of Moonlight: when you cast Moonbeam, you glow (Dim Light 5 feet); each time a creature fails its save against it, another creature within 60 feet regains 2d4 HP',
+  'combat.stat.shadowOfTheNewMoon':
+    'Shadow of the New Moon: with Inspired Eclipse, the creature you inspire also turns Invisible and can teleport up to 30 feet with its Reaction',
+  'combat.stat.vibranceOfTheFullMoon':
+    'Vibrance of the Full Moon: on Lunar Vitality, roll 1d6 instead of expending a Bardic Inspiration die',
   'combat.stat.balmOfPeace':
     'Balm of Peace: 2d6 {mod} HP to each creature you move within 5 feet of',
   'combat.note.pullOfDeath':

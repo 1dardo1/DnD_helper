@@ -158,11 +158,15 @@ export function computeSheet(ch: Character, data: RulesData): Sheet {
   const classViews = classFeatureViews(classes, ch.choices, data.subclasses);
   const classPicked = speciesGains(classViews);
   const classView = new Map(classViews.map((v) => [`${v.owner.id}|${v.trait.name}`, v]));
+  // (`from: 'class'`: the creation wizard asks for them in its Choices step, not in Species)
   for (const v of classViews)
     if (v.choiceMissing)
-      warnings.push({ key: 'sheet.warn.traitChoiceMissing', params: { trait: v.trait.name } });
+      warnings.push({
+        key: 'sheet.warn.traitChoiceMissing',
+        params: { trait: v.trait.name, from: 'class' },
+      });
   for (const trait of classPicked.missing)
-    warnings.push({ key: 'sheet.warn.traitPickMissing', params: { trait } });
+    warnings.push({ key: 'sheet.warn.traitPickMissing', params: { trait, from: 'class' } });
   for (const f of features) {
     if (f.source.type !== 'class' && f.source.type !== 'subclass') continue;
     const v = classView.get(`${f.source.id}|${f.name}`);
