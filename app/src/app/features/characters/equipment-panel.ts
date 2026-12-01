@@ -31,13 +31,15 @@ import {
 } from '../../core/characters/magic-base';
 import { CompendiumService } from '../../core/compendium/compendium.service';
 import { DataNamePipe, DataTextService } from '../../core/i18n/data-text.service';
-import { TermPipe } from '../../core/i18n/glossary';
+import { PhrasePipe, TermPipe, term } from '../../core/i18n/glossary';
 import { I18nService, TranslatePipe } from '../../core/i18n/i18n.service';
 import { STATES_TEXTS } from '../../core/i18n/states.es';
 import { ActiveStateId, stateOn } from '../../core/rules/active-states';
 import { Character, Coins, InventoryEntry } from '../../core/models/character';
 import { Item, Spell } from '../../core/models/compendium';
 import { attacksFor, proficientWith } from '../../core/rules/attacks';
+import { cantripAttacks, knownCantrips } from '../../core/rules/cantrip-attacks';
+import { RulesDataService } from '../../core/rules/rules-data.service';
 import { Sheet } from '../../core/rules/sheet';
 import {
   addSpellItem,
@@ -57,7 +59,7 @@ import { normalise, rankName } from '../compendium/compendium-search';
 /** Attacks with the carried weapons, and the inventory (add, equip, remove). */
 @Component({
   selector: 'app-equipment-panel',
-  imports: [RouterLink, TranslatePipe, TermPipe, DataNamePipe, SpellItemPicker],
+  imports: [RouterLink, TranslatePipe, TermPipe, PhrasePipe, DataNamePipe, SpellItemPicker],
   templateUrl: './equipment-panel.html',
   styleUrl: './equipment-panel.scss',
 })
@@ -71,6 +73,7 @@ export class EquipmentPanel {
   private readonly compendium = inject(CompendiumService);
   private readonly dataText = inject(DataTextService);
   private readonly i18n = inject(I18nService);
+  private readonly rules = inject(RulesDataService);
 
   private readonly items = resource({
     loader: async () => {
@@ -141,6 +144,28 @@ export class EquipmentPanel {
     const inv = displayOrder(this.character().inventory);
     return attacksFor(this.sheet(), v ? weaponEntriesOf(inv, v.byId) : []);
   });
+
+  // -- Cantrips that attack (under the weapons): spell attacks, saves, and weapon cantrips --------
+  private readonly rulesData = resource({ loader: () => this.rules.load() });
+  /** Weapon picked for True Strike, Booming Blade... by spell id (this screen only). */
+  private readonly cantripWeapons = signal<Record<string, string>>({});
+  protected readonly cantrips = computed(() => {
+    const v = this.items.value();
+    const r = this.rulesData.value();
+    if (!v || !r) return [];
+    const known = knownCantrips(this.sheet(), this.character(), r, v.spells);
+    return cantripAttacks(this.sheet(), known, this.attacks(), this.cantripWeapons());
+  });
+
+  protected pickCantripWeapon(spellId: string, entryId: string): void {
+    this.cantripWeapons.update((m) => ({ ...m, [spellId]: entryId }));
+  }
+
+  /** Parameters of a cantrip note, with the damage type in the UI language. */
+  protected termParams(params?: Record<string, string | number>) {
+    if (!params || typeof params['type'] !== 'string') return params;
+    return { ...params, type: term(this.i18n.language(), 'damage', params['type']) };
+  }
 
   // -- Weapon Mastery (Barbarian, Fighter, Paladin, Ranger, Rogue) --------------------------
   // Change this choice freely: every one of the five classes lets the player re-pick on a Long

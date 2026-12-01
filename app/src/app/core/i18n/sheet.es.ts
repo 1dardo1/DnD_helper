@@ -37,4 +37,17 @@ export const sheetEs: Record<keyof typeof sheetEn, string> = {
   'sheetx.conc.lost.hp': 'Quedas a 0 PG: pierdes la concentración en {spell}.',
   'sheetx.conc.lost.condition': 'Tu estado rompe la concentración en {spell}.',
   'sheetx.conc.lost.rest': 'El descanso termina tu concentración en {spell}.',
+  'sheetx.cantrip.title': 'Trucos de ataque',
+  'sheetx.cantrip.spell': 'Truco',
+  'sheetx.cantrip.with': 'con',
+  'sheetx.cantrip.dc': 'CD {dc}',
+  'sheetx.cantrip.note.beams': '{n} rayos (una tirada de ataque cada uno)',
+  'sheetx.cantrip.note.anyType': 'tipo de daño a tu elección',
+  'sheetx.cantrip.note.altDamage': '{dmg} si al objetivo le faltan puntos de golpe',
+  'sheetx.cantrip.note.orType': 'el daño puede ser {type} o el del arma',
+  'sheetx.cantrip.note.moveRider':
+    'si se mueve voluntariamente {ft} pies o más antes de tu próximo turno: {dmg} {type}',
+  'sheetx.cantrip.note.leapRider': 'otra criatura a 5 pies del objetivo: {dmg} {type}',
+  'sheetx.cantrip.note.noWeapon': 'no hay en el inventario un arma con la que seas competente',
+  'sheetx.cantrip.note.noMeleeWeapon': 'no hay arma cuerpo a cuerpo en el inventario',
 };

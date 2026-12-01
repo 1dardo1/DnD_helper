@@ -24,13 +24,10 @@ function rulesData(): RulesData {
   };
 }
 
-// A protected character (saved with a password: `lock` + `enc`) cannot be read here: its tests
-// are skipped instead of failing.
-function loadCharacter(file: string): Character | null {
-  const raw = JSON.parse(readFileSync(join(root, 'characters', file), 'utf8'));
-  return 'enc' in raw ? null : normalizeCharacter(raw);
+/** Test characters (app/src/testing): invented, since real ones can be saved protected. */
+function loadCharacter(file: string): Character {
+  return normalizeCharacter(JSON.parse(readFileSync(join(root, 'app/src/testing', file), 'utf8')))!;
 }
-const oren = loadCharacter('oren-bianic-1793811890281.json');
 
 describe('fold / matchesQuery', () => {
   it('ignores case, accents and extra spaces', () => {
@@ -46,9 +43,8 @@ describe('fold / matchesQuery', () => {
   });
 });
 
-describe.skipIf(!oren)('filterGroups on a real sheet (Oren, Artificer 3 / Warlock 1)', () => {
-  if (!oren) return;
-  const sheet = computeSheet(oren, rulesData());
+describe('filterGroups on a real sheet (Artificer 3 / Warlock 1)', () => {
+  const sheet = computeSheet(loadCharacter('artificer-warlock.json'), rulesData());
   const groups = (() => {
     const map = new Map<string, SheetFeature[]>();
     for (const f of sheet.features) {

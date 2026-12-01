@@ -39,4 +39,17 @@ export const sheetEn = {
   'sheetx.conc.lost.hp': 'You drop to 0 HP: your concentration on {spell} ends.',
   'sheetx.conc.lost.condition': 'Your condition breaks your concentration on {spell}.',
   'sheetx.conc.lost.rest': 'The rest ends your concentration on {spell}.',
+  'sheetx.cantrip.title': 'Attack cantrips',
+  'sheetx.cantrip.spell': 'Cantrip',
+  'sheetx.cantrip.with': 'with',
+  'sheetx.cantrip.dc': 'DC {dc}',
+  'sheetx.cantrip.note.beams': '{n} beams (one attack roll each)',
+  'sheetx.cantrip.note.anyType': 'damage type of your choice',
+  'sheetx.cantrip.note.altDamage': '{dmg} if the target is missing Hit Points',
+  'sheetx.cantrip.note.orType': "the damage can be {type} or the weapon's type",
+  'sheetx.cantrip.note.moveRider':
+    'if it willingly moves {ft} ft or more before your next turn: {dmg} {type}',
+  'sheetx.cantrip.note.leapRider': 'another creature within 5 ft of the target: {dmg} {type}',
+  'sheetx.cantrip.note.noWeapon': 'no proficient weapon in the inventory',
+  'sheetx.cantrip.note.noMeleeWeapon': 'no melee weapon in the inventory',
 } as const;
