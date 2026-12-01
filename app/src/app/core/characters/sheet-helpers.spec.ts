@@ -24,8 +24,9 @@ function rulesData(): RulesData {
   };
 }
 
+/** Test characters (app/src/testing): invented, since real ones can be saved protected. */
 function loadCharacter(file: string): Character {
-  return normalizeCharacter(JSON.parse(readFileSync(join(root, 'characters', file), 'utf8')))!;
+  return normalizeCharacter(JSON.parse(readFileSync(join(root, 'app/src/testing', file), 'utf8')))!;
 }
 
 describe('fold / matchesQuery', () => {
@@ -42,8 +43,8 @@ describe('fold / matchesQuery', () => {
   });
 });
 
-describe('filterGroups on a real sheet (Oren, Artificer 3 / Warlock 1)', () => {
-  const sheet = computeSheet(loadCharacter('oren-bianic-1793811890281.json'), rulesData());
+describe('filterGroups on a real sheet (Artificer 3 / Warlock 1)', () => {
+  const sheet = computeSheet(loadCharacter('artificer-warlock.json'), rulesData());
   const groups = (() => {
     const map = new Map<string, SheetFeature[]>();
     for (const f of sheet.features) {

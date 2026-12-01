@@ -10,7 +10,7 @@ import { PdfSource, buildSheetPdfInput } from './sheet-pdf-input';
 
 /**
  * These tests go through the real pipeline: real class/item/option data, the real character of a
- * multiclass Artificer/Warlock (characters/oren-bianic-*.json), computeSheet, buildSheetPdfInput and
+ * multiclass Artificer/Warlock (app/src/testing/artificer-warlock.json, invented), computeSheet, buildSheetPdfInput and
  * composeSheetPdf — the same path the app's PDF export takes, with `t`/`shortName`/`text` as the
  * identity (no translation) so assertions can check for the English book text directly.
  */
@@ -35,8 +35,9 @@ const spells = read<Spell>('spells.json');
 
 const measure: Measure = (text, size, bold) => text.length * size * (bold ? 0.55 : 0.5);
 
+/** Test characters (app/src/testing): invented, since real ones can be saved protected. */
 function loadCharacter(file: string): Character {
-  return normalizeCharacter(JSON.parse(readFileSync(join(root, 'characters', file), 'utf8')))!;
+  return normalizeCharacter(JSON.parse(readFileSync(join(root, 'app/src/testing', file), 'utf8')))!;
 }
 
 function source(ch: Character, rules: RulesData): PdfSource {
@@ -58,13 +59,13 @@ const texts = (pages: { ops: PdfOp[] }[]) =>
 
 describe('Replicate Magic Item: the plan reference table never reaches the PDF', () => {
   const rules = rulesData();
-  const ch = loadCharacter('oren-bianic-1793811890281.json');
+  const ch = loadCharacter('artificer-warlock.json');
   const input = buildSheetPdfInput(source(ch, rules));
   const pages = composeSheetPdf(input, measure);
   const all = texts(pages).join('\n');
 
   it('drops the book table of every possible plan, at every level bracket', () => {
-    // plans Oren does not know, from the level 2+, 6+, 10+ and 14+ tables (and only there — some
+    // plans the character does not know, from the level 2+, 6+, 10+ and 14+ tables (and only there — some
     // plan names, like Bag of Holding, are also recommended in the feature's own prose, which the
     // generic strip must not touch, so this list avoids those)
     for (const name of [
@@ -90,7 +91,7 @@ describe('Replicate Magic Item: the plan reference table never reaches the PDF',
     const feature = input.features.find((f) => f.name === 'Replicate Magical Item')!;
     expect(feature).toBeTruthy();
     expect(feature.text).toContain('pdf.knownPlans');
-    // Oren's choices.options: alchemy-jug, common:cast-off-armor, repeating-shot, goggles-of-night
+    // The choices.options: alchemy-jug, common:cast-off-armor, repeating-shot, goggles-of-night
     for (const name of ['Alchemy Jug', 'Cast-Off Armor', 'Repeating Shot', 'Goggles of Night']) {
       expect(feature.text).toContain(name);
     }
@@ -100,7 +101,7 @@ describe('Replicate Magic Item: the plan reference table never reaches the PDF',
 describe('stripReferenceTables: general, and conservative', () => {
   it('leaves a book table that is not a Yes/No reference list untouched', () => {
     const rules = rulesData();
-    const ch = loadCharacter('oren-bianic-1793811890281.json');
+    const ch = loadCharacter('artificer-warlock.json');
     const input = buildSheetPdfInput(source(ch, rules));
     // Tinker's Magic has its own long table (a plain item list, no boolean column): kept whole
     const tinker = input.features.find((f) => f.name === "Tinker's Magic");
@@ -112,7 +113,7 @@ describe('stripReferenceTables: general, and conservative', () => {
 
 describe('spellcasting: several casters get their own section, not one mixed table', () => {
   const rules = rulesData();
-  const ch = loadCharacter('oren-bianic-1793811890281.json');
+  const ch = loadCharacter('artificer-warlock.json');
   const input = buildSheetPdfInput(source(ch, rules));
 
   const isHeader = (r: PdfSpellRow): r is { header: string } => 'header' in r;

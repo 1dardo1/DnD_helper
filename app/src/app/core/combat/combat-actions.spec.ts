@@ -1,6 +1,7 @@
 import kassRaw from '../../../../../characters/kassasdin-1793879600138.json';
 import kriugRaw from '../../../../../characters/kriug-1793958485566.json';
-import orenRaw from '../../../../../characters/oren-bianic-1793811890281.json';
+// an invented Artificer 3 (Artillerist) / Warlock 1: real characters can be saved protected
+import casterRaw from '../../../testing/artificer-warlock.json';
 import esSubclasses from '../../../../../data/es/subclasses.json';
 import monstersRaw from '../../../../../data/monsters.json';
 import rulesRaw from '../../../../../data/rules.json';
@@ -138,8 +139,8 @@ describe('combatRows of real characters', () => {
     expect(find(rows, 'generic:actions/unarmed-strike/shove@attack')).toBeTruthy();
   });
 
-  it('Oren (Artificer/Warlock): spells by casting time, slots, cannon among the creatures', () => {
-    const { rows } = rowsOf(normalizeCharacter(orenRaw)!);
+  it('Artificer 3 / Warlock 1: spells by casting time, slots, cannon among the creatures', () => {
+    const { rows } = rowsOf(normalizeCharacter(casterRaw)!);
     expect(find(rows, 'spell:shield')).toMatchObject({ kind: 'reaction', section: 'spellsSlot' });
     expect(find(rows, 'spell:mind-sliver')).toMatchObject({
       kind: 'action',
@@ -174,7 +175,7 @@ describe('combatRows of real characters', () => {
   });
 
   it('every column keeps the order of the sections; cantrips before leveled spells', () => {
-    const { rows } = rowsOf(normalizeCharacter(orenRaw)!);
+    const { rows } = rowsOf(normalizeCharacter(casterRaw)!);
     for (const kind of ['action', 'bonus', 'reaction'] as const) {
       const secs = sectionsOf(rows, kind).map((s) => SECTIONS.indexOf(s.section));
       expect(secs).toEqual([...secs].sort((a, b) => a - b));
@@ -194,7 +195,7 @@ describe('combatRows of real characters', () => {
 
   it('every name, section and line text has its UI text', () => {
     const keys = new Set([...Object.keys(en), ...Object.keys(combatEn)]);
-    for (const raw of [kriugRaw, orenRaw, kassRaw]) {
+    for (const raw of [kriugRaw, casterRaw, kassRaw]) {
       for (const r of rowsOf(normalizeCharacter(raw)!).rows) {
         if (r.nameKey) expect(keys.has(r.nameKey), r.nameKey).toBe(true);
         expect(keys.has(`combat.sec.${r.section}`)).toBe(true);
@@ -251,7 +252,7 @@ describe('numbers', () => {
 });
 
 describe('spending', () => {
-  const ch = normalizeCharacter(orenRaw)!;
+  const ch = normalizeCharacter(casterRaw)!;
   const sheet = computeSheet(ch, REAL);
   const clean = {
     ...ch.state,
