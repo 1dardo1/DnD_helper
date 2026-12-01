@@ -28,6 +28,7 @@ export const foldersEn = {
   'folderLock.wrong': 'Wrong password.',
   'folderLock.working': 'Working…',
   'folderLock.ok': 'Accept',
+  'folderLock.remember': 'Remember on this device (don’t ask again)',
   'folderLock.cancel': 'Cancel',
   'folderLock.lockedOption': '{folder} (locked)',
 };

@@ -1,7 +1,8 @@
-import { Injectable, computed, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 
 import { ConflictError, DataSource } from '../data/data-source';
 import { Character } from '../models/character';
+import { LocalDb } from '../storage/local-db';
 import {
   FOLDER_LOCKS_PATH,
   FolderKey,
@@ -18,6 +19,12 @@ import {
 
 const CACHE_KEY = 'dnd-helper.folderLocks';
 
+/** A folder key remembered on this device (a non-extractable CryptoKey, never the password). */
+interface StoredFolderKey extends FolderKey {
+  kind: 'folder-key';
+}
+const storedKeyId = (salt: string) => `folder:${salt}`;
+
 interface Cache {
   locks: FolderLock[];
   /** Sha of folders/locks.json the local list is based on (null: never read/written). */
@@ -30,14 +37,36 @@ interface Cache {
 
 /**
  * Which folders have a password (synchronised through folders/locks.json, so every device asks
- * for it) and which ones are open in this session. The keys only live in memory: reloading the
- * app closes every folder again.
+ * for it) and which ones are open on this device. A key lives in memory for the session or, when
+ * the user asks to remember it, in IndexedDB as a non-extractable CryptoKey (as the DM's keys,
+ * encounter-vault.service.ts): the folder then stays open after reloading, until "Lock".
  */
 @Injectable({ providedIn: 'root' })
 export class FolderLockService {
+  private readonly db = inject(LocalDb);
   private readonly cache = signal<Cache>(loadCache());
-  /** Keys of the folders opened in this session, by lock id (salt). */
+  /** Keys of the folders open on this device, by lock id (salt). */
   private readonly keys = signal<ReadonlyMap<string, FolderKey>>(new Map());
+  private loaded?: Promise<void>;
+
+  /** Brings the keys remembered on this device; isLocked() is only final after it. */
+  ready(): Promise<void> {
+    this.loaded ??= this.db
+      .getAll<StoredFolderKey | { kind?: unknown }>('keys')
+      .then((items) => {
+        const found = new Map<string, FolderKey>();
+        for (const item of items) {
+          if (item?.kind === 'folder-key' && 'key' in item && item.key) {
+            found.set(item.id, { id: item.id, key: item.key });
+          }
+        }
+        this.keys.update((m) => new Map([...found, ...m]));
+      })
+      .catch(() => {
+        // no IndexedDB: only this session's keys
+      });
+    return this.loaded;
+  }
 
   readonly locks = computed(() => this.cache().locks);
 
@@ -62,13 +91,16 @@ export class FolderLockService {
     return !this.isLocked(c.folder);
   }
 
-  /** Tries the password; true (and the folder stays open this session) if it's right. */
-  async unlock(folder: string, password: string): Promise<boolean> {
+  /**
+   * Tries the password; true if it's right: the folder stays open this session, or on this device
+   * (also after reloading) with `remember`.
+   */
+  async unlock(folder: string, password: string, remember = false): Promise<boolean> {
     const lock = this.lockOf(folder);
     if (!lock) return true;
     const key = await unlockLock(lock, password);
     if (!key) return false;
-    this.keys.update((m) => new Map(m).set(key.id, key));
+    await this.addKey(key, remember);
     return true;
   }
 
@@ -76,25 +108,45 @@ export class FolderLockService {
   relock(folder: string): void {
     const lock = this.lockOf(folder);
     if (!lock) return;
+    this.forgetKey(lock.salt);
+  }
+
+  private async addKey(key: FolderKey, remember: boolean): Promise<void> {
+    await this.ready();
+    this.keys.update((m) => new Map(m).set(key.id, key));
+    if (!remember) return;
+    try {
+      await this.db.put<StoredFolderKey>('keys', storedKeyId(key.id), {
+        kind: 'folder-key',
+        id: key.id,
+        key: key.key,
+      });
+    } catch {
+      // a browser that can't store keys: open for this session only
+    }
+  }
+
+  private forgetKey(salt: string): void {
     this.keys.update((m) => {
       const next = new Map(m);
-      next.delete(lock.salt);
+      next.delete(salt);
       return next;
     });
+    this.db.delete('keys', storedKeyId(salt)).catch(() => undefined);
   }
 
   /**
    * Puts a password on the folder (or changes it: the folder must be open). The characters inside
    * must be uploaded again to be encrypted with the new key: the caller marks them.
    */
-  async setPassword(folder: string, password: string): Promise<void> {
+  async setPassword(folder: string, password: string, remember = false): Promise<void> {
     const name = folder.trim();
     const old = this.lockOf(name);
     if (old && this.isLocked(name)) throw new Error('locked');
     const { lock, key } = await createLock(name, password);
     // the old key stays known this session: files still encrypted with it can be read until
     // they are uploaded again with the new one
-    this.keys.update((m) => new Map(m).set(key.id, key));
+    await this.addKey(key, remember);
     this.save([...this.locks().filter((l) => l.folder !== name), lock], [name]);
   }
 
@@ -103,6 +155,7 @@ export class FolderLockService {
     const lock = this.lockOf(folder);
     if (!lock) return;
     if (this.isLocked(folder)) throw new Error('locked');
+    this.db.delete('keys', storedKeyId(lock.salt)).catch(() => undefined);
     this.save(
       this.locks().filter((l) => l !== lock),
       [lock.folder],
@@ -126,6 +179,7 @@ export class FolderLockService {
    * password. null: the folder is protected but closed, so it can't be written now (stays pending).
    */
   async encode(c: Character): Promise<unknown | null> {
+    await this.ready();
     const lock = this.lockOf(c.folder);
     if (!lock) return c;
     const key = this.keys().get(lock.salt);
@@ -138,6 +192,7 @@ export class FolderLockService {
    */
   async decode(content: unknown): Promise<Character | 'locked' | null> {
     if (!isSealedCharacterFile(content)) return null;
+    await this.ready();
     return this.open(content);
   }
 

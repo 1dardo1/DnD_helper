@@ -55,6 +55,16 @@ export type FolderPasswordMode = 'unlock' | 'set' | 'change' | 'remove';
             />
           </label>
         }
+        @if (mode() !== 'remove') {
+          <label class="remember">
+            <input
+              type="checkbox"
+              [checked]="remember()"
+              (change)="remember.set($any($event.target).checked)"
+            />
+            {{ 'folderLock.remember' | t }}
+          </label>
+        }
         @if (error()) {
           <p role="alert" class="error">{{ error()! | t: { n: min } }}</p>
         }
@@ -90,6 +100,11 @@ export type FolderPasswordMode = 'unlock' | 'set' | 'change' | 'remove';
       display: grid;
       gap: var(--space-1);
     }
+    label.remember {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+    }
     .explain {
       margin: 0;
       font-size: var(--fs-sm);
@@ -123,6 +138,8 @@ export class FolderPasswordDialog {
   protected readonly repeat = signal('');
   protected readonly error = signal<string | null>(null);
   protected readonly busy = signal(false);
+  /** Keep the folder open on this device after reloading (until "Lock"). */
+  protected readonly remember = signal(true);
 
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
   private readonly first = viewChild.required<ElementRef<HTMLInputElement>>('first');
@@ -157,7 +174,7 @@ export class FolderPasswordDialog {
     try {
       switch (this.mode()) {
         case 'unlock':
-          if (!(await this.locks.unlock(folder, password)))
+          if (!(await this.locks.unlock(folder, password, this.remember())))
             return this.error.set('folderLock.wrong');
           // the folder's characters that are only in the repo can be read now
           void this.sync.sync();
@@ -167,7 +184,7 @@ export class FolderPasswordDialog {
           // first bring every character of the folder (encrypted with the old key, if any), so all
           // of them get the new one
           await this.sync.sync();
-          await this.locks.setPassword(folder, password);
+          await this.locks.setPassword(folder, password, this.remember());
           await this.store.reupload(folder);
           void this.sync.sync();
           break;

@@ -27,6 +27,7 @@ export const foldersEs: Record<FoldersKey, string> = {
   'folderLock.wrong': 'Contraseña incorrecta.',
   'folderLock.working': 'Un momento…',
   'folderLock.ok': 'Aceptar',
+  'folderLock.remember': 'Recordar en este dispositivo (no volver a pedirla)',
   'folderLock.cancel': 'Cancelar',
   'folderLock.lockedOption': '{folder} (bloqueada)',
 };
