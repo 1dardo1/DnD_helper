@@ -50,4 +50,6 @@ export const sheetEs: Record<keyof typeof sheetEn, string> = {
   'sheetx.cantrip.note.leapRider': 'otra criatura a 5 pies del objetivo: {dmg} {type}',
   'sheetx.cantrip.note.noWeapon': 'no hay en el inventario un arma con la que seas competente',
   'sheetx.cantrip.note.noMeleeWeapon': 'no hay arma cuerpo a cuerpo en el inventario',
+  'sheetx.cantrip.blocked.notProficient': 'sin competencia',
+  'sheetx.cantrip.blocked.notMelee': 'no es cuerpo a cuerpo',
 };

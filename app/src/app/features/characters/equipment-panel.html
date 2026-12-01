@@ -97,26 +97,31 @@
               <tr [attr.data-spell]="c.id">
                 <td class="weapon">
                   <strong>{{ c.name | dataName: true }}</strong>
-                  @if (c.weapons.length > 1) {
+                  @if (c.weapons.length) {
                     <label class="cantrip-weapon">
                       <span>{{ 'sheetx.cantrip.with' | t }}</span>
                       <select
                         [value]="c.weaponId"
                         (change)="pickCantripWeapon(c.id, $any($event.target).value)"
                       >
+                        @if (!c.weaponId) {
+                          <option value="" disabled selected>—</option>
+                        }
                         @for (w of c.weapons; track w.entryId) {
-                          <option [value]="w.entryId" [selected]="w.entryId === c.weaponId">
+                          <option
+                            [value]="w.entryId"
+                            [selected]="w.entryId === c.weaponId"
+                            [disabled]="!!w.blocked"
+                          >
                             {{ w.name | dataName: true
-                            }}{{ w.equipped ? '' : ' · ' + ('sheet.notEquipped' | t) }}
+                            }}{{ w.equipped ? '' : ' · ' + ('sheet.notEquipped' | t)
+                            }}{{
+                              w.blocked ? ' · ' + ('sheetx.cantrip.blocked.' + w.blocked | t) : ''
+                            }}
                           </option>
                         }
                       </select>
                     </label>
-                  } @else if (c.weapons.length === 1) {
-                    <small>
-                      ({{ 'sheetx.cantrip.with' | t }}
-                      {{ c.weapons[0].name | dataName: true }})</small
-                    >
                   }
                 </td>
                 <td class="hit">
