@@ -79,7 +79,7 @@ const hero = (name: string, folder: string | null): Character => ({
   folder,
 });
 
-/** A device: its own local database, store and folder locks (keys live only in memory). */
+/** A device: its own local database, store and folder locks. Same `memory` = the app reloaded. */
 function device(memory = new MemoryDb()) {
   TestBed.resetTestingModule();
   TestBed.configureTestingModule({ providers: [{ provide: LocalDb, useValue: memory }] });
@@ -236,5 +236,39 @@ describe('folders with a password, end to end', () => {
         .map((l) => l.folder)
         .sort(),
     ).toEqual(['Dos', 'Uno']);
+  });
+  it('a remembered password keeps the folder open after reloading, until "Lock"', async () => {
+    const memory = new MemoryDb();
+    const a = device(memory);
+    await a.locks.setPassword('Pruebas', PASSWORD, true);
+    expect(a.locks.isLocked('Pruebas')).toBe(false);
+
+    const reloaded = device(memory);
+    await reloaded.locks.ready();
+    expect(reloaded.locks.isLocked('Pruebas')).toBe(false);
+    // only the key is kept, never the password
+    expect(JSON.stringify(await memory.getAll('keys'))).not.toContain(PASSWORD);
+
+    reloaded.locks.relock('Pruebas');
+    const again = device(memory);
+    await again.locks.ready();
+    expect(again.locks.isLocked('Pruebas')).toBe(true);
+    expect(await again.locks.unlock('Pruebas', PASSWORD, true)).toBe(true);
+    const last = device(memory);
+    await last.locks.ready();
+    expect(last.locks.isLocked('Pruebas')).toBe(false);
+  });
+
+  it('without "remember" the folder closes again when the app reloads', async () => {
+    const memory = new MemoryDb();
+    const a = device(memory);
+    await a.locks.setPassword('Pruebas', PASSWORD);
+    const reloaded = device(memory);
+    await reloaded.locks.ready();
+    expect(reloaded.locks.isLocked('Pruebas')).toBe(true);
+    expect(await reloaded.locks.unlock('Pruebas', PASSWORD)).toBe(true);
+    const again = device(memory);
+    await again.locks.ready();
+    expect(again.locks.isLocked('Pruebas')).toBe(true);
   });
 });

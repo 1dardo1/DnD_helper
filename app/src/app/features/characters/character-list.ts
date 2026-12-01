@@ -419,7 +419,7 @@ export class CharacterList implements OnInit {
   }
 
   async ngOnInit(): Promise<void> {
-    await this.store.load();
+    await Promise.all([this.store.load(), this.locks.ready()]);
     // a protected character was opened without its folder's password (folder-unlocked.guard)
     const unlock = this.route.snapshot.queryParamMap.get('unlock');
     if (unlock && this.locks.isLocked(unlock)) this.askPassword(unlock, 'unlock');
