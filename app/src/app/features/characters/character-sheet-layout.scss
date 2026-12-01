@@ -253,6 +253,11 @@
       order: -1;
     }
 
+    .attacks-wide {
+      grid-column: 1 / -1;
+      min-width: 0;
+    }
+
     .abilities {
       grid-template-columns: minmax(0, 1fr);
       gap: var(--space-2);
