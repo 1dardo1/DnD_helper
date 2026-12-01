@@ -157,6 +157,8 @@
     background: var(--card);
     border: 1px solid var(--line-strong);
     border-radius: var(--radius-sm);
+    // the global ribbon's dark text-shadow doubles the dark ink on light paper (blurry text)
+    text-shadow: none;
 
     &:hover {
       border-color: var(--accent);
