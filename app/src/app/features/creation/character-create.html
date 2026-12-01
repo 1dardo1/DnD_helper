@@ -636,6 +636,19 @@
               }
             </fieldset>
 
+            @for (fc of classFeatureChoices(); track fc.key) {
+              <fieldset data-anchor="class-features" [attr.data-testid]="'class-feature-' + fc.key">
+                <legend>{{ fc.feature | dataName }}</legend>
+                <app-feature-choice
+                  [choice]="fc"
+                  [spells]="d.spells"
+                  [level]="totalLevel() || 1"
+                  (chose)="setTraitChoice($event.key, $event.option)"
+                  (picked)="setTraitPick($event.key, $event.values)"
+                />
+              </fieldset>
+            }
+
             @if (masterySlots()) {
               <fieldset data-anchor="masteries" data-jump="masteries">
                 <legend>

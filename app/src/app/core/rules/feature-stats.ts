@@ -125,6 +125,11 @@ const USE: Record<string, { action: UseKind; spends?: string; dc?: 'spell' | 'fo
   bardicDamage: { action: 'onHit' },
   balmOfPeace: { action: 'action', spends: 'Channel Divinity' },
   pullOfDeath: { action: 'onHit' },
+  inspiredEclipse: { action: 'bonus' },
+  lunarVitality: { action: 'free', spends: 'Bardic Inspiration' },
+  blessingOfMoonlight: { action: 'free', spends: 'Blessing of Moonlight' },
+  shadowOfTheNewMoon: { action: 'bonus' },
+  vibranceOfTheFullMoon: { action: 'free' },
 };
 
 interface Ctx {
@@ -915,6 +920,53 @@ export const DEFS: Def[] = [
       c.col('Bardic Die')
         ? { die: c.col('Bardic Die').toLowerCase(), mod: plus(c.mod('DEX')) }
         : null,
+  },
+  // College of the Moon: the parts of Moon's Inspiration and Eventide's Splendor, each with its
+  // own way of use (the Bardic Inspiration Bonus Action, or no action when a spell heals)
+  {
+    cls: 'bard',
+    sub: 'bard/college-of-the-moon',
+    feature: "Moon's Inspiration",
+    id: 'inspiredEclipse',
+    to: 'stats',
+    anchor:
+      /you can have the Invisible condition and teleport up to 30 feet to an unoccupied space you can see as part of that Bonus Action/,
+  },
+  {
+    cls: 'bard',
+    sub: 'bard/college-of-the-moon',
+    feature: "Moon's Inspiration",
+    id: 'lunarVitality',
+    to: 'stats',
+    anchor:
+      /expend a Bardic Inspiration die and increase the amount of Hit Points restored by a number equal to a roll of the Bardic Inspiration die/,
+    p: (c) => (c.col('Bardic Die') ? { die: c.col('Bardic Die').toLowerCase() } : null),
+  },
+  {
+    cls: 'bard',
+    sub: 'bard/college-of-the-moon',
+    feature: 'Blessing of Moonlight',
+    id: 'blessingOfMoonlight',
+    to: 'stats',
+    anchor:
+      /another creature of your choice that you can see within 60 feet of yourself regains 2d4 Hit Points/,
+  },
+  {
+    cls: 'bard',
+    sub: 'bard/college-of-the-moon',
+    feature: "Eventide's Splendor",
+    id: 'shadowOfTheNewMoon',
+    to: 'stats',
+    anchor:
+      /the creature who received the Bardic Inspiration die can also have the Invisible condition and immediately take a Reaction to teleport up to 30 feet/,
+  },
+  {
+    cls: 'bard',
+    sub: 'bard/college-of-the-moon',
+    feature: "Eventide's Splendor",
+    id: 'vibranceOfTheFullMoon',
+    to: 'stats',
+    anchor: /roll 1d6 and use the number rolled in place of expending a Bardic Inspiration die/,
   },
   {
     cls: 'cleric',

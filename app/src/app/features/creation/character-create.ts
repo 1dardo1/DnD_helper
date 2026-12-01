@@ -113,6 +113,7 @@ import { traitChoiceFor, traitChoiceKey, translatedOptions } from '../../core/ru
 import { FeatChoices } from '../../shared/feat-choices';
 import { resizeHp } from '../../core/creation/hp-levels';
 import { PortraitPicker } from '../../shared/portrait-picker';
+import { FeatureChoice } from '../characters/feature-choice';
 import { TraitChoice, TraitChoiceItem } from '../../shared/trait-choice';
 import { PickOptionLabel, TraitPicks } from '../../shared/trait-picks';
 import { RulesDataService } from '../../core/rules/rules-data.service';
@@ -170,6 +171,7 @@ type ClassEntry = Character['classes'][number];
   imports: [
     RouterLink,
     PortraitPicker,
+    FeatureChoice,
     NgTemplateOutlet,
     TranslatePipe,
     LocalDatePipe,
@@ -585,6 +587,11 @@ export class CharacterCreate implements LeaveCheck {
     const d = this.data.value();
     return d ? computeSheet(this.draft(), d.rules) : null;
   });
+  /**
+   * What the class and subclass features ask to choose (Divine Order, Primal Lore's skill and
+   * cantrip...), asked in the Choices step; stored like the species' (traitChoices / traitPicks).
+   */
+  protected readonly classFeatureChoices = computed(() => this.sheet()?.featureChoices ?? []);
   protected readonly notes = computed(() => {
     const d = this.data.value();
     return review(this.draft(), {
