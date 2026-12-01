@@ -79,6 +79,94 @@
         </tbody>
       </table>
     </div>
+    @if (cantrips().length) {
+      <h3 class="cantrips-title">{{ 'sheetx.cantrip.title' | t }}</h3>
+      <div class="table-scroll">
+        <table class="attacks cantrips" data-testid="cantrip-attacks">
+          <thead>
+            <tr>
+              <th>{{ 'sheetx.cantrip.spell' | t }}</th>
+              <th>{{ 'sheet.toHit' | t }}</th>
+              <th>{{ 'sheet.damage' | t }}</th>
+              <th>{{ 'sheet.reach' | t }}</th>
+              <th>{{ 'sheet.properties' | t }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (c of cantrips(); track c.id) {
+              <tr [attr.data-spell]="c.id">
+                <td class="weapon">
+                  <strong>{{ c.name | dataName: true }}</strong>
+                  @if (c.weapons.length > 1) {
+                    <label class="cantrip-weapon">
+                      <span>{{ 'sheetx.cantrip.with' | t }}</span>
+                      <select
+                        [value]="c.weaponId"
+                        (change)="pickCantripWeapon(c.id, $any($event.target).value)"
+                      >
+                        @for (w of c.weapons; track w.entryId) {
+                          <option [value]="w.entryId" [selected]="w.entryId === c.weaponId">
+                            {{ w.name | dataName: true
+                            }}{{ w.equipped ? '' : ' · ' + ('sheet.notEquipped' | t) }}
+                          </option>
+                        }
+                      </select>
+                    </label>
+                  } @else if (c.weapons.length === 1) {
+                    <small>
+                      ({{ 'sheetx.cantrip.with' | t }}
+                      {{ c.weapons[0].name | dataName: true }})</small
+                    >
+                  }
+                </td>
+                <td class="hit">
+                  @if (c.save) {
+                    <strong>{{ 'sheetx.cantrip.dc' | t: { dc: c.save.dc } }}</strong>
+                    <small> {{ 'abbr.' + c.save.ability | t }}</small>
+                  } @else if (c.bonus !== null) {
+                    <strong>{{ signed(c.bonus) }}</strong>
+                    <small> {{ 'abbr.' + c.ability | t }}</small>
+                  }
+                </td>
+                <td class="dmg">
+                  @if (c.damage) {
+                    {{ c.damage }} {{ c.damageType | term: 'damage' }}
+                  }
+                  @if (c.extra) {
+                    + {{ c.extra.dice }} {{ c.extra.type | term: 'damage' }}
+                  }
+                  @if (c.versatile) {
+                    <small>({{ 'sheet.twoHanded' | t: { damage: c.versatile } }})</small>
+                  }
+                </td>
+                <td class="reach" [attr.data-label]="'sheet.reach' | t">
+                  @if (c.reach) {
+                    {{ 'sheet.feet' | t: { n: c.reach } }}
+                  }
+                  @if (c.range) {
+                    @if (c.reach) {
+                      ·
+                    }
+                    {{ 'sheet.rangeFeet' | t: { range: c.range } }}
+                  }
+                  @if (c.spellRange) {
+                    {{ c.spellRange | phrase }}
+                  }
+                </td>
+                <td class="props">
+                  @for (n of c.notes; track n.id; let first = $first) {
+                    <small class="note"
+                      >{{ first ? '' : ' · '
+                      }}{{ 'sheetx.cantrip.note.' + n.id | t: termParams(n.params) }}</small
+                    >
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
     @if (sheet().combat.notes.length) {
       <ul class="combat-notes" data-testid="combat-notes">
         @for (n of sheet().combat.notes; track n.id) {

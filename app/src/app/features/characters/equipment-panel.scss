@@ -529,3 +529,24 @@ details.fold {
 .combat-notes li.off {
   opacity: 0.55;
 }
+
+// Cantrips that attack, under the weapons (same layout as the attacks table)
+.cantrips-title {
+  margin-top: var(--space-3);
+}
+
+.cantrip-weapon {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  margin-top: var(--space-1);
+  font-size: var(--fs-sm);
+
+  select {
+    width: auto;
+    min-width: 0;
+    max-width: min(100%, 14rem);
+    padding-block: 0.15rem;
+  }
+}
