@@ -59,7 +59,11 @@ describe('encounter encryption', () => {
     });
     expect(Object.keys(file.enc).sort()).toEqual(['data', 'iterations', 'iv', 'salt']);
     expect(file.enc).toMatchObject({ salt: key.salt, iterations: FAST });
-    const text = JSON.stringify(file);
+    // the readable parts only: the ciphertext, iv and salt are random base64, which can spell
+    // "Ana" or "high" by chance (the test failed now and then)
+    const { data, iv, salt, ...encRest } = file.enc;
+    expect([data, iv, salt].every((b) => /^[A-Za-z0-9+/=]+$/.test(b))).toBe(true);
+    const text = JSON.stringify({ ...file, enc: encRest });
     for (const secret of ['Emboscada', 'goblin', 'Tesoro', 'Ana', 'high', PASSWORD])
       expect(text).not.toContain(secret);
     expect(e.id).toMatch(/^enc-[0-9a-f]{16}$/);
