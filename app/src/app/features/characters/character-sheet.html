@@ -373,15 +373,17 @@
                 [state]="c.state"
                 (changed)="saveState($event)"
               />
-
-              <app-equipment-panel
-                id="sec-attacks"
-                part="attacks"
-                [character]="c"
-                [sheet]="s"
-                (changed)="saveCharacter($event)"
-              />
             </div>
+
+            <!-- full width under both columns (tables with many columns) -->
+            <app-equipment-panel
+              class="attacks-wide"
+              id="sec-attacks"
+              part="attacks"
+              [character]="c"
+              [sheet]="s"
+              (changed)="saveCharacter($event)"
+            />
           </div>
         }
 
