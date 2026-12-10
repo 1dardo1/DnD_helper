@@ -86,7 +86,9 @@ describe('buildScreens', () => {
       'shop',
       'armor',
       'name',
+      'folder',
       'portrait',
+      'notes',
       'review',
     ]);
   });

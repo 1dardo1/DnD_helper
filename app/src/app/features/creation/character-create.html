@@ -234,6 +234,17 @@
           </div>
         }
 
+        @case ('species-summary') {
+          @if (sheet(); as sh) {
+            <app-block-summary
+              block="species"
+              [sheet]="sh"
+              [character]="c"
+              [choices]="speciesBlockChoices()"
+            />
+          }
+        }
+
         <!-- ===== BACKGROUND ================================================== -->
         @case ('background') {
           @if (primaryLabel()) {
@@ -342,6 +353,17 @@
             @if (tc.slot === sc!.key) {
               <ng-container *ngTemplateOutlet="toolPicker; context: { $implicit: tc }" />
             }
+          }
+        }
+
+        @case ('background-summary') {
+          @if (sheet(); as sh) {
+            <app-block-summary
+              block="background"
+              [sheet]="sh"
+              [character]="c"
+              [choices]="backgroundBlockChoices()"
+            />
           }
         }
 
@@ -745,6 +767,17 @@
           }
         }
 
+        @case ('class-summary') {
+          @if (sheet(); as sh) {
+            <app-block-summary
+              block="class"
+              [sheet]="sh"
+              [character]="c"
+              [choices]="classBlockChoices()"
+            />
+          }
+        }
+
         <!-- ===== HIT POINTS ================================================== -->
         @case ('hp') {
           @if (classList().length && sheet(); as sh) {
@@ -1013,7 +1046,6 @@
         @case ('armor') {
           <div class="equipment">
             <!-- SCREEN:armor -->
-            <h3>{{ 'create.armorWorn' | t }}</h3>
             @if (carriedArmor().length) {
               <app-choice
                 [label]="'create.armorWorn' | t"
@@ -1024,25 +1056,16 @@
             } @else {
               <p class="hint">{{ 'create.equip.noArmorCarried' | t }}</p>
             }
-            <h3>{{ 'create.shield' | t }}</h3>
-            @if (carriesShield()) {
-              <app-choice
-                [label]="'create.shield' | t"
-                [items]="shieldItems()"
-                [selected]="[c.equipped.shield ? 'on' : 'off']"
-                (picked)="patch(withShield($event.id === 'on'))"
-              />
-            } @else {
-              <p class="hint">{{ 'create.equip.noShieldCarried' | t }}</p>
-            }
-            <details class="equip-notes" [open]="!!c.equipment">
-              <summary>{{ 'create.equip.notes' | t }}</summary>
-              <textarea
-                rows="4"
-                [value]="c.equipment"
-                (change)="patch(withEquipment(value($event)))"
-              ></textarea>
-            </details>
+          </div>
+        }
+        @case ('shield') {
+          <div class="equipment">
+            <app-choice
+              [label]="'create.shield' | t"
+              [items]="shieldItems()"
+              [selected]="[c.equipped.shield ? 'on' : 'off']"
+              (picked)="patch(withShield($event.id === 'on'))"
+            />
           </div>
         }
 
@@ -1053,26 +1076,44 @@
               {{ 'conflict.field.name' | t }}
               <input [value]="c.name" (input)="patch(withName(value($event)))" />
             </label>
-            <label>
-              {{ 'wizard.review.folder' | t }}
-              <input
-                list="wz-folders"
-                [value]="c.folder ?? ''"
-                (change)="patch(withFolder(value($event)))"
-              />
-              <small class="hint">{{ 'wizard.review.folderHint' | t }}</small>
-            </label>
-            <datalist id="wz-folders">
-              @for (f of folders(); track f) {
-                <option [value]="f"></option>
-              }
-            </datalist>
+          </section>
+        }
+        @case ('folder') {
+          <section class="identity">
+            <p class="hint">{{ 'wizard.review.folderHint' | t }}</p>
+            <app-choice
+              [label]="'wizard.review.folder' | t"
+              [items]="folderItems()"
+              [selected]="[c.folder ?? '']"
+              (picked)="patch(withFolder($event.id))"
+            />
+            <div class="new-folder">
+              <label>
+                {{ 'wizard.review.newFolder' | t }}
+                <input [value]="newFolder()" (input)="newFolder.set(value($event))" />
+              </label>
+              <button type="button" [disabled]="!newFolder().trim()" (click)="addFolder()">
+                {{ 'wizard.review.addFolder' | t }}
+              </button>
+            </div>
+          </section>
+        }
+        @case ('notes') {
+          <section class="identity">
             <label>
               {{ 'sheet.notes' | t }}
               <textarea
-                rows="3"
+                rows="4"
                 [value]="c.notes"
                 (change)="patch(withNotes(value($event)))"
+              ></textarea>
+            </label>
+            <label>
+              {{ 'create.equip.notes' | t }}
+              <textarea
+                rows="3"
+                [value]="c.equipment"
+                (change)="patch(withEquipment(value($event)))"
               ></textarea>
             </label>
           </section>
@@ -1132,7 +1173,7 @@
     [notes]="footerNotes()"
     [nextStep]="nextLabel()"
     [finalLabel]="
-      screen()?.kind === 'review' ? ((id() ? 'wizard.saveChanges' : 'wizard.create') | t) : null
+      screen().kind === 'review' ? ((id() ? 'wizard.saveChanges' : 'wizard.create') | t) : null
     "
     (back)="go(-1)"
     (next)="go(1)"

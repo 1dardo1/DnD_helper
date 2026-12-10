@@ -3,6 +3,12 @@ import { wizardEn } from './wizard.en';
 /** Textos del asistente de creación y de la subida de nivel en español (mismas claves que wizard.en.ts). */
 export const wizardEs: Record<keyof typeof wizardEn, string> = {
   'wizard.stepOf': 'Paso {n} de {total}',
+  'wizard.review.noFolder': 'Sin carpeta',
+  'wizard.review.newFolder': 'Carpeta nueva',
+  'wizard.review.addFolder': 'Usar esta carpeta',
+  'wizard.screen.shield': '¿Llevas el escudo?',
+  'wizard.screen.folder': '¿Dónde lo guardas?',
+  'wizard.screen.notes': 'Notas',
   'wizard.block.hp': 'Puntos de golpe',
   'wizard.block.spellcasting': 'Lanzamiento de conjuros',
   'wizard.block.choices': 'Tus elecciones',
@@ -426,7 +432,7 @@ export const wizardEs: Record<keyof typeof wizardEn, string> = {
 
   // ==== ZONA D (fin) ====
   // ==== ZONA E (inicio) ====
-  'wizard.ab.usedBy': 'ya en {ab}',
+  'wizard.ab.usedBy': 'intercambiar con {ab}',
   // ==== ZONA E (fin) ====
   // ==== ZONA F (inicio) ====
   'featchoice.skillsN': 'Habilidades (elige {n})',

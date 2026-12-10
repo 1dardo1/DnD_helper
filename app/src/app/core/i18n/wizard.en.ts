@@ -6,6 +6,12 @@
  */
 export const wizardEn = {
   'wizard.stepOf': 'Step {n} of {total}',
+  'wizard.review.noFolder': 'No folder',
+  'wizard.review.newFolder': 'New folder',
+  'wizard.review.addFolder': 'Use this folder',
+  'wizard.screen.shield': 'Do you carry your shield?',
+  'wizard.screen.folder': 'Where do you keep it?',
+  'wizard.screen.notes': 'Notes',
   'wizard.block.hp': 'Hit points',
   'wizard.block.spellcasting': 'Spellcasting',
   'wizard.block.choices': 'Your choices',
@@ -424,7 +430,7 @@ export const wizardEn = {
 
   // ==== ZONA D (fin) ====
   // ==== ZONA E (inicio) ====
-  'wizard.ab.usedBy': 'already in {ab}',
+  'wizard.ab.usedBy': 'swap with {ab}',
   // ==== ZONA E (fin) ====
   // ==== ZONA F (inicio) ====
   'featchoice.skillsN': 'Skills (choose {n})',

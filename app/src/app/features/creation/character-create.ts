@@ -81,6 +81,7 @@ import {
   screenIndex,
 } from '../../core/creation/screens';
 import { Choice, ChoiceItem } from '../../shared/wizard/choice';
+import { BlockChoice, BlockSummary } from '../../shared/wizard/block-summary';
 import { Stepper } from '../../shared/wizard/stepper';
 import {
   NoteTarget,
@@ -100,7 +101,7 @@ import {
 } from '../../core/creation/spell-choices';
 import { DataNamePipe, DataTextPipe, DataTextService } from '../../core/i18n/data-text.service';
 import { baseSummary } from '../../core/characters/base-label';
-import { TermPipe, term } from '../../core/i18n/glossary';
+import { term } from '../../core/i18n/glossary';
 import {
   I18nService,
   LocalDatePipe,
@@ -194,7 +195,6 @@ type ClassEntry = Character['classes'][number];
     NgTemplateOutlet,
     TranslatePipe,
     LocalDatePipe,
-    TermPipe,
     DataNamePipe,
     DataTextPipe,
     MarkdownPipe,
@@ -218,6 +218,7 @@ type ClassEntry = Character['classes'][number];
     WizardPending,
     Choice,
     Stepper,
+    BlockSummary,
   ],
   templateUrl: './character-create.html',
   styleUrl: './character-create.scss',
@@ -682,6 +683,7 @@ export class CharacterCreate implements LeaveCheck {
       masteries: this.masterySlots() > 0,
       abilityMethod: !!c.abilityScores,
       hasClass: this.classList().length > 0,
+      shield: this.carriesShield(),
     });
   });
   protected readonly screenAt = computed(() =>
@@ -1989,6 +1991,117 @@ export class CharacterCreate implements LeaveCheck {
     this.openScreen(0);
   }
 
+  // -- block summaries and identity (one decision per screen) -----------------------------
+  /** Each species choice with what was picked and what was left, for the species summary. */
+  protected readonly speciesBlockChoices = computed<BlockChoice[]>(() => {
+    const c = this.draft();
+    const out: BlockChoice[] = [];
+    const variants = this.variants();
+    if (variants.length) {
+      const chosen = c.species?.variant ?? '';
+      out.push({
+        label: this.i18n.t('create.variant' as never),
+        chosen: variants.filter((v) => v.id === chosen).map((v) => this.dataText.shortName(v.name)),
+        notChosen: variants
+          .filter((v) => v.id !== chosen)
+          .map((v) => this.dataText.shortName(v.name)),
+      });
+    }
+    for (const tc of this.speciesTraitChoices()) {
+      const chosen = c.choices.traitChoices?.[tc.key] ?? null;
+      out.push({
+        label: this.dataText.shortName(tc.trait),
+        chosen: tc.options.filter((o) => o.value === chosen).map((o) => o.label),
+        notChosen: tc.options.filter((o) => o.value !== chosen).map((o) => o.label),
+      });
+    }
+    const sf = this.slotFeatEntry('species');
+    if (sf)
+      out.push({
+        label: this.i18n.t('create.speciesFeat' as never),
+        chosen: [this.dataText.shortName(sf.name)],
+        notChosen: [],
+      });
+    return out;
+  });
+
+  /** The background's choices: its feat and the increases (what was raised and what not). */
+  protected readonly backgroundBlockChoices = computed<BlockChoice[]>(() => {
+    const b = this.background();
+    if (!b) return [];
+    const inc = this.draft().background?.abilityIncreases ?? {};
+    const out: BlockChoice[] = [
+      {
+        label: this.i18n.t('create.backgroundIncreases' as never),
+        chosen: b.abilityScores
+          .filter((a) => inc[a])
+          .map((a) => `${this.abilityLabel(a)} +${inc[a]}`),
+        notChosen: b.abilityScores.filter((a) => !inc[a]).map((a) => this.abilityLabel(a)),
+      },
+    ];
+    return out;
+  });
+
+  /** Every class choice: subclass, the features with options, feats and option groups. */
+  protected readonly classBlockChoices = computed<BlockChoice[]>(() => {
+    const c = this.draft();
+    const out: BlockChoice[] = [];
+    for (const r of this.rows()) {
+      if (!r.cls) continue;
+      const cls = this.dataText.shortName(r.cls.name);
+      if (r.entry.level >= r.cls.subclassLevel)
+        out.push({
+          label: `${cls}: ${this.dataText.text(r.cls.subclassTitle)}`,
+          chosen: r.sub ? [this.dataText.shortName(r.sub.name)] : [],
+          notChosen: r.subclasses
+            .filter((s) => s.id !== r.entry.subclassId)
+            .map((s) => this.dataText.shortName(s.name)),
+        });
+      for (const s of r.slots) {
+        const feat = this.slotFeatEntry(s.slot);
+        out.push({
+          label: `${cls} ${s.level}: ${this.i18n.t(`create.slot.${s.kind}` as never, { level: s.level })}`,
+          chosen: feat ? [this.dataText.shortName(feat.name)] : [],
+          notChosen: [],
+        });
+      }
+      for (const g of r.optionGroups) {
+        const on = new Set(c.choices.options);
+        out.push({
+          label: `${cls}: ${this.groupLabel(g.group)}`,
+          chosen: g.options.filter((o) => on.has(o.id)).map((o) => this.dataText.shortName(o.name)),
+          notChosen: [],
+        });
+      }
+    }
+    for (const fc of this.classFeatureChoices()) {
+      if (!fc.options?.length) continue;
+      out.push({
+        label: this.dataText.shortName(fc.feature),
+        chosen: fc.options
+          .filter((o) => o.name === fc.chosen)
+          .map((o) => this.dataText.shortName(o.name)),
+        notChosen: fc.options
+          .filter((o) => o.name !== fc.chosen)
+          .map((o) => this.dataText.shortName(o.name)),
+      });
+    }
+    return out;
+  });
+
+  /** The folders to file the character in: none, the known ones, or a new one written. */
+  protected readonly newFolder = signal('');
+  protected readonly folderItems = computed<ChoiceItem[]>(() => [
+    { id: '', name: this.i18n.t('wizard.review.noFolder' as never) },
+    ...this.folders().map((f) => ({ id: f, name: f })),
+  ]);
+  protected addFolder(): void {
+    const name = this.newFolder().trim();
+    if (!name) return;
+    this.patch(this.withFolder(name));
+    this.newFolder.set('');
+  }
+
   // ==== ZONA A: especie (inicio) ====
   /** INT, SAB y CAR para elegir la característica de lanzamiento de los rasgos de especie. */
   protected readonly speciesAbilityItems = computed<ChoiceItem[]>(() =>
@@ -2199,7 +2312,7 @@ export class CharacterCreate implements LeaveCheck {
 
   /**
    * Standard array, one choice per ability: "—" clears it; a value another ability already has is
-   * locked (it's marked with that ability), so each value is used once, as setScore keeps it.
+   * marked with that ability, and choosing it swaps the two (setScore keeps each value used once).
    */
   protected readonly standardRows = computed(() => {
     const base = this.draft().abilityScores?.base;
@@ -2212,7 +2325,6 @@ export class CharacterCreate implements LeaveCheck {
             return {
               id: String(n),
               name: String(n),
-              locked: !!other,
               mark: other
                 ? this.i18n.t('wizard.ab.usedBy' as never, { ab: this.abilityLabel(other) })
                 : undefined,

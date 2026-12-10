@@ -53,8 +53,11 @@ export type ScreenKind =
   | 'equipment'
   | 'shop'
   | 'armor'
+  | 'shield'
   | 'name'
+  | 'folder'
   | 'portrait'
+  | 'notes'
   | 'review';
 
 export interface Screen {
@@ -112,6 +115,8 @@ export interface ScreenInput {
   abilityMethod: boolean;
   /** There are classes (hit points, equipment). */
   hasClass: boolean;
+  /** A shield is carried: whether to wear it is its own decision. */
+  shield?: boolean;
 }
 
 export function buildScreens(i: ScreenInput): Screen[] {
@@ -187,8 +192,11 @@ export function buildScreens(i: ScreenInput): Screen[] {
   add('equipment', 'equipment');
   add('shop', 'equipment');
   add('armor', 'equipment');
+  if (i.shield) add('shield', 'equipment');
   add('name', 'details');
+  add('folder', 'details');
   add('portrait', 'details');
+  add('notes', 'details');
   add('review', 'details');
   return out;
 }
