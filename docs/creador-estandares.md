@@ -14,9 +14,9 @@ personaje y se rehace al elegir: una decisión aparece cuando lo que la precede 
 4. **Elecciones de cada clase, una a una**: habilidades → por clase: subclase (si el nivel llega),
    característica clave, rasgos con elección (uno por pantalla), herramientas, cada dote (dote →
    sus elecciones → aumento), cada grupo de opciones (invocaciones, maniobras...), trucos,
-   conjuros → pericia → maestrías.
+   conjuros → pericia → maestrías → **puntos de golpe** → resumen de clases.
 5. **Características**: método → puntuaciones.
-6. **Puntos de golpe**, **equipo** (paquetes → tienda → armadura), **nombre**, **retrato**,
+6. **Equipo** (paquetes → tienda → armadura), **nombre**, **retrato**,
    **revisión**.
 
 ## Espacio: cada pantalla debe caber sin scroll

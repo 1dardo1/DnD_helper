@@ -185,10 +185,11 @@ export function buildScreens(i: ScreenInput): Screen[] {
   const first = classes.length ? { classIndex: classes[0].index } : {};
   if (i.expertise) add('expertise', 'choices', first);
   if (i.masteries) add('masteries', 'choices', first);
+  // the hit points close the class block, just before its summary
+  if (i.hasClass) add('hp', 'hp');
   if (classes.length) add('class-summary', 'choices', first);
 
-  // 6. hit points, equipment, identity
-  if (i.hasClass) add('hp', 'hp');
+  // 6. equipment, identity
   add('equipment', 'equipment');
   add('shop', 'equipment');
   add('armor', 'equipment');
