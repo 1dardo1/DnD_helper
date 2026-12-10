@@ -223,6 +223,26 @@ export function groupChoices<T extends { group?: string }>(
         grid-template-columns: minmax(0, 1fr);
         min-height: min(30rem, 62dvh);
       }
+      /* the ring stays at the left; the text is centred in the card */
+      .few[data-n='2'] ::ng-deep .pick-main,
+      .few[data-n='3'] ::ng-deep .pick-main {
+        position: relative;
+        align-items: center;
+        justify-content: center;
+      }
+      .few[data-n='2'] ::ng-deep .check,
+      .few[data-n='3'] ::ng-deep .check {
+        position: absolute;
+        inset-inline-start: var(--space-3);
+        top: 50%;
+        translate: 0 -50%;
+      }
+      .few[data-n='2'] .choice-card,
+      .few[data-n='3'] .choice-card {
+        align-items: center;
+        text-align: center;
+        padding-inline: 2.5rem;
+      }
     }
     /* the cards grow to fill the room: all the same height, tall enough to read the detail */
     .few ::ng-deep .cards {

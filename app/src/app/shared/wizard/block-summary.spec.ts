@@ -5,6 +5,7 @@ import { CompendiumService } from '../../core/compendium/compendium.service';
 import { Character } from '../../core/models/character';
 import { computeSheet } from '../../core/rules/engine';
 import { REAL, hero } from '../../core/rules/real-data.testing';
+import { SettingsService } from '../../core/settings/settings.service';
 import { traitChoiceKey, pickKey } from '../../core/rules/trait-choices';
 import { BlockChoice, BlockSummary } from './block-summary';
 
@@ -49,6 +50,8 @@ describe('BlockSummary: species block with Human and Lucky', () => {
       imports: [Host],
       providers: [{ provide: CompendiumService, useValue: { all: async () => [] } }],
     });
+    // the texts are read in English, whatever language the machine running the tests has
+    TestBed.inject(SettingsService).update({ language: 'en' });
   });
 
   it('lists the three Human traits and Lucky once, with the picks inside', () => {
@@ -92,6 +95,8 @@ describe('BlockSummary: background feat with its own choices', () => {
       imports: [BgHost],
       providers: [{ provide: CompendiumService, useValue: { all: async () => [] } }],
     });
+    // the texts are read in English, whatever language the machine running the tests has
+    TestBed.inject(SettingsService).update({ language: 'en' });
   });
 
   it('says what is still pending inside Magic Initiate and in the increases', () => {
