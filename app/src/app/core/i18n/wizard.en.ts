@@ -186,7 +186,7 @@ export const wizardEn = {
   'wizard.hp.formula': '{dice} (dice) {con} (Constitution × {levels}){other} = {total}',
   'wizard.hp.other': ' + {n} (feats and traits)',
   'wizard.hp.all': 'For every level at once',
-  'wizard.hp.rollAll': 'Digital dice',
+  'wizard.hp.rollAll': 'Die',
   'wizard.hp.averageAll': 'Average',
   'wizard.hp.writeTotal': 'Manual',
   'wizard.hp.totalLabel': 'The maximum you want',

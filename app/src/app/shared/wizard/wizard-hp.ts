@@ -62,15 +62,11 @@ import { useWizardTexts } from './wizard-texts';
       }
     }
 
-    /* three buttons of the same size, one under the other (on a wide screen, in one row) */
+    /* two buttons of the same size, side by side */
     .hp-all {
       display: grid;
-      grid-template-columns: minmax(0, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: var(--space-2);
-
-      @media (min-width: 45rem) {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-      }
     }
 
     .hp-all > button {

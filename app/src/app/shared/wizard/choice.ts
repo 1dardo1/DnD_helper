@@ -143,7 +143,13 @@ export function groupChoices<T extends { group?: string }>(
           <p class="empty">{{ 'common.noResults' | t }}</p>
         }
       } @else {
-        <div class="plain" [class.few]="few()" [class.side]="side()" [attr.data-n]="items().length">
+        <div
+          class="plain"
+          [class.few]="few()"
+          [class.side]="side()"
+          [class.slim]="slim()"
+          [attr.data-n]="items().length"
+        >
           <ng-container *ngTemplateOutlet="cards; context: { $implicit: items() }" />
         </div>
       }
@@ -254,22 +260,32 @@ export function groupChoices<T extends { group?: string }>(
       grid-template-columns: none;
       min-height: 0;
     }
-    .few.side ::ng-deep .pick {
+    /* "slim": small buttons one under the other (a narrow column of a few options) */
+    .few.slim ::ng-deep .cards {
+      grid-template-columns: minmax(0, 1fr);
+      grid-auto-rows: auto;
+      min-height: 0;
+    }
+    .few.side ::ng-deep .pick,
+    .few.slim ::ng-deep .pick {
       min-height: var(--tap);
     }
-    .few.side ::ng-deep .pick-main {
+    .few.side ::ng-deep .pick-main,
+    .few.slim ::ng-deep .pick-main {
       position: static;
       align-items: center;
       justify-content: flex-start;
       padding: var(--space-2) var(--space-3);
     }
-    .few.side ::ng-deep .check {
+    .few.side ::ng-deep .check,
+    .few.slim ::ng-deep .check {
       position: static;
       translate: none;
       width: 1.6rem;
       height: 1.6rem;
     }
-    .few.side .choice-card {
+    .few.side .choice-card,
+    .few.slim .choice-card {
       align-content: center;
       align-items: flex-start;
       text-align: start;
@@ -360,6 +376,8 @@ export class Choice {
   readonly compact = input(false, { transform: booleanAttribute });
   /** No search box (a list short enough to read whole: the languages). */
   readonly noSearch = input(false, { transform: booleanAttribute });
+  /** A few options as small buttons one under the other (for a narrow column). */
+  readonly slim = input(false, { transform: booleanAttribute });
   /** Two options as small buttons side by side, also on phones. */
   readonly side = input(false, { transform: booleanAttribute });
   /** Heading of the items without `group`, when others have one ("Herramientas"). */

@@ -183,7 +183,7 @@ export const wizardEs: Record<keyof typeof wizardEn, string> = {
   'wizard.hp.formula': '{dice} (dados) {con} (Constitución × {levels}){other} = {total}',
   'wizard.hp.other': ' + {n} (dotes y rasgos)',
   'wizard.hp.all': 'Para todos los niveles a la vez',
-  'wizard.hp.rollAll': 'Dado digital',
+  'wizard.hp.rollAll': 'Dado',
   'wizard.hp.averageAll': 'Media',
   'wizard.hp.writeTotal': 'Manual',
   'wizard.hp.totalLabel': 'El máximo que quieres',

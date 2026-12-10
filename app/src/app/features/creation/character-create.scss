@@ -727,3 +727,15 @@ h3.issue {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+// background increases: "+2" and "+1" side by side, each a short column of three small buttons
+.bg-cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  align-items: start;
+
+  h3 {
+    margin: 0 0 var(--space-1);
+  }
+}

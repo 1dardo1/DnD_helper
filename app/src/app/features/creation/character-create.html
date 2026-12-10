@@ -51,6 +51,7 @@
         <p class="hint">{{ tp.label }}</p>
         <app-choice
           multiple
+          noSearch
           [max]="tc.count"
           [items]="tp.items"
           [selected]="tp.selected"
@@ -314,22 +315,28 @@
                 (picked)="$event.id !== backgroundMode() && setBackgroundMode($event.id)"
               />
               @if (backgroundMode() === '2-1') {
-                <h3>+2</h3>
-                <app-choice
-                  side
-                  label="+2"
-                  [items]="bgIncrease()[2].items"
-                  [selected]="bgIncrease()[2].selected"
-                  (picked)="setBackgroundPick(2, $event.id)"
-                />
-                <h3>+1</h3>
-                <app-choice
-                  side
-                  label="+1"
-                  [items]="bgIncrease()[1].items"
-                  [selected]="bgIncrease()[1].selected"
-                  (picked)="setBackgroundPick(1, $event.id)"
-                />
+                <div class="bg-cols">
+                  <div>
+                    <h3>+2</h3>
+                    <app-choice
+                      slim
+                      label="+2"
+                      [items]="bgIncrease()[2].items"
+                      [selected]="bgIncrease()[2].selected"
+                      (picked)="setBackgroundPick(2, $event.id)"
+                    />
+                  </div>
+                  <div>
+                    <h3>+1</h3>
+                    <app-choice
+                      slim
+                      label="+1"
+                      [items]="bgIncrease()[1].items"
+                      [selected]="bgIncrease()[1].selected"
+                      (picked)="setBackgroundPick(1, $event.id)"
+                    />
+                  </div>
+                </div>
               } @else {
                 <p class="hint">{{ b.abilityScores.map(abilityLabel).join(', ') }} +1</p>
               }
