@@ -2060,6 +2060,93 @@ export class CharacterCreate implements LeaveCheck {
   // ==== ZONA D (fin) ====
 
   // ==== ZONA E: características y equipo (inicio) ====
+  /** How the scores are got, as cards: the help line of each method is its detail. */
+  protected readonly methodItems = computed<ChoiceItem[]>(() => [
+    {
+      id: 'standard',
+      name: this.i18n.t('create.method.standard' as never),
+      detail: this.i18n.t('wizard.ab.methodHelp.standard' as never),
+    },
+    {
+      id: 'point-buy',
+      name: this.i18n.t('create.method.point-buy' as never),
+      detail: this.i18n.t('wizard.ab.methodHelp.point-buy' as never),
+    },
+    {
+      id: 'manual',
+      name: this.i18n.t('create.method.manual' as never),
+      detail: this.i18n.t('wizard.ab.methodHelp.manual' as never),
+    },
+  ]);
+
+  /**
+   * Standard array, one choice per ability: "—" clears it; a value another ability already has is
+   * locked (it's marked with that ability), so each value is used once, as setScore keeps it.
+   */
+  protected readonly standardRows = computed(() => {
+    const base = this.draft().abilityScores?.base;
+    return Object.fromEntries(
+      ABILITIES.map((a) => {
+        const items: ChoiceItem[] = [
+          { id: '', name: '—' },
+          ...STANDARD_ARRAY.map((n) => {
+            const other = base ? ABILITIES.find((x) => x !== a && base[x] === n) : undefined;
+            return {
+              id: String(n),
+              name: String(n),
+              locked: !!other,
+              mark: other
+                ? this.i18n.t('wizard.ab.usedBy' as never, { ab: this.abilityLabel(other) })
+                : undefined,
+            };
+          }),
+        ];
+        return [a, { items, selected: [base?.[a] ? String(base[a]) : ''] }];
+      }),
+    ) as Record<Ability, { items: ChoiceItem[]; selected: string[] }>;
+  });
+
+  /** The highest score the + button can reach: in point buy, the budget stops it before 15. */
+  protected maxScore(a: Ability): number {
+    const s = this.draft().abilityScores;
+    if (!s || s.method !== 'point-buy') return 20;
+    for (let n = 15; n > s.base[a]; n--)
+      if (pointBuyCost({ ...s.base, [a]: n }) <= POINT_BUY_BUDGET) return n;
+    return s.base[a];
+  }
+
+  /** Armor the character carries: "" is no armor. */
+  protected readonly armorItems = computed<ChoiceItem[]>(() => [
+    { id: '', name: this.i18n.t('create.noArmor' as never) },
+    ...this.carriedArmor().map((a) => ({
+      id: a.id,
+      name: this.dataText.name(a.item.name),
+      detail:
+        a.item.magic && a.base
+          ? this.dataText.name(a.base.name)
+          : a.item.armor
+            ? term(this.i18n.language(), 'armor', a.item.armor.kind)
+            : undefined,
+    })),
+  ]);
+  protected readonly wornArmor = computed(() => [
+    this.carriedArmor().find((a) => a.equipped)?.id ?? '',
+  ]);
+  protected readonly shieldItems = computed<ChoiceItem[]>(() => [
+    { id: 'on', name: this.i18n.t('compendium.yes' as never) },
+    { id: 'off', name: this.i18n.t('compendium.no' as never) },
+  ]);
+
+  /** The upgrade being bought: the weapon or armor it goes on, its base and its bonus. */
+  protected readonly buyHostItems = computed<ChoiceItem[]>(() =>
+    (this.buying()?.hosts ?? []).map((h) => ({ id: h.entry.id, name: this.hostLabel(h) })),
+  );
+  protected readonly buyBaseItems = computed<ChoiceItem[]>(() =>
+    (this.buying()?.bases ?? []).map((b) => ({ id: b.id, name: this.baseName(b) })),
+  );
+  protected readonly buyBonusItems = computed<ChoiceItem[]>(() =>
+    (this.buying()?.bonuses ?? []).map((o) => ({ id: String(o.bonus), name: `+${o.bonus}` })),
+  );
   // ==== ZONA E (fin) ====
 }
 

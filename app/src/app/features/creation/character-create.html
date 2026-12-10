@@ -724,18 +724,12 @@
         @case ('ability-method') {
           <!-- SCREEN:ability-method -->
           <div class="method" data-anchor="abilities">
-            <label>
-              {{ 'create.method' | t }}
-              <select [value]="c.abilityScores?.method ?? ''" (change)="setMethod(value($event))">
-                <option value="" disabled>—</option>
-                <option value="standard">{{ 'create.method.standard' | t }}</option>
-                <option value="point-buy">{{ 'create.method.point-buy' | t }}</option>
-                <option value="manual">{{ 'create.method.manual' | t }}</option>
-              </select>
-            </label>
-            @if (c.abilityScores; as scores) {
-              <p class="hint">{{ 'wizard.ab.methodHelp.' + scores.method | t }}</p>
-            }
+            <app-choice
+              [label]="'create.method' | t"
+              [items]="methodItems()"
+              [selected]="c.abilityScores ? [c.abilityScores.method] : []"
+              (picked)="setMethod($event.id)"
+            />
           </div>
         }
         @case ('ability-scores') {
@@ -747,95 +741,61 @@
                 <strong>{{ 'wizard.ab.left' | t: { n: budget - pointsSpent() } }}</strong>
               </p>
             }
-            <table class="scores">
-              <thead>
-                <tr>
-                  <th scope="col">
-                    <span class="visually-hidden">{{ 'create.step.abilities' | t }}</span>
-                  </th>
-                  <th scope="col">{{ 'wizard.ab.base' | t }}</th>
-                  <th scope="col">{{ 'wizard.ab.bonus' | t }}</th>
-                  <th scope="col">{{ 'wizard.ab.total' | t }}</th>
-                </tr>
-              </thead>
-              <tbody>
-                @for (a of abilities; track a) {
-                  @let prim = primaryOf(a);
-                  <tr [class.primary]="prim.length">
-                    <th scope="row">
-                      {{ 'ability.' + a | t }}
-                      @for (p of prim; track p) {
-                        <small class="tag">★ {{ 'wizard.ab.primary' | t: { cls: p } }}</small>
-                      }
-                      @for (m of multiclassNeeds(a); track m.cls) {
-                        <small class="tag" [class.issue]="!m.met">
-                          {{ 'wizard.ab.multiclassNeed' | t: { cls: m.cls, min: m.min } }}
-                        </small>
-                      }
-                    </th>
-                    <td>
-                      @if (scores.method === 'standard') {
-                        <select
-                          [value]="scores.base[a] || ''"
-                          [attr.aria-label]="'ability.' + a | t"
-                          (change)="setScore(a, value($event))"
-                        >
-                          <option value="">—</option>
-                          @for (n of standardArray; track n) {
-                            <option [value]="n">{{ n }}</option>
-                          }
-                        </select>
-                      } @else {
-                        <span class="stepper">
-                          <button
-                            type="button"
-                            [disabled]="!canStep(a, -1)"
-                            [attr.aria-label]="
-                              'create.scoreDown' | t: { ability: ('ability.' + a | t) }
-                            "
-                            (click)="stepScore(a, -1)"
-                          >
-                            −
-                          </button>
-                          <input
-                            type="number"
-                            inputmode="numeric"
-                            [attr.aria-label]="'ability.' + a | t"
-                            [min]="scores.method === 'point-buy' ? 8 : 3"
-                            [max]="scores.method === 'point-buy' ? 15 : 20"
-                            [value]="scores.base[a]"
-                            (change)="typeScore(a, $event)"
-                          />
-                          <button
-                            type="button"
-                            [disabled]="!canStep(a, 1)"
-                            [attr.aria-label]="
-                              'create.scoreUp' | t: { ability: ('ability.' + a | t) }
-                            "
-                            (click)="stepScore(a, 1)"
-                          >
-                            +
-                          </button>
-                        </span>
-                      }
-                    </td>
-                    <td class="bonus">
-                      @if (abilityBonus(a); as b) {
-                        {{ signed(b) }}
-                      } @else {
-                        —
-                      }
-                    </td>
-                    @if (sheet(); as sh) {
-                      <td class="total">
-                        <strong>{{ sh.abilities[a].score }}</strong>
-                        <small>({{ signed(sh.abilities[a].modifier) }})</small>
-                      </td>
+            <ul class="ab-list">
+              @for (a of abilities; track a) {
+                @let prim = primaryOf(a);
+                <li class="ab-card" [class.primary]="prim.length">
+                  <div class="ab-head">
+                    <h3>{{ 'ability.' + a | t }}</h3>
+                    @for (p of prim; track p) {
+                      <small class="tag">★ {{ 'wizard.ab.primary' | t: { cls: p } }}</small>
                     }
-                  </tr>
-                }
-              </tbody>
-            </table>
+                    @for (m of multiclassNeeds(a); track m.cls) {
+                      <small class="tag" [class.issue]="!m.met">
+                        {{ 'wizard.ab.multiclassNeed' | t: { cls: m.cls, min: m.min } }}
+                      </small>
+                    }
+                  </div>
+                  @if (scores.method === 'standard') {
+                    <app-choice
+                      [label]="'ability.' + a | t"
+                      [items]="standardRows()[a].items"
+                      [selected]="standardRows()[a].selected"
+                      (picked)="setScore(a, $event.id)"
+                    />
+                  } @else {
+                    <app-stepper
+                      [value]="scores.base[a]"
+                      [min]="scores.method === 'point-buy' ? 8 : 3"
+                      [max]="maxScore(a)"
+                      [label]="'ability.' + a | t"
+                      (valueChange)="stepScore(a, $event - scores.base[a])"
+                    />
+                  }
+                  <dl class="ab-sum">
+                    <div>
+                      <dt>{{ 'wizard.ab.bonus' | t }}</dt>
+                      <dd>
+                        @if (abilityBonus(a); as b) {
+                          {{ signed(b) }}
+                        } @else {
+                          —
+                        }
+                      </dd>
+                    </div>
+                    @if (sheet(); as sh) {
+                      <div>
+                        <dt>{{ 'wizard.ab.total' | t }}</dt>
+                        <dd>
+                          <strong>{{ sh.abilities[a].score }}</strong>
+                          <small>({{ signed(sh.abilities[a].modifier) }})</small>
+                        </dd>
+                      </div>
+                    }
+                  </dl>
+                </li>
+              }
+            </ul>
           }
         }
 
@@ -1021,48 +981,37 @@
                     </p>
                     @if (p.hosts) {
                       @if (p.hosts.length) {
-                        <label>
-                          {{ 'gear.up.on' | t }}
-                          <select (change)="buyingPatch({ hostId: value($event) })">
-                            <option value="" [selected]="!p.hostId">{{ 'gear.choose' | t }}</option>
-                            @for (h of p.hosts; track h.entry.id) {
-                              <option [value]="h.entry.id" [selected]="h.entry.id === p.hostId">
-                                {{ hostLabel(h) }}
-                              </option>
-                            }
-                          </select>
-                        </label>
+                        <h3>{{ 'gear.up.on' | t }}</h3>
+                        <app-choice
+                          [label]="'gear.up.on' | t"
+                          [items]="buyHostItems()"
+                          [selected]="p.hostId ? [p.hostId] : []"
+                          (picked)="buyingPatch({ hostId: $event.id })"
+                        />
                       } @else {
                         <p class="issue" role="alert">{{ 'gear.up.hostFirst' | t }}</p>
                       }
                     }
                     @if (p.bases.length > 1) {
-                      <label>
-                        {{ 'gear.base' | t }}
-                        <select (change)="buyingPatch({ baseId: value($event) })">
-                          <option value="" [selected]="!p.baseId">{{ 'gear.choose' | t }}</option>
-                          @for (b of p.bases; track b.id) {
-                            <option [value]="b.id" [selected]="b.id === p.baseId">
-                              {{ baseName(b) }}
-                            </option>
-                          }
-                        </select>
-                      </label>
+                      <h3>{{ 'gear.base' | t }}</h3>
+                      <app-choice
+                        [label]="'gear.base' | t"
+                        [items]="buyBaseItems()"
+                        [selected]="p.baseId ? [p.baseId] : []"
+                        (picked)="buyingPatch({ baseId: $event.id })"
+                      />
                       @if (pickedSummary(p.bases, p.baseId); as sm) {
                         <small class="base-summary">{{ sm }}</small>
                       }
                     }
                     @if (p.bonuses.length > 1) {
-                      <label>
-                        {{ 'gear.bonus' | t }}
-                        <select (change)="buyingPatch({ bonus: +value($event) })">
-                          @for (o of p.bonuses; track o.bonus) {
-                            <option [value]="o.bonus" [selected]="o.bonus === p.bonus">
-                              +{{ o.bonus }}
-                            </option>
-                          }
-                        </select>
-                      </label>
+                      <h3>{{ 'gear.bonus' | t }}</h3>
+                      <app-choice
+                        [label]="'gear.bonus' | t"
+                        [items]="buyBonusItems()"
+                        [selected]="[p.bonus + '']"
+                        (picked)="buyingPatch({ bonus: +$event.id })"
+                      />
                     }
                     <span class="shop-price" [class.dear]="buyingPrice() > goldLeft()">
                       {{ 'gear.price' | t: { price: coins(buyingPrice()) } }}
@@ -1118,42 +1067,28 @@
         @case ('armor') {
           <div class="equipment">
             <!-- SCREEN:armor -->
-            <label>
-              {{ 'create.armorWorn' | t }}
-              <select
-                [disabled]="!carriedArmor().length"
-                (change)="patch(withArmor(value($event)))"
-              >
-                <option value="" [selected]="!c.equipped.armorId">
-                  {{ 'create.noArmor' | t }}
-                </option>
-                @for (a of carriedArmor(); track a.id) {
-                  <option [value]="a.id" [selected]="a.equipped">
-                    {{ a.item.name | dataName }}
-                    @if (a.item.magic && a.base) {
-                      ({{ a.base.name | dataName }})
-                    } @else if (a.item.armor) {
-                      ({{ a.item.armor.kind | term: 'armor' }})
-                    }
-                  </option>
-                }
-              </select>
-              @if (!carriedArmor().length) {
-                <small>{{ 'create.equip.noArmorCarried' | t }}</small>
-              }
-            </label>
-            <label class="inline wear-shield">
-              <input
-                type="checkbox"
-                [checked]="c.equipped.shield"
-                [disabled]="!carriesShield()"
-                (change)="patch(withShield(checked($event)))"
+            <h3>{{ 'create.armorWorn' | t }}</h3>
+            @if (carriedArmor().length) {
+              <app-choice
+                [label]="'create.armorWorn' | t"
+                [items]="armorItems()"
+                [selected]="wornArmor()"
+                (picked)="patch(withArmor($event.id))"
               />
-              {{ 'create.shield' | t }}
-              @if (!carriesShield()) {
-                <small>({{ 'create.equip.noShieldCarried' | t }})</small>
-              }
-            </label>
+            } @else {
+              <p class="hint">{{ 'create.equip.noArmorCarried' | t }}</p>
+            }
+            <h3>{{ 'create.shield' | t }}</h3>
+            @if (carriesShield()) {
+              <app-choice
+                [label]="'create.shield' | t"
+                [items]="shieldItems()"
+                [selected]="[c.equipped.shield ? 'on' : 'off']"
+                (picked)="patch(withShield($event.id === 'on'))"
+              />
+            } @else {
+              <p class="hint">{{ 'create.equip.noShieldCarried' | t }}</p>
+            }
             <details class="equip-notes" [open]="!!c.equipment">
               <summary>{{ 'create.equip.notes' | t }}</summary>
               <textarea
