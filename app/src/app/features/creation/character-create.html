@@ -229,6 +229,7 @@
           <div data-anchor="languages">
             <app-choice
               multiple
+              noSearch
               [max]="languageMax()"
               [items]="languageItems()"
               [selected]="c.choices.languages"
@@ -306,6 +307,7 @@
             <!-- SCREEN:bg-increases -->
             <div data-anchor="bg-increases">
               <app-choice
+                side
                 [items]="bgModeItems"
                 [selected]="bgModeSelected()"
                 [label]="'create.backgroundIncreases' | t"

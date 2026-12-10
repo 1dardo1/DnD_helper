@@ -100,6 +100,8 @@ export function groupChoices<T extends { group?: string }>(
           [collapse]="false"
           [marks]="marks()"
           [label]="label()"
+          [search]="noSearch() ? false : null"
+          [search]="noSearch() ? false : null"
           [pageSize]="200"
           (picked)="pick($event.id, $event.on)"
         >
@@ -117,7 +119,7 @@ export function groupChoices<T extends { group?: string }>(
         </app-picker>
       </ng-template>
       @if (sections(); as list) {
-        @if (items().length >= searchFrom) {
+        @if (!noSearch() && items().length >= searchFrom) {
           <app-filter-bar
             [query]="query()"
             [facets]="[]"
@@ -141,7 +143,7 @@ export function groupChoices<T extends { group?: string }>(
           <p class="empty">{{ 'common.noResults' | t }}</p>
         }
       } @else {
-        <div class="plain" [class.few]="few()" [attr.data-n]="items().length">
+        <div class="plain" [class.few]="few()" [class.side]="side()" [attr.data-n]="items().length">
           <ng-container *ngTemplateOutlet="cards; context: { $implicit: items() }" />
         </div>
       }
@@ -239,10 +241,37 @@ export function groupChoices<T extends { group?: string }>(
       }
       .few[data-n='2'] .choice-card,
       .few[data-n='3'] .choice-card {
+        align-content: center;
         align-items: center;
         text-align: center;
         padding-inline: 2.5rem;
       }
+    }
+    /* "side": two small buttons side by side, also on phones (+2 / +1 or +1 / +1 / +1) */
+    .few.side[data-n='2'] ::ng-deep .cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      min-height: 0;
+    }
+    .few.side[data-n='2'] ::ng-deep .pick {
+      min-height: var(--tap);
+    }
+    .few.side[data-n='2'] ::ng-deep .pick-main {
+      position: static;
+      align-items: center;
+      justify-content: flex-start;
+      padding: var(--space-2) var(--space-3);
+    }
+    .few.side[data-n='2'] ::ng-deep .check {
+      position: static;
+      translate: none;
+      width: 1.6rem;
+      height: 1.6rem;
+    }
+    .few.side[data-n='2'] .choice-card {
+      align-content: center;
+      align-items: flex-start;
+      text-align: start;
+      padding-inline: 0;
     }
     /* all the cards the same height, no taller than their text (phones: see above) */
     .few ::ng-deep .cards {
@@ -315,6 +344,10 @@ export class Choice {
    * method of each level's hit points). Same behaviour.
    */
   readonly compact = input(false, { transform: booleanAttribute });
+  /** No search box (a list short enough to read whole: the languages). */
+  readonly noSearch = input(false, { transform: booleanAttribute });
+  /** Two options as small buttons side by side, also on phones. */
+  readonly side = input(false, { transform: booleanAttribute });
   /** Heading of the items without `group`, when others have one ("Herramientas"). */
   readonly otherLabel = input('');
   /** id + true (chosen) / false (unticked, multiple only). */

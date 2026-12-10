@@ -136,7 +136,11 @@ export class Picker<T extends PickItem> {
   protected readonly chosenItems = computed(() =>
     this.items().filter((i) => this.chosenSet().has(i.id)),
   );
-  protected readonly searchable = computed(() => this.items().length >= SEARCH_FROM);
+  /** True/false forces the search box; null: it shows from SEARCH_FROM items. */
+  readonly search = input<boolean | null>(null);
+  protected readonly searchable = computed(
+    () => this.search() ?? this.items().length >= SEARCH_FROM,
+  );
 
   /** Normalised names (shown and English) of every item, recomputed when the language changes. */
   private readonly texts = computed(() =>

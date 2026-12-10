@@ -2376,22 +2376,40 @@ export class CharacterCreate implements LeaveCheck {
    * Habilidades de clase: las del trasfondo salen bloqueadas y marcadas, sin contar en el
    * contador (que solo cuenta las elegidas en la clase).
    */
+  /**
+   * Skills the character already has from anything but this choice (background, species picks,
+   * feats, class and subclass features, other classes): they can't be taken again.
+   */
+  private readonly skillsElsewhere = computed(() => {
+    const d = this.data.value();
+    if (!d) return new Set<string>();
+    const draft = this.draft();
+    const without = computeSheet({ ...draft, choices: { ...draft.choices, skills: [] } }, d.rules);
+    return new Set(
+      without.skills
+        .filter((s) => s.proficiency !== 'none' && s.proficiency !== 'half')
+        .map((s) => s.id),
+    );
+  });
   protected readonly skillItems = computed<ChoiceItem[]>(() => {
     const bg = this.background()?.skills ?? [];
+    const elsewhere = this.skillsElsewhere();
     return this.skillChoice().from.map((s) => {
-      const fromBg = bg.includes(s);
+      const taken = bg.includes(s) || elsewhere.has(s);
+      const why = bg.includes(s) ? 'create.background' : 'wizard.skill.elsewhere';
       return {
         id: s,
         name: this.skillLabel(s),
         group: SKILL_ABILITY[s],
-        ...(fromBg ? { locked: true, mark: `(${this.i18n.t('create.background' as never)})` } : {}),
+        ...(taken ? { locked: true, mark: `(${this.i18n.t(why as never)})` } : {}),
       };
     });
   });
-  /** Habilidades elegidas en la clase (sin las del trasfondo, que no se cuentan). */
+  /** Skills chosen in the class (without the ones already granted elsewhere, which don't count). */
   protected readonly classSkills = computed(() => {
     const bg = this.background()?.skills ?? [];
-    return this.draft().choices.skills.filter((s) => !bg.includes(s));
+    const elsewhere = this.skillsElsewhere();
+    return this.draft().choices.skills.filter((s) => !bg.includes(s) && !elsewhere.has(s));
   });
   protected skillsLabel(): string {
     return this.i18n.t('create.skills' as never, { count: this.skillChoice().count });
@@ -2408,19 +2426,18 @@ export class CharacterCreate implements LeaveCheck {
     return this.i18n.t('create.expertise' as never, { count: this.expertiseTotal() });
   }
 
-  protected readonly masteryItems = computed<ChoiceItem[]>(() =>
-    this.masteryOptions().map((w) => {
-      const dice = w.weapon?.damage?.[0]?.dice;
-      const prop = this.i18n.t('wizard.mastery.property' as never, {
-        m: term(this.i18n.language(), 'mastery', w.weapon?.mastery),
-      });
-      return {
+  /** Weapons grouped by their mastery property (Cleave, Graze, Nick...), each with its dice. */
+  protected readonly masteryItems = computed<ChoiceItem[]>(() => {
+    const lang = this.i18n.language();
+    return this.masteryOptions()
+      .map((w) => ({
         id: w.id,
         name: this.dataText.shortName(w.name),
-        detail: [dice, prop].filter(Boolean).join(' · '),
-      };
-    }),
-  );
+        detail: w.weapon?.damage?.[0]?.dice ?? '',
+        group: term(lang, 'mastery', w.weapon?.mastery),
+      }))
+      .sort((a, b) => a.group.localeCompare(b.group, lang) || a.name.localeCompare(b.name, lang));
+  });
   protected masteriesLabel(): string {
     return this.i18n.t('create.weaponMasteries' as never, {
       count: (this.draft().choices.weaponMasteries ?? []).length,

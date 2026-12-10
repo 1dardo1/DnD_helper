@@ -1,4 +1,7 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router } from '@angular/router';
+import { filter, map } from 'rxjs';
 
 import { TranslatePipe } from '../core/i18n/i18n.service';
 
@@ -19,7 +22,7 @@ export function farFromTop(scrollY: number, viewportHeight: number): boolean {
   imports: [TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    @if (visible()) {
+    @if (visible() && !inWizard()) {
       <button
         type="button"
         class="to-top"
@@ -72,6 +75,15 @@ export function farFromTop(scrollY: number, viewportHeight: number): boolean {
 })
 export class BackToTop {
   protected readonly visible = signal(false);
+  /** The creator has its own fixed bar at the bottom: the seal would cover its "Next". */
+  private readonly router = inject(Router);
+  protected readonly inWizard = toSignal(
+    this.router.events.pipe(
+      filter((e) => e instanceof NavigationEnd),
+      map(() => this.router.url.startsWith('/characters/new')),
+    ),
+    { initialValue: this.router.url.startsWith('/characters/new') },
+  );
 
   constructor() {
     let frame = 0;

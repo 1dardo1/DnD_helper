@@ -12,6 +12,7 @@ export const wizardEs: Record<keyof typeof wizardEn, string> = {
   'wizard.folder.password': 'Contraseña',
   'wizard.folder.passwordHint': 'Opcional · mínimo {n} caracteres',
   'wizard.folder.noneYet': 'Todavía no hay carpetas: crea una nueva.',
+  'wizard.skill.elsewhere': 'ya la tienes',
   'wizard.folder.name': 'Nombre de la carpeta',
   'wizard.folder.openHere': 'Abierta en este dispositivo.',
   'wizard.folder.needsPassword':

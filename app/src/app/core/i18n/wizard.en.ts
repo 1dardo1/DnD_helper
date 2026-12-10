@@ -15,6 +15,7 @@ export const wizardEn = {
   'wizard.folder.password': 'Password',
   'wizard.folder.passwordHint': 'Optional · at least {n} characters',
   'wizard.folder.noneYet': 'There are no folders yet: create a new one.',
+  'wizard.skill.elsewhere': 'already yours',
   'wizard.folder.name': 'Folder name',
   'wizard.folder.openHere': 'Open on this device.',
   'wizard.folder.needsPassword':

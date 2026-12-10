@@ -54,7 +54,8 @@
   // the whole text of the entry, in as many columns as fit; on phones one column that scrolls
   > .pick-details {
     grid-area: details;
-    column-width: 19rem;
+    column-width: min(19rem, 100%);
+    overflow-x: hidden;
     column-gap: var(--space-4);
     max-height: 55dvh;
     overflow-y: auto;
