@@ -41,28 +41,48 @@ export interface ChoiceItem {
         {{ 'wizard.choice.count' | t: { n: selected().length, max: max()! } }}
       </p>
     }
-    <app-picker
-      [items]="items()"
-      [selected]="selected()"
-      [multiple]="multiple()"
-      [collapse]="false"
-      [marks]="marks()"
-      [label]="label()"
-      [pageSize]="200"
-      (picked)="pick($event.id, $event.on)"
-    >
-      <ng-template #card let-item>
-        <span class="choice-card" [class.locked]="item.locked">
-          <span class="name">{{ item.name }}</span>
-          @if (item.detail) {
-            <span class="detail">{{ item.detail }}</span>
-          }
-        </span>
-      </ng-template>
-      <ng-template #details let-item>
-        <p>{{ item.detail || item.name }}</p>
-      </ng-template>
-    </app-picker>
+    @if (compact()) {
+      <div class="chips" role="group" [attr.aria-label]="label()">
+        @for (item of items(); track item.id) {
+          @let on = selected().includes(item.id);
+          <button
+            type="button"
+            class="chip"
+            [class.on]="on"
+            [attr.aria-pressed]="on"
+            [disabled]="item.locked"
+            [title]="item.detail || ''"
+            (click)="pick(item.id, multiple() ? !on : true)"
+          >
+            <span class="tick" aria-hidden="true">{{ on ? '✓' : '' }}</span>
+            {{ item.name }}
+          </button>
+        }
+      </div>
+    } @else {
+      <app-picker
+        [items]="items()"
+        [selected]="selected()"
+        [multiple]="multiple()"
+        [collapse]="false"
+        [marks]="marks()"
+        [label]="label()"
+        [pageSize]="200"
+        (picked)="pick($event.id, $event.on)"
+      >
+        <ng-template #card let-item>
+          <span class="choice-card" [class.locked]="item.locked">
+            <span class="name">{{ item.name }}</span>
+            @if (item.detail) {
+              <span class="detail">{{ item.detail }}</span>
+            }
+          </span>
+        </ng-template>
+        <ng-template #details let-item>
+          <p>{{ item.detail || item.name }}</p>
+        </ng-template>
+      </app-picker>
+    }
   `,
   styles: `
     :host {
@@ -94,6 +114,29 @@ export interface ChoiceItem {
     .choice-card.locked {
       opacity: 0.6;
     }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+    }
+    .chip {
+      min-height: var(--tap);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-1);
+      padding: 0 var(--space-3);
+      border: 1px solid var(--line-strong);
+      border-radius: 999px;
+      background: transparent;
+    }
+    .chip.on {
+      border-color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 14%, transparent);
+      font-weight: 600;
+    }
+    .chip .tick {
+      min-width: 1ch;
+    }
     /* short options: no "Ver más" (their detail is already on the card) */
     :host ::ng-deep .pick-more {
       display: none;
@@ -109,6 +152,11 @@ export class Choice {
   readonly max = input<number | null>(null);
   /** Accessible name of the list. */
   readonly label = input('');
+  /**
+   * A row of small chips instead of cards: for a choice repeated many times on one screen (the
+   * method of each level's hit points). Same behaviour.
+   */
+  readonly compact = input(false, { transform: booleanAttribute });
   /** id + true (chosen) / false (unticked, multiple only). */
   readonly picked = output<{ id: string; on: boolean }>();
 
