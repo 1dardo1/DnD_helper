@@ -417,7 +417,7 @@ export const wizardEn = {
 
   // ==== ZONA D (fin) ====
   // ==== ZONA E (inicio) ====
-
+  'wizard.ab.usedBy': 'already in {ab}',
   // ==== ZONA E (fin) ====
   // ==== ZONA F (inicio) ====
 

@@ -419,7 +419,7 @@ export const wizardEs: Record<keyof typeof wizardEn, string> = {
 
   // ==== ZONA D (fin) ====
   // ==== ZONA E (inicio) ====
-
+  'wizard.ab.usedBy': 'ya en {ab}',
   // ==== ZONA E (fin) ====
   // ==== ZONA F (inicio) ====
 
