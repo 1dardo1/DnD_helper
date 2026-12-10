@@ -7,6 +7,7 @@ import { I18nService, TranslatePipe } from '../core/i18n/i18n.service';
 import { Spell } from '../core/models/compendium';
 import { togglePick } from '../core/rules/feat-effects';
 import { SpeciesPick, WEAPON_PREFIX } from '../core/rules/species-picks';
+import { SKILL_ABILITY } from '../core/rules/tables';
 import { SKILL_IDS } from '../core/rules/trait-choices';
 import { MarkdownPipe } from './markdown.pipe';
 import { ENTRY_FACETS } from './picker/entry-facets';
@@ -121,6 +122,7 @@ export interface PickOptionLabel {
               [multiple]="multi()"
               [max]="p.count"
               [items]="slotItems()"
+              [otherLabel]="otherLabel()"
               [selected]="p.picked"
               [label]="caption()"
               (picked)="toggle($event.id, $event.on)"
@@ -132,6 +134,7 @@ export interface PickOptionLabel {
             [multiple]="multi()"
             [max]="p.count"
             [items]="slotItems()"
+            [otherLabel]="otherLabel()"
             [selected]="p.picked"
             [label]="caption()"
             (picked)="toggle($event.id, $event.on)"
@@ -252,9 +255,20 @@ export class TraitPicks {
   );
 
   protected readonly skillItems = computed<ChoiceItem[]>(() =>
-    (this.pick().pick.from ?? this.allSkills).map((o) =>
-      this.valueItem(o, this.i18n.t(`skill.${o}` as never)),
-    ),
+    (this.pick().pick.from ?? this.allSkills).map((o) => this.skillItem(o)),
+  );
+
+  /** A skill card, listed under the ability it uses. */
+  private skillItem(id: string, detail?: string): ChoiceItem {
+    return {
+      ...this.valueItem(id, this.i18n.t(`skill.${id}` as never), detail),
+      group: SKILL_ABILITY[id],
+    };
+  }
+
+  /** Mixed skill + tool lists: the tools go after the skills, under their own heading. */
+  protected readonly otherLabel = computed(() =>
+    this.pick().pick.kind === 'skill-or-tool' ? this.i18n.t('featchoice.group.tools') : '',
   );
 
   protected readonly resistanceItems = computed<ChoiceItem[]>(() =>
@@ -290,11 +304,21 @@ export class TraitPicks {
   protected readonly slotItems = computed<ChoiceItem[]>(() => {
     const seen = new Set<string>();
     const out: ChoiceItem[] = [];
+    // skills + tools: the skills under their ability, the tools under their own heading
+    const skillGroups = this.pick().pick.kind === 'skill-or-tool';
     for (const g of this.groups()) {
       for (const v of g.values) {
         if (seen.has(v)) continue;
         seen.add(v);
-        out.push(this.valueItem(v, this.valueLabel(v), this.i18n.t(g.label as never)));
+        out.push(
+          skillGroups && SKILL_IDS.has(v)
+            ? this.skillItem(v)
+            : this.valueItem(
+                v,
+                this.valueLabel(v),
+                skillGroups ? undefined : this.i18n.t(g.label as never),
+              ),
+        );
       }
     }
     return out;
