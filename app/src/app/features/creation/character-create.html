@@ -402,16 +402,16 @@
                 </ng-template>
               </app-picker>
               <div class="row">
-                <label>
-                  {{ 'create.level' | t }}
-                  <input
-                    type="number"
-                    min="1"
-                    max="20"
-                    [value]="row.entry.level"
-                    (change)="setLevel(row.index, value($event))"
-                  />
-                </label>
+                <app-stepper
+                  [value]="row.entry.level"
+                  [min]="1"
+                  [max]="20"
+                  [label]="
+                    'wizard.classes.levelOf'
+                      | t: { cls: row.cls ? (row.cls.name | dataName: true) : '' }
+                  "
+                  (valueChange)="setLevelN(row.index, $event)"
+                />
                 @if (row.index > 0) {
                   <button type="button" (click)="removeClass(row.index)">
                     {{ 'create.removeClass' | t }}
@@ -436,7 +436,9 @@
           @for (row of rows(); track row.index) {
             @if (row.cls; as k) {
               <section class="class-features">
-                <h3 class="class-head">{{ k.name | dataName: true }} {{ row.entry.level }}</h3>
+                <h3 class="class-head">
+                  {{ k.name | dataName: true }} · {{ 'create.level' | t }} {{ row.entry.level }}
+                </h3>
                 <app-class-info [cls]="k" [level]="row.entry.level" />
               </section>
             }
@@ -465,35 +467,26 @@
         @case ('key-ability') {
           @if (r && keyOf(r.cls); as key) {
             <!-- SCREEN:key-ability -->
-            <label>
-              {{ 'create.keyAbility.' + key.name | t }}
-              <select
-                data-testid="key-ability"
-                [value]="r.entry.spellAbility ?? ''"
-                (change)="setSpellAbility(r.index, value($event))"
-              >
-                <option value="">{{ 'create.keyAbility.auto' | t }}</option>
-                @for (a of key.choices; track a) {
-                  <option [value]="a">{{ 'ability.' + a | t }}</option>
-                }
-              </select>
-            </label>
+            <div data-testid="key-ability">
+              <app-choice
+                [items]="keyAbilityItems()"
+                [selected]="[r.entry.spellAbility ?? '']"
+                [label]="'create.keyAbility.' + key.name | t"
+                (picked)="setSpellAbility(r.index, $event.id)"
+              />
+            </div>
           }
         }
         @case ('sub-spell-ability') {
-          @if (r?.sub?.spellcasting?.abilityChoices; as choices) {
+          @if (r?.sub?.spellcasting?.abilityChoices) {
             <!-- SCREEN:sub-spell-ability -->
-            <label>
-              {{ 'create.spellAbility' | t }}
-              <select
-                [value]="r!.entry.spellAbility ?? r!.sub?.spellcasting?.ability ?? ''"
-                (change)="setSpellAbility(r!.index, value($event))"
-              >
-                @for (a of choices; track a) {
-                  <option [value]="a">{{ 'ability.' + a | t }}</option>
-                }
-              </select>
-            </label>
+            @let current = r!.entry.spellAbility ?? r!.sub?.spellcasting?.ability;
+            <app-choice
+              [items]="subSpellItems()"
+              [selected]="current ? [current] : []"
+              [label]="'create.spellAbility' | t"
+              (picked)="setSpellAbility(r!.index, $event.id)"
+            />
           }
         }
         @case ('skills') {

@@ -101,7 +101,12 @@ import {
 import { DataNamePipe, DataTextPipe, DataTextService } from '../../core/i18n/data-text.service';
 import { baseSummary } from '../../core/characters/base-label';
 import { TermPipe, term } from '../../core/i18n/glossary';
-import { I18nService, LocalDatePipe, TranslatePipe } from '../../core/i18n/i18n.service';
+import {
+  I18nService,
+  LocalDatePipe,
+  TranslatePipe,
+  TranslationKey,
+} from '../../core/i18n/i18n.service';
 import {
   Character,
   FeatChoice,
@@ -1990,6 +1995,27 @@ export class CharacterCreate implements LeaveCheck {
   // ==== ZONA B (fin) ====
 
   // ==== ZONA C: clases (inicio) ====
+  /** The level stepper of a class (1-20). */
+  protected setLevelN(index: number, n: number): void {
+    this.setLevel(index, String(n));
+  }
+
+  /** Key ability of the class on the screen: "La más alta" (id '') first, then its two choices. */
+  protected readonly keyAbilityItems = computed<ChoiceItem[]>(() => {
+    const r = this.screenRow();
+    const key = r ? this.keyOf(r.cls) : null;
+    if (!key) return [];
+    return [
+      { id: '', name: this.i18n.t('create.keyAbility.auto' as TranslationKey) },
+      ...key.choices.map((a) => ({ id: a, name: this.i18n.t(`ability.${a}` as TranslationKey) })),
+    ];
+  });
+
+  /** Spellcasting ability choices of the subclass on the screen. */
+  protected readonly subSpellItems = computed<ChoiceItem[]>(() => {
+    const choices = this.screenRow()?.sub?.spellcasting?.abilityChoices ?? [];
+    return choices.map((a) => ({ id: a, name: this.i18n.t(`ability.${a}` as TranslationKey) }));
+  });
   // ==== ZONA C (fin) ====
 
   // ==== ZONA D: elecciones de clase (inicio) ====
