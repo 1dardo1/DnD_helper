@@ -60,14 +60,15 @@
       (clear)="clear()"
     >
       @if (multiple() && selected().length) {
-        <label class="inline">
-          <input
-            type="checkbox"
-            [checked]="chosenOnly()"
-            (change)="chosenOnly.set($any($event.target).checked)"
-          />
+        <button
+          type="button"
+          class="chosen-only"
+          [attr.aria-pressed]="chosenOnly()"
+          (click)="chosenOnly.set(!chosenOnly())"
+        >
+          <span class="tick" aria-hidden="true">{{ chosenOnly() ? '✓' : '' }}</span>
           {{ chosenOnlyLabel() || ('picker.chosenOnly' | t) }}
-        </label>
+        </button>
       }
     </app-filter-bar>
   }

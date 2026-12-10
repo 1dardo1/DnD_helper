@@ -66,7 +66,7 @@ export class Picker<T extends PickItem> {
   readonly pageSize = input(24);
   /** Accessible name of the list. */
   readonly label = input('');
-  /** Text of the "only the chosen" checkbox (multiple choice); default "Solo los elegidos". */
+  /** Text of the "only the chosen" toggle (multiple choice); default "Solo los elegidos". */
   readonly chosenOnlyLabel = input('');
   /** A short note on the card of some items, by id (e.g. "already chosen as Warlock"). */
   readonly marks = input<Readonly<Record<string, string>>>({});
