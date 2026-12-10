@@ -550,3 +550,16 @@ details.fold {
     padding-block: 0.15rem;
   }
 }
+
+.rage-switch {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.5rem;
+  font-weight: 600;
+
+  small {
+    font-weight: 400;
+    opacity: 0.8;
+  }
+}

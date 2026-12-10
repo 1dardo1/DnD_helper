@@ -1,6 +1,15 @@
 @if (part() === 'attacks') {
   <section>
     <h2>{{ 'sheet.attacks' | t }}</h2>
+    @if (rage(); as r) {
+      <label class="rage-switch" data-testid="rage-switch">
+        <input type="checkbox" [checked]="r.on && !r.ended" (change)="setRage(checked($event))" />
+        {{ 'state.rageSwitch' | t }}
+        @if (r.ended) {
+          <small>{{ 'state.ended.' + r.ended | t }}</small>
+        }
+      </label>
+    }
     <div class="table-scroll">
       <table class="attacks">
         <thead>
