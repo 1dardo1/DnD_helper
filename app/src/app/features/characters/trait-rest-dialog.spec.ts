@@ -95,18 +95,16 @@ describe('TraitRestDialog: the feat damage types after a rest', () => {
     const fixture = mount(ch);
     const li = (await itemOf(fixture))!;
 
-    // "Change", then uncheck Cold and check Radiant (the boxes of the pick)
+    // "Change", then untap Cold and tap Radiant (the cards of the pick, an app-choice)
     (li.querySelectorAll('button')[1] as HTMLButtonElement).click();
     fixture.detectChanges();
-    const box = (name: string) =>
-      [...li.querySelectorAll('label')]
-        .find((l) => l.textContent?.trim() === name)!
-        .querySelector('input') as HTMLInputElement;
-    box('Cold').checked = false;
-    box('Cold').dispatchEvent(new Event('change'));
+    const card = (name: string) =>
+      [...li.querySelectorAll<HTMLButtonElement>('button.pick-main')].find(
+        (b) => b.querySelector('.name')?.textContent?.trim() === name,
+      )!;
+    card('Cold').click();
     fixture.detectChanges();
-    box('Radiant').checked = true;
-    box('Radiant').dispatchEvent(new Event('change'));
+    card('Radiant').click();
     fixture.detectChanges();
 
     const done = fixture.nativeElement.querySelector(

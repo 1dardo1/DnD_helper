@@ -1,11 +1,13 @@
-import { Component, input, output } from '@angular/core';
+import { Component, computed, inject, input, output } from '@angular/core';
 
-import { DataTextPipe } from '../../core/i18n/data-text.service';
+import { DataTextService } from '../../core/i18n/data-text.service';
 import { TranslatePipe } from '../../core/i18n/i18n.service';
 import { Spell } from '../../core/models/compendium';
 import { SheetFeatureChoice } from '../../core/rules/sheet';
 import { MarkdownPipe } from '../../shared/markdown.pipe';
 import { TraitPicks } from '../../shared/trait-picks';
+import { briefText } from '../../shared/trait-choice';
+import { Choice, ChoiceItem } from '../../shared/wizard/choice';
 
 /**
  * What a class or subclass feature lets the player choose, under the feature on the sheet: one of
@@ -15,35 +17,36 @@ import { TraitPicks } from '../../shared/trait-picks';
  */
 @Component({
   selector: 'app-feature-choice',
-  imports: [TranslatePipe, MarkdownPipe, DataTextPipe, TraitPicks],
+  imports: [TranslatePipe, MarkdownPipe, TraitPicks, Choice],
   template: `
     @let c = choice();
     @if (c.options?.length) {
-      <fieldset class="options" [attr.data-testid]="'feature-choice-' + c.key">
-        <legend>
+      <div class="options" [attr.data-testid]="'feature-choice-' + c.key">
+        <p class="caption">
           {{ 'sheetx.featureChoice.pick' | t }}
           @if (!c.chosen) {
             <strong class="missing">{{ 'sheetx.featureChoice.missing' | t }}</strong>
           }
-        </legend>
+        </p>
         @if (c.optionRest) {
           <p class="hint">{{ 'sheetx.featureChoice.rest.' + c.optionRest | t }}</p>
         }
-        @for (o of c.options; track o.name) {
-          <label class="opt">
-            <input
-              type="radio"
-              [name]="c.key"
-              [checked]="c.chosen === o.name"
-              (change)="chose.emit({ key: c.key, option: o.name })"
-            />
-            <span>
-              <strong>{{ o.name | dataText }}</strong>
-              <span class="md" [innerHTML]="o.text | dataText | markdown"></span>
-            </span>
-          </label>
+        <app-choice
+          [items]="optionItems()"
+          [selected]="chosenList()"
+          [label]="'sheetx.featureChoice.pick' | t"
+          (picked)="onOption($event.id, $event.on)"
+        />
+        @if (fullOptions().length) {
+          <details class="full">
+            <summary>{{ 'picker.more' | t }}</summary>
+            @for (o of fullOptions(); track o.name) {
+              <h4>{{ o.name }}</h4>
+              <div class="md" [innerHTML]="o.text | markdown"></div>
+            }
+          </details>
         }
-      </fieldset>
+      </div>
     }
     @for (p of c.picks; track p.key) {
       <app-trait-picks
@@ -69,7 +72,8 @@ import { TraitPicks } from '../../shared/trait-picks';
       border: 1px dashed var(--line);
       border-radius: var(--radius-md);
     }
-    legend {
+    .caption {
+      margin: 0;
       font-weight: 700;
     }
     .missing {
@@ -81,22 +85,42 @@ import { TraitPicks } from '../../shared/trait-picks';
       font-size: var(--fs-sm);
       color: var(--ink-soft);
     }
-    .opt {
-      display: grid;
-      grid-template-columns: auto 1fr;
-      gap: var(--space-2);
-      align-items: start;
-    }
-    .opt .md {
-      display: block;
-      font-size: var(--fs-sm);
+    .full h4 {
+      margin: 0.5rem 0 0.2rem;
     }
   `,
 })
 export class FeatureChoice {
+  private readonly dataText = inject(DataTextService);
+
   readonly choice = input.required<SheetFeatureChoice>();
   readonly spells = input<readonly Spell[]>([]);
   readonly level = input(1);
   readonly chose = output<{ key: string; option: string }>();
   readonly picked = output<{ key: string; values: string[] }>();
+
+  /** The options, translated; each card shows a short summary of its text. */
+  protected readonly optionItems = computed<ChoiceItem[]>(() =>
+    (this.choice().options ?? []).map((o) => ({
+      id: o.name,
+      name: this.dataText.text(o.name),
+      detail: briefText(this.dataText.text(o.text)).short,
+    })),
+  );
+
+  /** Options whose text is cut on their card: the full text is shown below the list. */
+  protected readonly fullOptions = computed(() =>
+    (this.choice().options ?? [])
+      .filter((o) => briefText(this.dataText.text(o.text)).cut)
+      .map((o) => ({ name: this.dataText.text(o.name), text: this.dataText.text(o.text) })),
+  );
+
+  protected readonly chosenList = computed(() => {
+    const chosen = this.choice().chosen;
+    return chosen ? [chosen] : [];
+  });
+
+  protected onOption(option: string, on: boolean): void {
+    if (on) this.chose.emit({ key: this.choice().key, option });
+  }
 }

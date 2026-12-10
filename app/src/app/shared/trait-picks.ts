@@ -1,9 +1,8 @@
-import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, input, output } from '@angular/core';
 
 import { ALL_TOOLS, TOOL_GROUPS } from '../core/creation/creation-rules';
 import { DataTextService } from '../core/i18n/data-text.service';
-import { TermPipe, term } from '../core/i18n/glossary';
+import { term } from '../core/i18n/glossary';
 import { I18nService, TranslatePipe } from '../core/i18n/i18n.service';
 import { Spell } from '../core/models/compendium';
 import { togglePick } from '../core/rules/feat-effects';
@@ -12,6 +11,8 @@ import { SKILL_IDS } from '../core/rules/trait-choices';
 import { MarkdownPipe } from './markdown.pipe';
 import { ENTRY_FACETS } from './picker/entry-facets';
 import { Picker } from './picker/picker';
+import { briefText } from './trait-choice';
+import { Choice, ChoiceItem } from './wizard/choice';
 
 /** An option of an 'option' pick as shown: translated name and text. */
 export interface PickOptionLabel {
@@ -24,18 +25,18 @@ export interface PickOptionLabel {
  * weapons or tools, a cantrip (the same card picker with filters and "See more" the feats use), or
  * some of a trait's named options. It only reports the new list of values; the screen stores it in
  * `choices.traitPicks[pick.key]`. Values the character already has from elsewhere (`had`) are
- * flagged, and can't be picked when the text asks for something new.
+ * marked, and can't be picked when the text asks for something new.
+ *
+ * Every choice is an `app-choice` (one card per option, several with `max` = the count); the
+ * cantrip keeps its spell picker.
  */
 @Component({
   selector: 'app-trait-picks',
-  imports: [NgTemplateOutlet, TranslatePipe, TermPipe, MarkdownPipe, Picker],
+  imports: [TranslatePipe, MarkdownPipe, Picker, Choice],
   template: `
     @let p = pick();
-    <fieldset class="trait-pick" [attr.data-testid]="'trait-pick-' + p.key">
-      <legend>
-        {{ 'create.traitPick.' + p.pick.kind | t: { trait: traitName(), count: p.count } }}
-        ({{ p.picked.length }}/{{ p.count }})
-      </legend>
+    <div class="trait-pick" [attr.data-testid]="'trait-pick-' + p.key">
+      <p class="caption">{{ caption() }}</p>
       @if (p.pick.rest && !compact()) {
         <p class="hint">{{ 'traitpick.rest.' + p.pick.rest | t }}</p>
       }
@@ -47,179 +48,120 @@ export interface PickOptionLabel {
       }
       @switch (p.pick.kind) {
         @case ('cantrip') {
+          <p class="count">{{ p.picked.length }} / {{ p.count }}</p>
           <app-picker
             [multiple]="p.count > 1"
             [items]="cantrips()"
             [facets]="spellFacets"
             [selected]="p.picked"
             [marks]="cantripMarks()"
-            [label]="
-              (p.pick.spellLevels ? 'create.traitPick.spell' : 'create.traitPick.cantrip')
-                | t: { trait: traitName(), count: p.count }
-            "
+            [label]="caption()"
             (picked)="pickCantrip($event.id, $event.on)"
           />
         }
         @case ('option') {
-          @for (o of p.options ?? []; track o.name) {
-            <label class="opt">
-              <input
-                [type]="p.count > 1 || (p.pick.unlock?.length ?? 0) > 1 ? 'checkbox' : 'radio'"
-                [name]="p.key"
-                [checked]="p.picked.includes(o.name)"
-                [disabled]="
-                  o.level > level() || (!p.picked.includes(o.name) && full() && p.count > 1)
-                "
-                (change)="toggle(o.name, checked($event))"
-              />
-              <span class="txt">
-                <span class="nm">
-                  {{ optionLabel(o.name) }}
-                  @if (o.level > level()) {
-                    <small>{{ 'traitpick.level' | t: { level: o.level } }}</small>
-                  }
-                </span>
-                <span class="md" [innerHTML]="optionText(o.name, o.text) | markdown"></span>
-              </span>
-            </label>
+          <app-choice
+            [multiple]="multi()"
+            [max]="p.count"
+            [items]="optionItems()"
+            [selected]="p.picked"
+            [label]="caption()"
+            (picked)="toggle($event.id, $event.on)"
+          />
+          @if (fullOptions().length) {
+            <details class="full">
+              <summary>{{ 'picker.more' | t }}</summary>
+              @for (o of fullOptions(); track o.name) {
+                <h4>{{ o.label }}</h4>
+                <div class="md" [innerHTML]="o.text | markdown"></div>
+              }
+            </details>
           }
         }
         @case ('form') {
-          @for (o of p.pick.from ?? []; track o) {
-            <label class="inline">
-              <input
-                type="radio"
-                [name]="p.key"
-                [checked]="p.picked.includes(o)"
-                (change)="toggle(o, checked($event))"
-              />
-              {{ 'traitpick.form.' + o | t }}
-            </label>
-          }
+          <app-choice
+            [items]="formItems()"
+            [selected]="p.picked"
+            [label]="caption()"
+            (picked)="toggle($event.id, $event.on)"
+          />
         }
         @case ('skill') {
-          @for (o of p.pick.from ?? allSkills; track o) {
-            <label class="inline" [class.had]="had().has(o)">
-              <input
-                type="checkbox"
-                [checked]="p.picked.includes(o)"
-                [disabled]="blocked(o)"
-                (change)="toggle(o, checked($event))"
-              />
-              {{ 'skill.' + o | t }}
-              @if (had().has(o)) {
-                <small>({{ 'traitpick.had' | t }})</small>
-              }
-            </label>
-          }
+          <app-choice
+            [multiple]="multi()"
+            [max]="p.count"
+            [items]="skillItems()"
+            [selected]="p.picked"
+            [label]="caption()"
+            (picked)="toggle($event.id, $event.on)"
+          />
         }
         @case ('resistance') {
-          @for (o of p.pick.from ?? []; track o) {
-            <label class="inline">
-              <input
-                type="checkbox"
-                [checked]="p.picked.includes(o)"
-                [disabled]="blocked(o)"
-                (change)="toggle(o, checked($event))"
-              />
-              {{ o | term: 'damage' }}
-            </label>
-          }
+          <app-choice
+            [multiple]="multi()"
+            [max]="p.count"
+            [items]="resistanceItems()"
+            [selected]="p.picked"
+            [label]="caption()"
+            (picked)="toggle($event.id, $event.on)"
+          />
         }
         @case ('tool') {
           @if (p.pick.group) {
-            @for (o of groupTools(); track o) {
-              <label class="inline" [class.had]="had().has(o)">
-                <input
-                  type="checkbox"
-                  [checked]="p.picked.includes(o)"
-                  [disabled]="blocked(o)"
-                  (change)="toggle(o, checked($event))"
-                />
-                {{ o | term: 'tool' }}
-                @if (had().has(o)) {
-                  <small>({{ 'traitpick.had' | t }})</small>
-                }
-              </label>
-            }
+            <app-choice
+              [multiple]="multi()"
+              [max]="p.count"
+              [items]="groupItems()"
+              [selected]="p.picked"
+              [label]="caption()"
+              (picked)="toggle($event.id, $event.on)"
+            />
           } @else {
-            <ng-container *ngTemplateOutlet="slots" />
+            <app-choice
+              [multiple]="multi()"
+              [max]="p.count"
+              [items]="slotItems()"
+              [selected]="p.picked"
+              [label]="caption()"
+              (picked)="toggle($event.id, $event.on)"
+            />
           }
         }
         @default {
-          <ng-container *ngTemplateOutlet="slots" />
+          <app-choice
+            [multiple]="multi()"
+            [max]="p.count"
+            [items]="slotItems()"
+            [selected]="p.picked"
+            [label]="caption()"
+            (picked)="toggle($event.id, $event.on)"
+          />
         }
       }
-    </fieldset>
-
-    <!-- one select per pick, for the long lists (any tool, weapon or tool, skill or tool) -->
-    <ng-template #slots>
-      @for (n of slotIndexes(); track n) {
-        <label class="slot">
-          <span>{{ 'traitpick.slot' | t: { n: n + 1 } }}</span>
-          <select (change)="setSlot(n, value($event))" [attr.data-testid]="'trait-pick-slot-' + n">
-            <option value="" [selected]="!pick().picked[n]">—</option>
-            @for (g of groups(); track g.label) {
-              <optgroup [label]="g.label | t">
-                @for (o of g.values; track o) {
-                  <option
-                    [value]="o"
-                    [selected]="pick().picked[n] === o"
-                    [disabled]="(blocked(o) || takenElsewhere(o, n)) && pick().picked[n] !== o"
-                  >
-                    {{ valueLabel(o) }}{{ had().has(o) ? ' (' + ('traitpick.had' | t) + ')' : '' }}
-                  </option>
-                }
-              </optgroup>
-            }
-          </select>
-        </label>
-      }
-    </ng-template>
+    </div>
   `,
   styles: `
-    /* inline choices (skills, forms) side by side; option texts and selectors take the row */
     .trait-pick {
       min-width: 0;
-      display: flex;
-      flex-flow: row wrap;
-      align-items: center;
-      gap: 0.4rem 0.9rem;
+      display: grid;
+      gap: 0.4rem;
     }
-    .hint,
-    .opt,
-    .slot,
-    app-picker {
-      flex: 1 1 100%;
-      min-width: 0;
+    .caption {
+      margin: 0;
+      font-weight: 600;
+    }
+    .count {
+      margin: 0;
+      font-family: var(--font-note);
+      color: var(--ink-soft);
     }
     .hint {
       margin: 0;
       font-size: 0.9em;
       opacity: 0.85;
     }
-    .opt {
-      display: flex;
-      align-items: flex-start;
-      gap: 0.5rem;
-    }
-    .opt input {
-      margin-top: 0.3rem;
-    }
-    .txt {
-      display: flex;
-      flex-direction: column;
-    }
-    .nm {
-      font-weight: 600;
-    }
-    .slot {
-      display: grid;
-      gap: 0.2rem;
-    }
-    .slot select {
-      width: 100%;
-      max-width: 100%;
+    .full h4 {
+      margin: 0.5rem 0 0.2rem;
     }
   `,
 })
@@ -245,7 +187,15 @@ export class TraitPicks {
   protected readonly spellFacets = ENTRY_FACETS.spell.filter((k) => k !== 'level');
 
   protected readonly traitName = computed(() => this.dataText.shortName(this.pick().trait));
-  protected readonly full = computed(() => this.pick().picked.length >= this.pick().count);
+  /** The question of the pick, as the caption and the accessible name of its list. */
+  protected readonly caption = computed(() =>
+    this.i18n.t(`create.traitPick.${this.pick().pick.kind}` as never, {
+      trait: this.traitName(),
+      count: this.pick().count,
+    }),
+  );
+  /** More than one to choose: a multiple list with a counter (otherwise a single choice). */
+  protected readonly multi = computed(() => this.pick().count > 1);
 
   protected readonly cantrips = computed(() => {
     const p = this.pick().pick;
@@ -266,9 +216,57 @@ export class TraitPicks {
     return out;
   });
 
-  protected readonly groupTools = computed(() => TOOL_GROUPS[this.pick().pick.group ?? ''] ?? []);
+  /** Options of an 'option' pick: a level they need above the character's is greyed. */
+  protected readonly optionItems = computed<ChoiceItem[]>(() =>
+    (this.pick().options ?? []).map((o) => {
+      const locked = o.level > this.level();
+      return {
+        id: o.name,
+        name: this.optionLabel(o.name),
+        detail: briefText(this.optionText(o.name, o.text)).short,
+        locked,
+        mark: locked ? this.i18n.t('traitpick.level', { level: o.level }) : undefined,
+      };
+    }),
+  );
 
-  /** The lists of the selects: skills, weapons, tools, as the pick allows. */
+  /** The options whose text is cut on their card: the full text is shown below the list. */
+  protected readonly fullOptions = computed(() =>
+    (this.pick().options ?? [])
+      .filter((o) => briefText(this.optionText(o.name, o.text)).cut)
+      .map((o) => ({
+        name: o.name,
+        label: this.optionLabel(o.name),
+        text: this.optionText(o.name, o.text),
+      })),
+  );
+
+  protected readonly formItems = computed<ChoiceItem[]>(() =>
+    (this.pick().pick.from ?? []).map((o) => ({
+      id: o,
+      name: this.i18n.t(`traitpick.form.${o}` as never),
+    })),
+  );
+
+  protected readonly skillItems = computed<ChoiceItem[]>(() =>
+    (this.pick().pick.from ?? this.allSkills).map((o) =>
+      this.valueItem(o, this.i18n.t(`skill.${o}` as never)),
+    ),
+  );
+
+  protected readonly resistanceItems = computed<ChoiceItem[]>(() =>
+    (this.pick().pick.from ?? []).map((o) =>
+      this.valueItem(o, term(this.i18n.language(), 'damage', o)),
+    ),
+  );
+
+  protected readonly groupItems = computed<ChoiceItem[]>(() =>
+    (TOOL_GROUPS[this.pick().pick.group ?? ''] ?? []).map((o) =>
+      this.valueItem(o, term(this.i18n.language(), 'tool', o)),
+    ),
+  );
+
+  /** The lists of the mixed picks (skills, weapons, tools as the pick allows), one card each. */
   protected readonly groups = computed(() => {
     const kind = this.pick().pick.kind;
     const out: { label: string; values: string[] }[] = [];
@@ -283,19 +281,32 @@ export class TraitPicks {
     return out;
   });
 
-  protected slotIndexes(): number[] {
-    return Array.from({ length: this.pick().count }, (_, i) => i);
-  }
+  protected readonly slotItems = computed<ChoiceItem[]>(() => {
+    const seen = new Set<string>();
+    const out: ChoiceItem[] = [];
+    for (const g of this.groups()) {
+      for (const v of g.values) {
+        if (seen.has(v)) continue;
+        seen.add(v);
+        out.push(this.valueItem(v, this.valueLabel(v), this.i18n.t(g.label as never)));
+      }
+    }
+    return out;
+  });
 
-  /** Can't be ticked: the pick is full, or it must be something new and the character has it. */
-  protected blocked(value: string): boolean {
-    const p = this.pick();
-    if (p.picked.includes(value)) return false;
-    return (p.pick.notHad && this.had().has(value)) || (this.full() && p.count > 1);
-  }
-
-  protected takenElsewhere(value: string, n: number): boolean {
-    return this.pick().picked.some((v, i) => i !== n && v === value);
+  /**
+   * A value as a card: greyed when the text asks for something new and the character has it
+   * (`notHad`), marked when the character already has it.
+   */
+  private valueItem(value: string, name: string, detail?: string): ChoiceItem {
+    const had = this.had().has(value);
+    return {
+      id: value,
+      name,
+      detail,
+      locked: !this.pick().picked.includes(value) && !!this.pick().pick.notHad && had,
+      mark: had ? this.i18n.t('traitpick.had') : undefined,
+    };
   }
 
   protected valueLabel(v: string): string {
@@ -319,27 +330,13 @@ export class TraitPicks {
 
   protected toggle(value: string, on: boolean): void {
     const p = this.pick();
-    // a single pick (radio): the new value replaces the old one
+    // a single pick: the new value replaces the old one
     if (p.count === 1 && on) return this.changed.emit([value]);
     this.changed.emit(togglePick(p.picked, value, on, p.count));
   }
 
   protected pickCantrip(id: string, on: boolean): void {
     this.toggle(id, on);
-  }
-
-  protected setSlot(n: number, value: string): void {
-    const list = [...this.pick().picked];
-    list[n] = value;
-    this.changed.emit(list.filter(Boolean));
-  }
-
-  protected checked(e: Event): boolean {
-    return (e.target as HTMLInputElement).checked;
-  }
-
-  protected value(e: Event): string {
-    return (e.target as HTMLSelectElement).value;
   }
 }
 
