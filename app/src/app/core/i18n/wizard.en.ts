@@ -360,4 +360,69 @@ export const wizardEn = {
   'create.draftDiscard': 'Discard',
   'create.leaveUnsaved':
     'You have unsaved changes and this browser could not keep them as a draft. Leave and lose them?',
+  'wizard.screenOf': 'Decision {n} of {total}',
+  'wizard.choice.count': '{n} / {max} chosen',
+  'wizard.stepper.down': 'Lower {what}',
+  'wizard.stepper.up': 'Raise {what}',
+  'wizard.screen.species': 'Choose your species',
+  'wizard.screen.variant': 'Choose your lineage',
+  'wizard.screen.trait-choice': '{what}: choose an option',
+  'wizard.screen.trait-pick': '{what}: make your picks',
+  'wizard.screen.species-ability': 'Spellcasting ability of your species',
+  'wizard.screen.size': 'Choose your size',
+  'wizard.screen.species-feat': 'Choose the feat of your species',
+  'wizard.screen.feat-choices': '{what}: its choices',
+  'wizard.screen.languages': 'Choose your languages',
+  'wizard.screen.background': 'Choose your background',
+  'wizard.screen.bg-increases': 'Ability score increases of your background',
+  'wizard.screen.tools': 'Choose your tools',
+  'wizard.screen.classes': 'Your classes and their levels',
+  'wizard.screen.features': 'What your classes give you',
+  'wizard.screen.subclass': '{cls}: choose your {what}',
+  'wizard.screen.key-ability': '{cls}: key ability',
+  'wizard.screen.sub-spell-ability': '{cls}: spellcasting ability',
+  'wizard.screen.skills': 'Choose your skills',
+  'wizard.screen.class-feature': '{cls}: {what}',
+  'wizard.screen.expertise': 'Choose your expertise',
+  'wizard.screen.masteries': 'Choose your weapon masteries',
+  'wizard.screen.feat-slot': '{cls} {level}: {what}',
+  'wizard.screen.slot-ability': '{cls} {level}: ability increase',
+  'wizard.screen.options': '{cls}: {what}',
+  'wizard.screen.cantrips': '{cls}: choose your cantrips',
+  'wizard.screen.spells': '{cls}: choose your spells',
+  'wizard.screen.ability-method': 'How do you generate your ability scores?',
+  'wizard.screen.ability-scores': 'Assign your ability scores',
+  'wizard.screen.hp': 'Your hit points',
+  'wizard.screen.equipment': 'Choose your starting equipment',
+  'wizard.screen.shop': 'Buy with your gold',
+  'wizard.screen.armor': 'What do you wear?',
+  'wizard.screen.name': 'Name your character',
+  'wizard.screen.portrait': 'Choose a portrait',
+  'wizard.screen.review': 'Review and finish',
+  'wizard.screen.features.lead':
+    'Everything your classes give at these levels. Nothing to choose here: the choices come next, one by one.',
+  'wizard.classes.lead':
+    'Add every class you have and how many levels in each. The subclass is chosen later.',
+  'wizard.classes.levelOf': 'Level of {cls}',
+  // ==== ZONA A (inicio) ====
+
+  // ==== ZONA A (fin) ====
+  // ==== ZONA B (inicio) ====
+
+  // ==== ZONA B (fin) ====
+  // ==== ZONA C (inicio) ====
+
+  // ==== ZONA C (fin) ====
+  // ==== ZONA D (inicio) ====
+
+  // ==== ZONA D (fin) ====
+  // ==== ZONA E (inicio) ====
+
+  // ==== ZONA E (fin) ====
+  // ==== ZONA F (inicio) ====
+
+  // ==== ZONA F (fin) ====
+  // ==== ZONA G (inicio) ====
+
+  // ==== ZONA G (fin) ====
 };

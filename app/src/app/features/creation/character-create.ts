@@ -33,7 +33,6 @@ import {
   RARE_LANGUAGES,
   STANDARD_ARRAY,
   STANDARD_LANGUAGES,
-  STEPS,
   SlotKind,
   Step,
   expertiseCount,
@@ -68,7 +67,21 @@ import {
   sameContent,
   writeEditDraft,
 } from '../../core/creation/edit-draft';
-import { clearStep, readStep, sessionMemory, writeStep } from '../../core/creation/wizard-memory';
+import {
+  clearStep,
+  readScreen,
+  sessionMemory,
+  writeScreen,
+} from '../../core/creation/wizard-memory';
+import {
+  Screen,
+  buildScreens,
+  firstOfStep,
+  screenForTarget,
+  screenIndex,
+} from '../../core/creation/screens';
+import { Choice, ChoiceItem } from '../../shared/wizard/choice';
+import { Stepper } from '../../shared/wizard/stepper';
 import {
   NoteTarget,
   pendingBySteps,
@@ -99,7 +112,7 @@ import { Ability, ClassOption, DndClass, Feat, Feature, Item } from '../../core/
 import { attacksFor, proficientWith } from '../../core/rules/attacks';
 import { weaponEntriesOf } from '../../core/characters/weapons';
 import { casterSpellLists, castingOf, computeSheet } from '../../core/rules/engine';
-import { FeatSource, listOfFeatName } from '../../core/rules/feat-effects';
+import { FeatSource, featNeedsChoices, listOfFeatName } from '../../core/rules/feat-effects';
 import {
   SpeciesPick,
   SpeciesTraitView,
@@ -197,6 +210,8 @@ type ClassEntry = Character['classes'][number];
     WizardSummaryPanel,
     WizardHp,
     WizardPending,
+    Choice,
+    Stepper,
   ],
   templateUrl: './character-create.html',
   styleUrl: './character-create.scss',
@@ -229,7 +244,6 @@ export class CharacterCreate implements LeaveCheck {
   /** All from the class's own list, so no class filter. */
   protected readonly spellFacets = ENTRY_FACETS.spell.filter((k) => k !== 'class');
 
-  protected readonly step = signal<Step>('class');
   protected readonly draft = signal<Character>(newCharacter('', ''));
   private loadedFor: string | null | undefined = undefined;
   /** Editing: the saved character the draft is compared with (null until it's loaded). */
@@ -607,10 +621,130 @@ export class CharacterCreate implements LeaveCheck {
   // -- the steps and their state -------------------------------------------------------
   /** The steps this character goes through (spells only when a class casts). */
   protected readonly steps = computed(() => wizardSteps(this.casters().length > 0));
-  /** The step shown: the one chosen, or class choices if spells no longer apply. */
-  protected readonly current = computed<Step>(() =>
-    this.steps().includes(this.step()) ? this.step() : 'choices',
+  // -- the screens: one decision each (core/creation/screens.ts) ----------------------------
+  /** The screen open: its id (stays on it while the list changes) and its last position. */
+  protected readonly screenId = signal<string | null>(null);
+  private readonly screenPos = signal(0);
+
+  /** Every decision this character goes through, in order, rebuilt as choices are made. */
+  protected readonly screens = computed<Screen[]>(() => {
+    const c = this.draft();
+    const sp = this.species();
+    const bgFeat = this.backgroundFeat();
+    const spFeat = this.speciesFeatKind() ? this.slotSource('species') : null;
+    const featKey = (src: FeatSource | null) =>
+      src && (featNeedsChoices(src.feat) || this.abilityAsked(src.key)) ? src.key : null;
+    const choices = this.classFeatureChoices();
+    const tools = this.tools();
+    return buildScreens({
+      species: !!sp,
+      variants: this.variants().length > 0,
+      traitChoices: this.speciesTraitChoices().map((tc) => tc.key),
+      traitPicks: this.speciesTraitPicks().map((tp) => tp.pick.key),
+      speciesAbility: this.speciesAbilityNeeded(),
+      size: (sp?.size.length ?? 0) > 1,
+      speciesFeat: !!this.speciesFeatKind(),
+      speciesFeatChoices: featKey(spFeat),
+      background: !!this.background(),
+      backgroundFeatChoices: featKey(bgFeat),
+      backgroundTools: tools.some((t) => t.slot === 'background'),
+      classes: this.rows().map((r) => ({
+        id: r.cls ? r.entry.id : '',
+        subclass: !!r.cls && r.entry.level >= r.cls.subclassLevel,
+        keyAbility: !!this.keyOf(r.cls),
+        subSpellAbility: !this.keyOf(r.cls) && !!r.sub?.spellcasting?.abilityChoices,
+        featureChoices: choices
+          .filter((fc) => fc.sourceId === r.entry.id || fc.sourceId === r.entry.subclassId)
+          .map((fc) => fc.key),
+        slots: r.slots.map((sl) => {
+          const feat = this.slotFeatEntry(sl.slot);
+          return {
+            slot: sl.slot,
+            featChoices: featKey(this.slotSource(sl.slot)),
+            abilityPicks: this.slotPicks(feat).picks > 0,
+          };
+        }),
+        optionGroups: r.optionGroups.map((g) => g.group),
+        toolSlots: tools
+          .filter((t) => t.slot === `class:${r.entry.id}` || t.slot === `multiclass:${r.entry.id}`)
+          .map((t) => t.slot),
+        cantrips: !!r.spells && r.spells.cantripCount !== null,
+        spells: !!r.spells,
+      })),
+      skills: this.skillChoice().count > 0,
+      expertise: this.expertiseTotal() > 0,
+      masteries: this.masterySlots() > 0,
+      abilityMethod: !!c.abilityScores,
+      hasClass: this.classList().length > 0,
+    });
+  });
+  protected readonly screenAt = computed(() =>
+    screenIndex(this.screens(), this.screenId(), this.screenPos()),
   );
+  protected readonly screen = computed(() => this.screens()[this.screenAt()]);
+  /** The class row the screen is about (subclass, feats, spells of one class...). */
+  protected readonly screenRow = computed(() => {
+    const i = this.screen()?.classIndex;
+    return i === undefined ? null : (this.rows()[i] ?? null);
+  });
+  /** The class feature choice the screen is about. */
+  protected readonly screenFeature = computed(() => {
+    const key = this.screen()?.key;
+    return this.classFeatureChoices().find((fc) => fc.key === key) ?? null;
+  });
+
+  /** The question of a screen: "Mago: elige tus trucos". */
+  protected screenTitle(sc: Screen | undefined): string {
+    if (!sc) return '';
+    const row = sc.classIndex === undefined ? null : this.rows()[sc.classIndex];
+    const cls = row?.cls ? this.dataText.shortName(row.cls.name) : '';
+    let what = '';
+    let level: number | string = row?.entry.level ?? '';
+    const key = sc.key ?? '';
+    switch (sc.kind) {
+      case 'trait-choice':
+        what = this.dataText.shortName(
+          this.speciesTraitChoices().find((t) => t.key === key)?.trait ?? '',
+        );
+        break;
+      case 'trait-pick':
+        what = this.dataText.shortName(
+          this.speciesTraitPicks().find((t) => t.pick.key === key)?.pick.trait ?? '',
+        );
+        break;
+      case 'feat-choices': {
+        const feat = key === 'background' ? this.backgroundFeat()?.feat : this.slotFeatEntry(key);
+        what = this.dataText.shortName(feat?.name ?? '');
+        break;
+      }
+      case 'subclass':
+        what = this.dataText.text(row?.cls?.subclassTitle ?? '');
+        break;
+      case 'class-feature':
+        what = this.dataText.shortName(this.screenFeature()?.feature ?? '');
+        break;
+      case 'feat-slot':
+      case 'slot-ability': {
+        const s = row?.slots.find((x) => x.slot === key);
+        level = s?.level ?? level;
+        what = s ? this.i18n.t(`create.slot.${s.kind}` as never, { level: s.level }) : '';
+        break;
+      }
+      case 'options':
+        what = this.groupLabel(key);
+        break;
+    }
+    return this.i18n.t(`wizard.screen.${sc.kind}` as never, { cls, what, level });
+  }
+
+  /** A line under the question, for the screens that need one. */
+  protected screenLead(sc: Screen | undefined): string {
+    if (sc?.kind === 'features') return this.i18n.t('wizard.screen.features.lead' as never);
+    return '';
+  }
+
+  /** The step shown: the one of the open screen. */
+  protected readonly current = computed<Step>(() => this.screen()?.step ?? 'species');
   protected readonly views = computed(() =>
     stepViews(this.steps(), this.notes(), (s) => this.filled(s)),
   );
@@ -691,11 +825,6 @@ export class CharacterCreate implements LeaveCheck {
         this.restoreStep('new');
       }
     });
-    // The step stays when the page is rebuilt: coming back from an entry of the compendium.
-    effect(() => {
-      const step = this.step();
-      if (this.stepScope) writeStep(sessionMemory(), this.stepScope, step);
-    });
     // Keep the draft of a new character in this browser until it's saved.
     effect(() => {
       if (!this.id()) saveDraft(this.draft());
@@ -719,8 +848,8 @@ export class CharacterCreate implements LeaveCheck {
 
   /** Back from the compendium (or a reload): the step that was open. */
   private restoreStep(scope: string): void {
-    const step = readStep(sessionMemory(), scope, STEPS);
-    if (step) this.step.set(step);
+    const id = readScreen(sessionMemory(), scope);
+    if (id) this.screenId.set(id);
     this.stepScope = scope;
   }
 
@@ -943,51 +1072,49 @@ export class CharacterCreate implements LeaveCheck {
   }
 
   protected stepIndex(): number {
-    return this.steps().indexOf(this.current());
+    return this.screenAt();
   }
 
+  /** The next decision's question (the footer's "Siguiente: ..."). */
   protected nextLabel(): string | null {
-    const next = this.steps()[this.stepIndex() + 1];
-    return next ? this.stepLabel(next) : null;
+    const next = this.screens()[this.screenAt() + 1];
+    return next ? this.screenTitle(next) : null;
   }
 
   protected go(delta: number): void {
-    const steps = this.steps();
-    const i = Math.min(Math.max(this.stepIndex() + delta, 0), steps.length - 1);
-    this.setStep(steps[i]);
+    this.openScreen(this.screenAt() + delta);
+  }
+
+  /** Opens the screen at a position: to its top, focused. */
+  protected openScreen(index: number): void {
+    const list = this.screens();
+    const i = Math.min(Math.max(index, 0), list.length - 1);
+    const sc = list[i];
+    if (!sc) return;
+    if (sc.step === 'equipment') this.prefillEquipment();
+    this.screenPos.set(i);
+    this.screenId.set(sc.id);
+    if (this.stepScope) writeScreen(sessionMemory(), this.stepScope, sc.id);
+    afterNextRender(
+      () => {
+        this.top()?.nativeElement.scrollIntoView({ block: 'start', behavior: 'smooth' });
+        this.stepSection()?.nativeElement.focus({ preventScroll: true });
+      },
+      { injector: this.injector },
+    );
   }
 
   private readonly injector = inject(Injector);
   private readonly top = viewChild<ElementRef<HTMLElement>>('top');
   private readonly stepSection = viewChild<ElementRef<HTMLElement>>('stepSection');
 
+  /** A step (progress bar, summary) or a note's target: the screen that solves it. */
   protected setStep(s: string, anchor?: string): void {
-    const step = (this.steps() as string[]).includes(s) ? (s as Step) : this.current();
-    if (step === 'equipment') this.prefillEquipment();
-    const changed = step !== this.current();
-    this.step.set(step);
-    if (!changed && !anchor) return;
-    afterNextRender(
-      () => {
-        const target = anchor
-          ? this.host.nativeElement.querySelector<HTMLElement>(`[data-anchor="${anchor}"]`)
-          : null;
-        if (target) {
-          // a note tapped: to the part of the step that solves it, highlighted for a moment
-          target.scrollIntoView({ block: 'center', behavior: 'smooth' });
-          target.classList.add('flash');
-          setTimeout(() => target.classList.remove('flash'), 1600);
-          target
-            .querySelector<HTMLElement>('input, select, textarea')
-            ?.focus({ preventScroll: true });
-          return;
-        }
-        // go to the top of the new step (the button pressed was usually at the bottom)
-        this.top()?.nativeElement.scrollIntoView({ block: 'start', behavior: 'smooth' });
-        this.stepSection()?.nativeElement.focus({ preventScroll: true });
-      },
-      { injector: this.injector },
-    );
+    if (!(this.steps() as string[]).includes(s)) return;
+    const step = s as Step;
+    const list = this.screens();
+    const i = anchor ? screenForTarget(list, { step, anchor }) : firstOfStep(list, step);
+    if (i >= 0) this.openScreen(i);
   }
 
   /**
@@ -1838,7 +1965,7 @@ export class CharacterCreate implements LeaveCheck {
     if (!confirm(this.i18n.t('create.confirmRestart' as never))) return;
     clearDraft();
     this.draft.set(this.blank());
-    this.step.set('class');
+    this.openScreen(0);
   }
 
   /** Editing: forgets the changes not saved yet and goes back to the saved character. */
@@ -1853,8 +1980,23 @@ export class CharacterCreate implements LeaveCheck {
       this.editBase.set(stored);
       this.draft.set(stored);
     }
-    this.step.set('class');
+    this.openScreen(0);
   }
+
+  // ==== ZONA A: especie (inicio) ====
+  // ==== ZONA A (fin) ====
+
+  // ==== ZONA B: trasfondo y herramientas (inicio) ====
+  // ==== ZONA B (fin) ====
+
+  // ==== ZONA C: clases (inicio) ====
+  // ==== ZONA C (fin) ====
+
+  // ==== ZONA D: elecciones de clase (inicio) ====
+  // ==== ZONA D (fin) ====
+
+  // ==== ZONA E: características y equipo (inicio) ====
+  // ==== ZONA E (fin) ====
 }
 
 function loadDraft(): Character | null {

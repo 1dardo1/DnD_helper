@@ -1,0 +1,63 @@
+# Creador de personajes: estándares de pantallas y selección
+
+El creador (`app/src/app/features/creation/`) es una **secuencia de pantallas con una sola
+decisión cada una**. La lista la construye `core/creation/screens.ts` (`buildScreens`) a partir del
+personaje y se rehace al elegir: una decisión aparece cuando lo que la precede está elegido.
+
+## Orden (como al subir de nivel)
+
+1. **Especie**: especie → linaje → cada rasgo con elección (una pantalla por rasgo) → característica
+   de lanzamiento → tamaño → dote de especie → sus elecciones → idiomas.
+2. **Trasfondo**: trasfondo → elecciones de su dote → aumentos de característica → herramientas.
+3. **Clases**: clases y niveles en cada una (**sin subclase**) → lo que dan esas clases a esos
+   niveles (solo lectura).
+4. **Elecciones de cada clase, una a una**: habilidades → por clase: subclase (si el nivel llega),
+   característica clave, rasgos con elección (uno por pantalla), herramientas, cada dote (dote →
+   sus elecciones → aumento), cada grupo de opciones (invocaciones, maniobras...), trucos,
+   conjuros → pericia → maestrías.
+5. **Características**: método → puntuaciones.
+6. **Puntos de golpe**, **equipo** (paquetes → tienda → armadura), **nombre**, **retrato**,
+   **revisión**.
+
+## Reglas de cada pantalla
+
+- **Una decisión por pantalla.** Si un bloque pide dos cosas independientes, son dos pantallas
+  (añade un `ScreenKind` en `screens.ts` y su `@case`).
+- Cabecera: siempre `app-wizard-step-head` con la pregunta (`wizard.screen.<kind>`, en es y en) y,
+  si hace falta, una línea de ayuda. Nada de `<legend>`/`<h3>` repitiendo la pregunta dentro.
+- Navegación: solo el pie (`app-wizard-footer`: Anterior / Siguiente). Sin botones de paso propios.
+
+## Controles: solo tres
+
+| Qué se elige | Control | Nunca |
+| --- | --- | --- |
+| Una entrada del compendio (especie, trasfondo, clase, subclase, dote, conjuro, objeto) | `app-picker` (tarjetas con «Ver más», búsqueda y filtros si hay muchas) | `<select>` |
+| Una o varias opciones cortas (característica, tamaño, idioma, habilidad, herramienta, maestría, método, +2/+1, sí/no) | `app-choice` (`shared/wizard/choice.ts`): las mismas tarjetas; `multiple` + `max` muestra el contador «2 / 3 elegidos» y no deja pasarse | `<select>`, casillas `<input type="checkbox">`, `<input type="radio">` |
+| Un número (niveles, puntuaciones) | `app-stepper` (`shared/wizard/stepper.ts`): − n + | `<input type="number">`, `<select>` de números |
+
+Solo el texto libre (nombre, carpeta, notas) usa `<input>`/`<textarea>`.
+
+### `app-choice`
+
+```html
+<app-choice
+  multiple
+  [max]="2"
+  [items]="skillItems()"          <!-- ChoiceItem[]: { id, name, detail?, locked?, mark? } -->
+  [selected]="c.choices.skills"
+  [label]="'create.skills' | t: { count: 2 }"
+  (picked)="setSkill($event.id, $event.on)"
+/>
+```
+
+- `name` y `detail` ya traducidos (construye los `ChoiceItem` en un `computed` o método del
+  componente con `i18n.t(...)`, `term(...)` o `dataText`).
+- `locked: true` + `mark` para lo que viene dado y no se puede cambiar (habilidad del trasfondo).
+- Elección única: sin `multiple`; un toque elige; todas las opciones siguen a la vista.
+- Para «ninguna/automático» añade un `ChoiceItem` con `id: ''`.
+
+### Contadores
+
+Cuando hay que elegir N: el contador lo pone `app-choice` (`max`). En `app-picker multiple`
+(conjuros, opciones) un `<p class="count">n / N</p>` encima, con `.todo` si faltan e `.issue` si
+sobran.

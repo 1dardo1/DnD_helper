@@ -97,136 +97,169 @@
     }
 
     <section class="step" #stepSection tabindex="-1" aria-labelledby="wz-step-title">
+      @let sc = screen();
+      @let r = screenRow();
       <app-wizard-step-head
-        [n]="stepIndex() + 1"
-        [total]="steps().length"
-        [title]="stepLabel(st)"
-        [lead]="stepLead(st)"
+        [n]="screenAt() + 1"
+        [total]="screens().length"
+        [title]="screenTitle(sc)"
+        [lead]="screenLead(sc)"
         [why]="stepWhy(st)"
         headingId="wz-step-title"
-      >
-        @if (st === 'background' && primaryLabel()) {
-          <p class="hint">{{ 'wizard.bg.hint' | t: { primary: primaryLabel() } }}</p>
-        }
-        @if (st === 'choices' && choiceSections().length > 1) {
-          <nav class="in-step" [attr.aria-label]="'wizard.choices.inStep' | t">
-            <span>{{ 'wizard.choices.inStep' | t }}:</span>
-            @for (x of choiceSections(); track x.jump) {
-              <button type="button" [class.done]="x.done" (click)="jump(x.jump)">
-                <span aria-hidden="true">{{ x.done ? '✓' : '○' }}</span> {{ x.label }}
-                <small>{{ x.count }}</small>
-              </button>
-            }
-          </nav>
-        }
-      </app-wizard-step-head>
+      />
 
-      @switch (st) {
-        <!-- 1. Classes ------------------------------------------------------------------ -->
-        @case ('class') {
-          @for (r of rows(); track r.index) {
-            <fieldset class="class-row" [attr.data-anchor]="r.index === 0 ? 'class' : null">
-              <legend>
-                {{ (r.index === 0 ? 'create.startingClass' : 'create.multiclass') | t }}
-              </legend>
-              <app-picker
-                [items]="d.classes"
-                [facets]="classFacets"
-                [selected]="r.entry.id ? [r.entry.id] : []"
-                [label]="'create.class' | t"
-                (picked)="setClass(r.index, $event.id)"
-              >
-                <ng-template #details let-k>
-                  <app-class-info [cls]="k" [level]="r.entry.level" />
-                </ng-template>
-              </app-picker>
-              <div class="row">
-                <label>
-                  {{ 'create.level' | t }}
-                  <input
-                    type="number"
-                    min="1"
-                    max="20"
-                    [value]="r.entry.level"
-                    (change)="setLevel(r.index, value($event))"
-                  />
-                </label>
-                @if (keyOf(r.cls); as key) {
-                  <label>
-                    {{ 'create.keyAbility.' + key.name | t }}
-                    <select
-                      data-testid="key-ability"
-                      [value]="r.entry.spellAbility ?? ''"
-                      (change)="setSpellAbility(r.index, value($event))"
-                    >
-                      <option value="">{{ 'create.keyAbility.auto' | t }}</option>
-                      @for (a of key.choices; track a) {
-                        <option [value]="a">{{ 'ability.' + a | t }}</option>
-                      }
-                    </select>
-                  </label>
+      @switch (sc?.kind) {
+        <!-- ===== SPECIES ===================================================== -->
+        @case ('species') {
+          <div data-anchor="species">
+            <app-picker
+              [items]="d.species"
+              [facets]="speciesFacets"
+              [selected]="c.species?.id ? [c.species!.id] : []"
+              [label]="'create.species' | t"
+              (picked)="setSpecies($event.id)"
+            />
+          </div>
+        }
+        @case ('variant') {
+          <div data-anchor="variant">
+            <app-picker
+              [items]="variants()"
+              [selected]="c.species?.variant ? [c.species!.variant!] : []"
+              [label]="'create.variant' | t"
+              (picked)="setVariant($event.id)"
+            >
+              <ng-template #card let-v>
+                <span class="variant-card">
+                  <span class="name">{{ v.name | dataName }}</span>
+                  @if (v.traits.length) {
+                    <span class="fact">{{ traitNames(v.traits) }}</span>
+                  }
+                </span>
+              </ng-template>
+              <ng-template #details let-v>
+                <div class="md" [innerHTML]="v.description | dataText | markdown"></div>
+                @for (t of v.traits; track t.name) {
+                  <h4>{{ t.name | dataName }}</h4>
+                  <div class="md" [innerHTML]="t.description | dataText | markdown"></div>
                 }
-                @if (r.index > 0) {
-                  <button type="button" (click)="removeClass(r.index)">
-                    {{ 'create.removeClass' | t }}
-                  </button>
-                }
+              </ng-template>
+            </app-picker>
+          </div>
+        }
+        @case ('trait-choice') {
+          @for (tc of speciesTraitChoices(); track tc.key) {
+            @if (tc.key === sc!.key) {
+              <div data-anchor="species-traits">
+                <app-trait-choice
+                  [key]="tc.key"
+                  [legend]="tc.trait | dataName"
+                  [options]="tc.options"
+                  [selected]="c.choices.traitChoices?.[tc.key] ?? null"
+                  (changed)="setTraitChoice(tc.key, $event)"
+                />
               </div>
-              @if (r.cls; as k) {
-                @if (r.entry.level >= k.subclassLevel) {
-                  <div class="sub" data-anchor="subclass">
-                    <h3>{{ k.subclassTitle | dataText }}</h3>
-                    <app-picker
-                      [items]="r.subclasses"
-                      [facets]="subclassFacets"
-                      [selected]="r.entry.subclassId ? [r.entry.subclassId] : []"
-                      [label]="k.subclassTitle | dataText"
-                      [pageSize]="12"
-                      (picked)="setSubclass(r.index, $event.id)"
-                    >
-                      <ng-template #details let-s>
-                        <app-class-info [sub]="s" [level]="r.entry.level" />
-                      </ng-template>
-                    </app-picker>
-                    @if (!keyOf(r.cls) && r.sub?.spellcasting?.abilityChoices; as choices) {
-                      <label>
-                        {{ 'create.spellAbility' | t }}
-                        <select
-                          [value]="r.entry.spellAbility ?? r.sub?.spellcasting?.ability ?? ''"
-                          (change)="setSpellAbility(r.index, value($event))"
-                        >
-                          @for (a of choices; track a) {
-                            <option [value]="a">{{ 'ability.' + a | t }}</option>
-                          }
-                        </select>
-                      </label>
-                    }
-                  </div>
-                } @else {
-                  <p class="hint">
-                    {{
-                      'create.subclassAt'
-                        | t: { title: (k.subclassTitle | dataText), level: k.subclassLevel }
-                    }}
-                  </p>
-                }
-              }
-            </fieldset>
-          } @empty {
-            <p>
-              <button type="button" (click)="addClass()">+ {{ 'create.class' | t }}</button>
-            </p>
-          }
-          @if (classList().length) {
-            <p class="add-class">
-              <button type="button" (click)="addClass()">+ {{ 'create.addClass' | t }}</button>
-              <small> {{ 'create.totalLevel' | t: { level: totalLevel() } }}</small>
-            </p>
+            }
           }
         }
+        @case ('trait-pick') {
+          @for (tp of speciesTraitPicks(); track tp.pick.key) {
+            @if (tp.pick.key === sc!.key) {
+              <div data-anchor="species-traits">
+                <app-trait-picks
+                  [pick]="tp.pick"
+                  [spells]="d.spells"
+                  [weapons]="weaponNames()"
+                  [had]="tp.had"
+                  [level]="totalLevel() || 1"
+                  [labels]="tp.labels"
+                  (changed)="setTraitPick(tp.pick.key, $event)"
+                />
+              </div>
+            }
+          }
+        }
+        @case ('species-ability') {
+          <!-- SCREEN:species-ability -->
+          <label data-testid="species-ability" data-anchor="species-ability">
+            {{ 'create.speciesAbility' | t }}
+            <select
+              [value]="speciesAbilityPicked() ?? ''"
+              (change)="setSpeciesAbility(value($event))"
+            >
+              <option value="">—</option>
+              @for (a of spellAbilities; track a) {
+                <option [value]="a">{{ 'ability.' + a | t }}</option>
+              }
+            </select>
+          </label>
+        }
+        @case ('size') {
+          @if (species(); as s) {
+            <!-- SCREEN:size -->
+            <label data-anchor="size">
+              {{ 'sheet.size' | t }}
+              <select [value]="c.size ?? ''" (change)="setSize(value($event))">
+                <option value="">—</option>
+                @for (z of s.size; track z) {
+                  <option [value]="z">{{ z | term: 'size' }}</option>
+                }
+              </select>
+            </label>
+          }
+        }
+        @case ('species-feat') {
+          <div data-testid="species-feat" data-anchor="species-feat">
+            <app-picker
+              [items]="speciesFeats()"
+              [facets]="featFacets"
+              [selected]="slotFeat('species') ? [slotFeat('species')] : []"
+              [label]="'create.speciesFeat' | t"
+              [pageSize]="12"
+              (picked)="setSlotFeat('species', $event.id)"
+            />
+          </div>
+        }
+        @case ('feat-choices') {
+          @let fsrc = sc!.key === 'background' ? backgroundFeat() : slotSource(sc!.key!);
+          @if (fsrc; as src) {
+            <div [attr.data-anchor]="sc!.key === 'background' ? 'bg-feat' : 'feats'">
+              <app-feat-choices
+                [source]="src"
+                [choice]="featChoice(src.key)"
+                [spells]="d.spells"
+                [casterLists]="casterLists()"
+                [askAbility]="abilityAsked(src.key)"
+                (changed)="setFeatChoice(src.key, $event)"
+              />
+            </div>
+          }
+        }
+        @case ('languages') {
+          <!-- SCREEN:languages -->
+          <fieldset data-anchor="languages">
+            <legend>{{ 'create.languages' | t: { count: c.choices.languages.length } }}</legend>
+            @for (l of languages; track l) {
+              <label class="inline">
+                <input
+                  type="checkbox"
+                  [checked]="c.choices.languages.includes(l)"
+                  (change)="setLanguage(l, checked($event))"
+                />
+                {{ l | term: 'language' }}
+                @if (rareLanguages.includes(l)) {
+                  <small>({{ 'create.rare' | t }})</small>
+                }
+              </label>
+            }
+          </fieldset>
+        }
 
-        <!-- 2. Background --------------------------------------------------------------- -->
+        <!-- ===== BACKGROUND ================================================== -->
         @case ('background') {
+          @if (primaryLabel()) {
+            <p class="hint">{{ 'wizard.bg.hint' | t: { primary: primaryLabel() } }}</p>
+          }
           <div data-anchor="background">
             <app-picker
               [items]="d.backgrounds"
@@ -292,18 +325,11 @@
                 </details>
               }
             </section>
-            @if (backgroundFeat(); as src) {
-              <div data-anchor="bg-feat">
-                <app-feat-choices
-                  [source]="src"
-                  [choice]="featChoice(src.key)"
-                  [spells]="d.spells"
-                  [casterLists]="casterLists()"
-                  [askAbility]="abilityAsked(src.key)"
-                  (changed)="setFeatChoice(src.key, $event)"
-                />
-              </div>
-            }
+          }
+        }
+        @case ('bg-increases') {
+          @if (background(); as b) {
+            <!-- SCREEN:bg-increases -->
             <fieldset data-anchor="bg-increases">
               <legend>{{ 'create.backgroundIncreases' | t }}</legend>
               <label class="inline">
@@ -345,146 +371,377 @@
                 <p>{{ b.abilityScores.map(abilityLabel).join(', ') }} +1</p>
               }
             </fieldset>
-            @for (tc of tools(); track tc.slot) {
-              @if (tc.slot === 'background') {
-                <ng-container *ngTemplateOutlet="toolPicker; context: { $implicit: tc }" />
-              }
+          }
+        }
+        @case ('tools') {
+          @for (tc of tools(); track tc.slot) {
+            @if (tc.slot === sc!.key) {
+              <ng-container *ngTemplateOutlet="toolPicker; context: { $implicit: tc }" />
             }
           }
         }
 
-        <!-- 3. Species, size and languages ----------------------------------------------- -->
-        @case ('species') {
-          <div data-anchor="species">
-            <app-picker
-              [items]="d.species"
-              [facets]="speciesFacets"
-              [selected]="c.species?.id ? [c.species!.id] : []"
-              [label]="'create.species' | t"
-              (picked)="setSpecies($event.id)"
-            />
-          </div>
-          @if (species(); as s) {
-            @if (variants().length) {
-              <div data-anchor="variant">
-                <h3>{{ 'create.variant' | t }}</h3>
-                <app-picker
-                  [items]="variants()"
-                  [selected]="c.species?.variant ? [c.species!.variant!] : []"
-                  [label]="'create.variant' | t"
-                  (picked)="setVariant($event.id)"
-                >
-                  <ng-template #card let-v>
-                    <span class="variant-card">
-                      <span class="name">{{ v.name | dataName }}</span>
-                      @if (v.traits.length) {
-                        <span class="fact">{{ traitNames(v.traits) }}</span>
-                      }
-                    </span>
-                  </ng-template>
-                  <ng-template #details let-v>
-                    <div class="md" [innerHTML]="v.description | dataText | markdown"></div>
-                    @for (t of v.traits; track t.name) {
-                      <h4>{{ t.name | dataName }}</h4>
-                      <div class="md" [innerHTML]="t.description | dataText | markdown"></div>
-                    }
-                  </ng-template>
-                </app-picker>
-              </div>
-            }
-            @if (speciesTraitChoices().length || speciesTraitPicks().length) {
-              <div class="traits" data-anchor="species-traits">
-                @for (tc of speciesTraitChoices(); track tc.key) {
-                  <app-trait-choice
-                    [key]="tc.key"
-                    [legend]="tc.trait | dataName"
-                    [options]="tc.options"
-                    [selected]="c.choices.traitChoices?.[tc.key] ?? null"
-                    (changed)="setTraitChoice(tc.key, $event)"
-                  />
-                }
-                @for (tp of speciesTraitPicks(); track tp.pick.key) {
-                  <app-trait-picks
-                    [pick]="tp.pick"
-                    [spells]="d.spells"
-                    [weapons]="weaponNames()"
-                    [had]="tp.had"
-                    [level]="totalLevel() || 1"
-                    [labels]="tp.labels"
-                    (changed)="setTraitPick(tp.pick.key, $event)"
-                  />
-                }
-              </div>
-            }
-            @if (speciesAbilityNeeded()) {
-              <label data-testid="species-ability" data-anchor="species-ability">
-                {{ 'create.speciesAbility' | t }}
-                <select
-                  [value]="speciesAbilityPicked() ?? ''"
-                  (change)="setSpeciesAbility(value($event))"
-                >
-                  <option value="">—</option>
-                  @for (a of spellAbilities; track a) {
-                    <option [value]="a">{{ 'ability.' + a | t }}</option>
-                  }
-                </select>
-              </label>
-            }
-            @if (s.size.length > 1) {
-              <label data-anchor="size">
-                {{ 'sheet.size' | t }}
-                <select [value]="c.size ?? ''" (change)="setSize(value($event))">
-                  <option value="">—</option>
-                  @for (z of s.size; track z) {
-                    <option [value]="z">{{ z | term: 'size' }}</option>
-                  }
-                </select>
-              </label>
-            }
-          }
-          @if (speciesFeatKind()) {
-            <fieldset data-testid="species-feat" data-anchor="species-feat">
-              <legend>{{ 'create.speciesFeat' | t }}</legend>
+        <!-- ===== CLASSES ===================================================== -->
+        @case ('classes') {
+          <!-- SCREEN:classes -->
+          <p class="hint">{{ 'wizard.classes.lead' | t }}</p>
+          @for (row of rows(); track row.index) {
+            <fieldset class="class-row" [attr.data-anchor]="row.index === 0 ? 'class' : null">
+              <legend>
+                {{ (row.index === 0 ? 'create.startingClass' : 'create.multiclass') | t }}
+              </legend>
               <app-picker
-                [items]="speciesFeats()"
-                [facets]="featFacets"
-                [selected]="slotFeat('species') ? [slotFeat('species')] : []"
-                [label]="'create.speciesFeat' | t"
-                [pageSize]="12"
-                (picked)="setSlotFeat('species', $event.id)"
-              />
-              @if (slotSource('species'); as src) {
-                <app-feat-choices
-                  [source]="src"
-                  [choice]="featChoice(src.key)"
-                  [spells]="d.spells"
-                  [casterLists]="casterLists()"
-                  [askAbility]="abilityAsked(src.key)"
-                  (changed)="setFeatChoice(src.key, $event)"
-                />
-              }
+                [items]="d.classes"
+                [facets]="classFacets"
+                [selected]="row.entry.id ? [row.entry.id] : []"
+                [label]="'create.class' | t"
+                (picked)="setClass(row.index, $event.id)"
+              >
+                <ng-template #details let-k>
+                  <app-class-info [cls]="k" [level]="row.entry.level" />
+                </ng-template>
+              </app-picker>
+              <div class="row">
+                <label>
+                  {{ 'create.level' | t }}
+                  <input
+                    type="number"
+                    min="1"
+                    max="20"
+                    [value]="row.entry.level"
+                    (change)="setLevel(row.index, value($event))"
+                  />
+                </label>
+                @if (row.index > 0) {
+                  <button type="button" (click)="removeClass(row.index)">
+                    {{ 'create.removeClass' | t }}
+                  </button>
+                }
+              </div>
             </fieldset>
+          } @empty {
+            <p>
+              <button type="button" (click)="addClass()">+ {{ 'create.class' | t }}</button>
+            </p>
           }
-          <fieldset data-anchor="languages">
-            <legend>{{ 'create.languages' | t: { count: c.choices.languages.length } }}</legend>
-            @for (l of languages; track l) {
+          @if (classList().length) {
+            <p class="add-class">
+              <button type="button" (click)="addClass()">+ {{ 'create.addClass' | t }}</button>
+              <small> {{ 'create.totalLevel' | t: { level: totalLevel() } }}</small>
+            </p>
+          }
+        }
+        @case ('features') {
+          <!-- SCREEN:features -->
+          @for (row of rows(); track row.index) {
+            @if (row.cls; as k) {
+              <section class="class-features">
+                <h3 class="class-head">{{ k.name | dataName: true }} {{ row.entry.level }}</h3>
+                <app-class-info [cls]="k" [level]="row.entry.level" />
+              </section>
+            }
+          }
+        }
+
+        <!-- ===== EACH CLASS'S CHOICES ======================================== -->
+        @case ('subclass') {
+          @if (r?.cls; as k) {
+            <div data-anchor="subclass">
+              <app-picker
+                [items]="r!.subclasses"
+                [facets]="subclassFacets"
+                [selected]="r!.entry.subclassId ? [r!.entry.subclassId] : []"
+                [label]="k.subclassTitle | dataText"
+                [pageSize]="12"
+                (picked)="setSubclass(r!.index, $event.id)"
+              >
+                <ng-template #details let-s>
+                  <app-class-info [sub]="s" [level]="r!.entry.level" />
+                </ng-template>
+              </app-picker>
+            </div>
+          }
+        }
+        @case ('key-ability') {
+          @if (r && keyOf(r.cls); as key) {
+            <!-- SCREEN:key-ability -->
+            <label>
+              {{ 'create.keyAbility.' + key.name | t }}
+              <select
+                data-testid="key-ability"
+                [value]="r.entry.spellAbility ?? ''"
+                (change)="setSpellAbility(r.index, value($event))"
+              >
+                <option value="">{{ 'create.keyAbility.auto' | t }}</option>
+                @for (a of key.choices; track a) {
+                  <option [value]="a">{{ 'ability.' + a | t }}</option>
+                }
+              </select>
+            </label>
+          }
+        }
+        @case ('sub-spell-ability') {
+          @if (r?.sub?.spellcasting?.abilityChoices; as choices) {
+            <!-- SCREEN:sub-spell-ability -->
+            <label>
+              {{ 'create.spellAbility' | t }}
+              <select
+                [value]="r!.entry.spellAbility ?? r!.sub?.spellcasting?.ability ?? ''"
+                (change)="setSpellAbility(r!.index, value($event))"
+              >
+                @for (a of choices; track a) {
+                  <option [value]="a">{{ 'ability.' + a | t }}</option>
+                }
+              </select>
+            </label>
+          }
+        }
+        @case ('skills') {
+          @let picks = skillChoice();
+          <!-- SCREEN:skills -->
+          <fieldset data-anchor="skills" data-jump="skills">
+            <legend>{{ 'create.skills' | t: { count: picks.count } }}</legend>
+            @for (s of picks.from; track s) {
+              @let fromBg = background()?.skills?.includes(s);
               <label class="inline">
                 <input
                   type="checkbox"
-                  [checked]="c.choices.languages.includes(l)"
-                  (change)="setLanguage(l, checked($event))"
+                  [checked]="fromBg || c.choices.skills.includes(s)"
+                  [disabled]="fromBg"
+                  (change)="setSkill(s, checked($event))"
                 />
-                {{ l | term: 'language' }}
-                @if (rareLanguages.includes(l)) {
-                  <small>({{ 'create.rare' | t }})</small>
+                {{ 'skill.' + s | t }} <small class="abbr">{{ skillAbility(s) }}</small>
+                @if (fromBg) {
+                  <small>({{ 'create.background' | t }})</small>
                 }
               </label>
             }
           </fieldset>
         }
+        @case ('class-feature') {
+          @if (screenFeature(); as fc) {
+            <div data-anchor="class-features" [attr.data-testid]="'class-feature-' + fc.key">
+              <app-feature-choice
+                [choice]="fc"
+                [spells]="d.spells"
+                [level]="totalLevel() || 1"
+                (chose)="setTraitChoice($event.key, $event.option)"
+                (picked)="setTraitPick($event.key, $event.values)"
+              />
+            </div>
+          }
+        }
+        @case ('expertise') {
+          <!-- SCREEN:expertise -->
+          <fieldset data-anchor="expertise" data-jump="expertise">
+            <legend>{{ 'create.expertise' | t: { count: expertiseTotal() } }}</legend>
+            @for (s of proficientSkills(); track s) {
+              <label class="inline">
+                <input
+                  type="checkbox"
+                  [checked]="c.choices.expertise.includes(s)"
+                  (change)="setExpertise(s, checked($event))"
+                />
+                {{ 'skill.' + s | t }}
+              </label>
+            }
+          </fieldset>
+        }
+        @case ('masteries') {
+          <!-- SCREEN:masteries -->
+          <fieldset data-anchor="masteries" data-jump="masteries">
+            <legend>
+              {{
+                'create.weaponMasteries'
+                  | t: { count: (c.choices.weaponMasteries ?? []).length, slots: masterySlots() }
+              }}
+            </legend>
+            @for (w of masteryOptions(); track w.id) {
+              <label class="inline">
+                <input
+                  type="checkbox"
+                  [checked]="(c.choices.weaponMasteries ?? []).includes(w.id)"
+                  (change)="setMastery(w.id, checked($event))"
+                />
+                {{ w.name | dataName: true }}
+                <small class="abbr"
+                  >{{ w.weapon?.damage?.[0]?.dice }} ·
+                  {{
+                    'wizard.mastery.property' | t: { m: (w.weapon?.mastery | term: 'mastery') }
+                  }}</small
+                >
+              </label>
+            }
+          </fieldset>
+        }
+        @case ('feat-slot') {
+          @for (s of r?.slots ?? []; track s.slot) {
+            @if (s.slot === sc!.key) {
+              @let feat = slotFeatEntry(s.slot);
+              @let problems = featProblems(feat);
+              <div data-anchor="feats" [attr.data-jump]="'slot:' + s.slot">
+                <app-picker
+                  [items]="featsFor(s.kind, s.classId)"
+                  [facets]="featFacets"
+                  [selected]="slotFeat(s.slot) ? [slotFeat(s.slot)] : []"
+                  [marks]="featMarks()[s.kind] ?? {}"
+                  [label]="'create.slot.' + s.kind | t: { level: s.level }"
+                  [pageSize]="12"
+                  (picked)="setSlotFeat(s.slot, $event.id)"
+                />
+                @for (n of problems; track n.key) {
+                  <p class="issue">⚠ {{ noteText(n) }}</p>
+                }
+              </div>
+            }
+          }
+        }
+        @case ('slot-ability') {
+          @for (s of r?.slots ?? []; track s.slot) {
+            @if (s.slot === sc!.key) {
+              @let fp = slotPicks(slotFeatEntry(s.slot));
+              <!-- SCREEN:slot-ability -->
+              <div data-anchor="feats">
+                @for (n of range(fp.picks); track n) {
+                  <label>
+                    +1
+                    <select
+                      [value]="slotAbility(s.slot, n)"
+                      (change)="setSlotAbility(s.slot, n, value($event), fp.picks)"
+                    >
+                      <option value="">—</option>
+                      @for (a of fp.from; track a) {
+                        <option [value]="a">{{ 'ability.' + a | t }}</option>
+                      }
+                    </select>
+                  </label>
+                }
+              </div>
+            }
+          }
+        }
+        @case ('options') {
+          @if (r?.cls) {
+            @for (g of r!.optionGroups; track g.group) {
+              @if (g.group === sc!.key) {
+                @let taken = chosenCount(c.choices.options, g.options);
+                <div [attr.data-jump]="'opt:' + r!.entry.id + ':' + g.group">
+                  @if (g.count !== null) {
+                    <p class="count" [class.issue]="taken > g.count">{{ taken }} / {{ g.count }}</p>
+                  }
+                  @if (g.group === planGroup) {
+                    <app-plan-chooser
+                      [options]="g.options"
+                      [level]="r!.entry.level"
+                      [chosen]="c.choices.options"
+                      [items]="allItems()"
+                      (toggled)="setOption($event.id, $event.on)"
+                    />
+                  } @else {
+                    @let v = optionView(g.options, r!.entry.level, c.choices.options);
+                    @let full = isFull(g, taken);
+                    @for (o of v.shown; track o.id) {
+                      @let lock = optionLocks(o, r!.entry.level, g.options, c.choices.options);
+                      @let note = optionNote(o, g.options);
+                      @let checked = c.choices.options.includes(o.id);
+                      <app-option-row
+                        [option]="o"
+                        [checked]="checked"
+                        [disabled]="full && !checked"
+                        [issue]="lock.level > 0 || lock.requires.length > 0"
+                        [warning]="
+                          lock.level > 0 || lock.requires.length > 0
+                            ? (o.prerequisites?.raw ?? '')
+                            : ''
+                        "
+                        [note]="note"
+                        (toggled)="setOption(o.id, $event)"
+                      />
+                    }
+                    @if (v.hiddenByLevel > 0) {
+                      <p>
+                        <small>{{ 'optfilter.moreLevel' | t: { n: v.hiddenByLevel } }}</small>
+                      </p>
+                    }
+                    @if (v.hiddenByRequirement > 0) {
+                      <p>
+                        <small>{{
+                          'optfilter.moreRequires' | t: { n: v.hiddenByRequirement }
+                        }}</small>
+                      </p>
+                    }
+                  }
+                </div>
+              }
+            }
+          }
+        }
+        @case ('cantrips') {
+          @if (r?.cls && r?.spells; as sl) {
+            @let mine = pickedOf(r!.entry.id);
+            @let nC = chosenCount(mine, sl.cantrips);
+            <div class="spells" data-anchor="spells">
+              <p
+                class="count"
+                [class.issue]="nC > sl.cantripCount!"
+                [class.todo]="nC < sl.cantripCount!"
+              >
+                {{ nC }} / {{ sl.cantripCount }}
+              </p>
+              <app-picker
+                multiple
+                [items]="sl.cantrips"
+                [facets]="spellFacets"
+                swipeFacet="level"
+                [selected]="mine"
+                [marks]="spellMarks()[r!.entry.id]"
+                [label]="'sheet.cantrips' | t"
+                (picked)="setSpell(r!.entry.id, $event.id, $event.on)"
+              />
+            </div>
+          }
+        }
+        @case ('spells') {
+          @if (r?.cls && r?.spells; as sl) {
+            @let mine = pickedOf(r!.entry.id);
+            @let nP = chosenCount(mine, sl.leveled);
+            @let st2 = spellStats(r!.entry.id);
+            <div class="spells" data-anchor="spells">
+              @if (st2) {
+                <p class="hint">
+                  {{ 'ability.' + st2.ability | t }} ·
+                  {{ 'wizard.summary.spellDc' | t: { dc: st2.saveDc, attack: signed(st2.attack) } }}
+                </p>
+              }
+              @if (sl.preparedCount !== null) {
+                <p
+                  class="count"
+                  [class.issue]="nP > sl.preparedCount"
+                  [class.todo]="nP < sl.preparedCount"
+                >
+                  {{ nP }} / {{ sl.preparedCount }}
+                </p>
+              }
+              <app-picker
+                multiple
+                [items]="sl.leveled"
+                [facets]="spellFacets"
+                swipeFacet="level"
+                [selected]="mine"
+                [marks]="spellMarks()[r!.entry.id]"
+                [label]="'sheet.prepared' | t"
+                (picked)="setSpell(r!.entry.id, $event.id, $event.on)"
+              />
+              @if (sharedSpells() > 0) {
+                <p class="hint">{{ 'spellchoice.shared' | t: { count: sharedSpells() } }}</p>
+              }
+            </div>
+          }
+        }
 
-        <!-- 4. Ability scores ------------------------------------------------------------ -->
-        @case ('abilities') {
+        <!-- ===== ABILITY SCORES ============================================== -->
+        @case ('ability-method') {
+          <!-- SCREEN:ability-method -->
           <div class="method" data-anchor="abilities">
             <label>
               {{ 'create.method' | t }}
@@ -499,6 +756,9 @@
               <p class="hint">{{ 'wizard.ab.methodHelp.' + scores.method | t }}</p>
             }
           </div>
+        }
+        @case ('ability-scores') {
+          <!-- SCREEN:ability-scores -->
           @if (c.abilityScores; as scores) {
             @if (scores.method === 'point-buy') {
               <p class="points">
@@ -598,7 +858,7 @@
           }
         }
 
-        <!-- 5. Hit points ---------------------------------------------------------------- -->
+        <!-- ===== HIT POINTS ================================================== -->
         @case ('hp') {
           @if (classList().length && sheet(); as sh) {
             <app-wizard-hp
@@ -613,266 +873,7 @@
           }
         }
 
-        <!-- 6. Class choices ------------------------------------------------------------- -->
-        @case ('choices') {
-          @if (classList().length) {
-            @let picks = skillChoice();
-            <fieldset data-anchor="skills" data-jump="skills">
-              <legend>{{ 'create.skills' | t: { count: picks.count } }}</legend>
-              @for (s of picks.from; track s) {
-                @let fromBg = background()?.skills?.includes(s);
-                <label class="inline">
-                  <input
-                    type="checkbox"
-                    [checked]="fromBg || c.choices.skills.includes(s)"
-                    [disabled]="fromBg"
-                    (change)="setSkill(s, checked($event))"
-                  />
-                  {{ 'skill.' + s | t }} <small class="abbr">{{ skillAbility(s) }}</small>
-                  @if (fromBg) {
-                    <small>({{ 'create.background' | t }})</small>
-                  }
-                </label>
-              }
-            </fieldset>
-
-            @for (fc of classFeatureChoices(); track fc.key) {
-              <fieldset data-anchor="class-features" [attr.data-testid]="'class-feature-' + fc.key">
-                <legend>{{ fc.feature | dataName }}</legend>
-                <app-feature-choice
-                  [choice]="fc"
-                  [spells]="d.spells"
-                  [level]="totalLevel() || 1"
-                  (chose)="setTraitChoice($event.key, $event.option)"
-                  (picked)="setTraitPick($event.key, $event.values)"
-                />
-              </fieldset>
-            }
-
-            @if (masterySlots()) {
-              <fieldset data-anchor="masteries" data-jump="masteries">
-                <legend>
-                  {{
-                    'create.weaponMasteries'
-                      | t
-                        : { count: (c.choices.weaponMasteries ?? []).length, slots: masterySlots() }
-                  }}
-                </legend>
-                @for (w of masteryOptions(); track w.id) {
-                  <label class="inline">
-                    <input
-                      type="checkbox"
-                      [checked]="(c.choices.weaponMasteries ?? []).includes(w.id)"
-                      (change)="setMastery(w.id, checked($event))"
-                    />
-                    {{ w.name | dataName: true }}
-                    <small class="abbr"
-                      >{{ w.weapon?.damage?.[0]?.dice }} ·
-                      {{
-                        'wizard.mastery.property' | t: { m: (w.weapon?.mastery | term: 'mastery') }
-                      }}</small
-                    >
-                  </label>
-                }
-              </fieldset>
-            }
-
-            @if (expertiseTotal()) {
-              <fieldset data-anchor="expertise" data-jump="expertise">
-                <legend>{{ 'create.expertise' | t: { count: expertiseTotal() } }}</legend>
-                @for (s of proficientSkills(); track s) {
-                  <label class="inline">
-                    <input
-                      type="checkbox"
-                      [checked]="c.choices.expertise.includes(s)"
-                      (change)="setExpertise(s, checked($event))"
-                    />
-                    {{ 'skill.' + s | t }}
-                  </label>
-                }
-              </fieldset>
-            }
-
-            @for (tc of tools(); track tc.slot) {
-              @if (tc.slot !== 'background') {
-                <ng-container *ngTemplateOutlet="toolPicker; context: { $implicit: tc }" />
-              }
-            }
-
-            @for (r of rows(); track r.index) {
-              @if (r.cls; as k) {
-                @if (r.slots.length || r.optionGroups.length) {
-                  <h3 class="class-head">{{ k.name | dataName: true }} {{ r.entry.level }}</h3>
-                }
-
-                @for (s of r.slots; track s.slot) {
-                  @let feat = slotFeatEntry(s.slot);
-                  @let fp = slotPicks(feat);
-                  @let problems = featProblems(feat);
-                  <fieldset data-anchor="feats" [attr.data-jump]="'slot:' + s.slot">
-                    <legend>{{ 'create.slot.' + s.kind | t: { level: s.level } }}</legend>
-                    <app-picker
-                      [items]="featsFor(s.kind, s.classId)"
-                      [facets]="featFacets"
-                      [selected]="slotFeat(s.slot) ? [slotFeat(s.slot)] : []"
-                      [marks]="featMarks()[s.kind] ?? {}"
-                      [label]="'create.slot.' + s.kind | t: { level: s.level }"
-                      [pageSize]="12"
-                      (picked)="setSlotFeat(s.slot, $event.id)"
-                    />
-                    @for (n of problems; track n.key) {
-                      <p class="issue">⚠ {{ noteText(n) }}</p>
-                    }
-                    @if (slotSource(s.slot); as src) {
-                      <app-feat-choices
-                        [source]="src"
-                        [choice]="featChoice(src.key)"
-                        [spells]="d.spells"
-                        [casterLists]="casterLists()"
-                        [askAbility]="abilityAsked(src.key)"
-                        (changed)="setFeatChoice(src.key, $event)"
-                      />
-                    }
-                    @for (n of range(fp.picks); track n) {
-                      <label>
-                        +1
-                        <select
-                          [value]="slotAbility(s.slot, n)"
-                          (change)="setSlotAbility(s.slot, n, value($event), fp.picks)"
-                        >
-                          <option value="">—</option>
-                          @for (a of fp.from; track a) {
-                            <option [value]="a">{{ 'ability.' + a | t }}</option>
-                          }
-                        </select>
-                      </label>
-                    }
-                  </fieldset>
-                }
-
-                @for (g of r.optionGroups; track g.group) {
-                  @let taken = chosenCount(c.choices.options, g.options);
-                  <fieldset [attr.data-jump]="'opt:' + r.entry.id + ':' + g.group">
-                    <legend [class.issue]="g.count !== null && taken > g.count">
-                      {{ groupLabel(g.group) }}
-                      @if (g.count !== null) {
-                        ({{ taken }} / {{ g.count }})
-                      }
-                    </legend>
-                    @if (g.group === planGroup) {
-                      <app-plan-chooser
-                        [options]="g.options"
-                        [level]="r.entry.level"
-                        [chosen]="c.choices.options"
-                        [items]="allItems()"
-                        (toggled)="setOption($event.id, $event.on)"
-                      />
-                    } @else {
-                      @let v = optionView(g.options, r.entry.level, c.choices.options);
-                      @let full = isFull(g, taken);
-                      @for (o of v.shown; track o.id) {
-                        @let lock = optionLocks(o, r.entry.level, g.options, c.choices.options);
-                        @let note = optionNote(o, g.options);
-                        @let checked = c.choices.options.includes(o.id);
-                        <app-option-row
-                          [option]="o"
-                          [checked]="checked"
-                          [disabled]="full && !checked"
-                          [issue]="lock.level > 0 || lock.requires.length > 0"
-                          [warning]="
-                            lock.level > 0 || lock.requires.length > 0
-                              ? (o.prerequisites?.raw ?? '')
-                              : ''
-                          "
-                          [note]="note"
-                          (toggled)="setOption(o.id, $event)"
-                        />
-                      }
-                      @if (v.hiddenByLevel > 0) {
-                        <p>
-                          <small>{{ 'optfilter.moreLevel' | t: { n: v.hiddenByLevel } }}</small>
-                        </p>
-                      }
-                      @if (v.hiddenByRequirement > 0) {
-                        <p>
-                          <small>{{
-                            'optfilter.moreRequires' | t: { n: v.hiddenByRequirement }
-                          }}</small>
-                        </p>
-                      }
-                    }
-                  </fieldset>
-                }
-              }
-            }
-          } @else {
-            <p class="hint">{{ 'create.missing.class' | t }}</p>
-          }
-        }
-
-        <!-- 7. Spells --------------------------------------------------------------------- -->
-        @case ('spells') {
-          @for (r of rows(); track r.index) {
-            @if (r.cls && r.spells; as sl) {
-              @let mine = pickedOf(r.entry.id);
-              @let nC = chosenCount(mine, sl.cantrips);
-              @let nP = chosenCount(mine, sl.leveled);
-              @let sc = spellStats(r.entry.id);
-              <fieldset class="spells" data-anchor="spells">
-                <legend>
-                  {{ r.cls!.name | dataName: true }} {{ r.entry.level }}
-                  @if (sc) {
-                    <small>
-                      · {{ 'ability.' + sc.ability | t }} ·
-                      {{
-                        'wizard.summary.spellDc' | t: { dc: sc.saveDc, attack: signed(sc.attack) }
-                      }}
-                    </small>
-                  }
-                </legend>
-                @if (sl.cantripCount !== null) {
-                  <h3 [class.issue]="nC > sl.cantripCount" [class.todo]="nC < sl.cantripCount">
-                    {{ 'sheet.cantrips' | t }} ({{ nC }} / {{ sl.cantripCount }})
-                  </h3>
-                  <app-picker
-                    multiple
-                    [items]="sl.cantrips"
-                    [facets]="spellFacets"
-                    swipeFacet="level"
-                    [selected]="mine"
-                    [marks]="spellMarks()[r.entry.id]"
-                    [label]="'sheet.cantrips' | t"
-                    (picked)="setSpell(r.entry.id, $event.id, $event.on)"
-                  />
-                }
-                <h3
-                  [class.issue]="sl.preparedCount !== null && nP > sl.preparedCount"
-                  [class.todo]="sl.preparedCount !== null && nP < sl.preparedCount"
-                >
-                  {{ 'sheet.prepared' | t }}
-                  @if (sl.preparedCount !== null) {
-                    ({{ nP }} / {{ sl.preparedCount }})
-                  }
-                </h3>
-                <app-picker
-                  multiple
-                  [items]="sl.leveled"
-                  [facets]="spellFacets"
-                  swipeFacet="level"
-                  [selected]="mine"
-                  [marks]="spellMarks()[r.entry.id]"
-                  [label]="'sheet.prepared' | t"
-                  (picked)="setSpell(r.entry.id, $event.id, $event.on)"
-                />
-              </fieldset>
-            }
-          }
-          @if (sharedSpells() > 0) {
-            <p class="hint">{{ 'spellchoice.shared' | t: { count: sharedSpells() } }}</p>
-          }
-        }
-
-        <!-- 8. Equipment ----------------------------------------------------------------- -->
+        <!-- ===== EQUIPMENT =================================================== -->
         @case ('equipment') {
           <div data-anchor="equipment" class="equipment">
             @let pk = packages();
@@ -945,7 +946,10 @@
                 </fieldset>
               }
             }
-
+          </div>
+        }
+        @case ('shop') {
+          <div class="equipment">
             <section class="shop-bar">
               <p class="purse">
                 {{ 'create.equip.goldLeft' | t }}
@@ -1128,7 +1132,11 @@
                 </app-picker>
               </section>
             }
-
+          </div>
+        }
+        @case ('armor') {
+          <div class="equipment">
+            <!-- SCREEN:armor -->
             <label>
               {{ 'create.armorWorn' | t }}
               <select
@@ -1176,10 +1184,9 @@
           </div>
         }
 
-        <!-- 9. Review and create ---------------------------------------------------------- -->
-        @case ('details') {
+        <!-- ===== DETAILS ===================================================== -->
+        @case ('name') {
           <section class="identity" data-anchor="name">
-            <h3>{{ 'wizard.review.identity' | t }}</h3>
             <label>
               {{ 'conflict.field.name' | t }}
               <input [value]="c.name" (input)="patch(withName(value($event)))" />
@@ -1198,6 +1205,18 @@
                 <option [value]="f"></option>
               }
             </datalist>
+            <label>
+              {{ 'sheet.notes' | t }}
+              <textarea
+                rows="3"
+                [value]="c.notes"
+                (change)="patch(withNotes(value($event)))"
+              ></textarea>
+            </label>
+          </section>
+        }
+        @case ('portrait') {
+          <section class="identity">
             <div
               class="portrait-field"
               role="group"
@@ -1211,16 +1230,9 @@
                 (valueChange)="patch(withPortrait($event))"
               />
             </div>
-            <label>
-              {{ 'sheet.notes' | t }}
-              <textarea
-                rows="3"
-                [value]="c.notes"
-                (change)="patch(withNotes(value($event)))"
-              ></textarea>
-            </label>
           </section>
-
+        }
+        @case ('review') {
           <app-wizard-pending
             [groups]="pendingGroups()"
             (step)="setStep($event)"
@@ -1257,7 +1269,9 @@
     [state]="view().state"
     [notes]="footerNotes()"
     [nextStep]="nextLabel()"
-    [finalLabel]="st === 'details' ? ((id() ? 'wizard.saveChanges' : 'wizard.create') | t) : null"
+    [finalLabel]="
+      screen()?.kind === 'review' ? ((id() ? 'wizard.saveChanges' : 'wizard.create') | t) : null
+    "
     (back)="go(-1)"
     (next)="go(1)"
     (finish)="save()"

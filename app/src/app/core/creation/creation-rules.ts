@@ -438,17 +438,18 @@ export type Step =
   | 'equipment'
   | 'details';
 /**
- * The wizard's steps, in the order of the 2024 Player's Handbook; hit points after the ability
- * scores (Constitution counts), and 'spells' only for casters.
+ * The wizard's steps, in the order decisions are made when levelling up: species, background,
+ * classes and their choices, then the scores (the classes' main abilities show), hit points
+ * (Constitution counts), equipment and details; 'spells' only for casters (screens.ts).
  */
 export const STEPS: Step[] = [
-  'class',
-  'background',
   'species',
-  'abilities',
-  'hp',
+  'background',
+  'class',
   'choices',
   'spells',
+  'abilities',
+  'hp',
   'equipment',
   'details',
 ];

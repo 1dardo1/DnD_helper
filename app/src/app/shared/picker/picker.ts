@@ -75,6 +75,11 @@ export class Picker<T extends PickItem> {
    * arrows above it): "level" for spells, from all levels to cantrips, level 1, level 2...
    */
   readonly swipeFacet = input<FacetKey | null>(null);
+  /**
+   * Single choice: once chosen, show only the chosen card with "Cambiar" (default). Off for short
+   * lists, where every option stays in sight (app-choice).
+   */
+  readonly collapse = input(true, { transform: booleanAttribute });
   /** id + true (chosen) / false (unticked, multiple only). */
   readonly picked = output<{ id: string; on: boolean }>();
 
@@ -116,7 +121,7 @@ export class Picker<T extends PickItem> {
 
   /** Single choice with something chosen and not browsing: only the chosen card. */
   protected readonly collapsed = computed(
-    () => !this.multiple() && !this.browsing() && this.chosenItems().length > 0,
+    () => this.collapse() && !this.multiple() && !this.browsing() && this.chosenItems().length > 0,
   );
   protected readonly chosenItems = computed(() =>
     this.items().filter((i) => this.chosenSet().has(i.id)),
