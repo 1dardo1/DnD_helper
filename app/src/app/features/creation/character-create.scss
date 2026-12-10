@@ -7,7 +7,24 @@
 // components (shared/wizard).
 
 :host {
-  display: block;
+  display: flex;
+  flex-direction: column;
+  // a short step still pushes the bar to the bottom of the screen (sticky alone floats mid-page)
+  min-height: calc(100dvh - 14.4rem);
+
+  // the bar sits down into the page's bottom padding: the screen height does not grow
+  > app-wizard-bar {
+    margin-top: auto;
+    margin-bottom: -3rem;
+  }
+
+  @media (max-width: 44.99rem) {
+    min-height: 0;
+
+    > app-wizard-bar {
+      margin-bottom: 0;
+    }
+  }
 }
 
 .top {
@@ -708,5 +725,20 @@ h3.issue {
 @media (min-width: 45rem) {
   .details-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+// background increases: "+2" and "+1" side by side, each a short column of three small buttons
+.bg-cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  align-items: start;
+
+  h3 {
+    margin: 0 0 var(--space-2);
+    font-size: 2.2rem;
+    line-height: 1.1;
+    color: var(--accent);
   }
 }

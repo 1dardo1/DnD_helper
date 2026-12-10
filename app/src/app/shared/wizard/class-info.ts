@@ -1,5 +1,4 @@
 import { Component, computed, input, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
 
 import { DataNamePipe, DataTextPipe } from '../../core/i18n/data-text.service';
 import { TranslatePipe } from '../../core/i18n/i18n.service';
@@ -15,7 +14,7 @@ import { useWizardTexts } from './wizard-texts';
  */
 @Component({
   selector: 'app-class-info',
-  imports: [RouterLink, TranslatePipe, DataNamePipe, DataTextPipe, MarkdownPipe],
+  imports: [TranslatePipe, DataNamePipe, DataTextPipe, MarkdownPipe],
   template: `
     @if (cls(); as c) {
       <dl class="facts">
@@ -79,9 +78,6 @@ import { useWizardTexts } from './wizard-texts';
           <div class="md" [innerHTML]="e.description | dataText | markdown"></div>
         </details>
       }
-      <p class="open">
-        <a [routerLink]="['/compendium', e.type, e.id]">{{ 'picker.open' | t }}</a>
-      </p>
     }
   `,
   styles: `
@@ -156,10 +152,6 @@ import { useWizardTexts } from './wizard-texts';
         color: var(--ink-blue);
         cursor: pointer;
       }
-    }
-
-    .open {
-      margin: var(--space-3) 0 0;
     }
   `,
 })

@@ -1,5 +1,6 @@
-import { Component, computed, input, output } from '@angular/core';
+import { Component, computed, input, output, signal } from '@angular/core';
 
+import { InfoDialog } from './info-dialog';
 import { MarkdownPipe } from './markdown.pipe';
 import { Choice, ChoiceItem } from './wizard/choice';
 import { TranslatePipe } from '../core/i18n/i18n.service';
@@ -46,7 +47,7 @@ export function briefText(md: string | null | undefined): { short: string; cut: 
  */
 @Component({
   selector: 'app-trait-choice',
-  imports: [Choice, MarkdownPipe, TranslatePipe],
+  imports: [Choice, InfoDialog, MarkdownPipe, TranslatePipe],
   template: `
     <div class="trait-choice" [attr.data-testid]="'trait-choice-' + key()">
       <app-choice
@@ -56,13 +57,15 @@ export function briefText(md: string | null | undefined): { short: string; cut: 
         (picked)="onPick($event.id, $event.on)"
       />
       @if (full().length) {
-        <details class="full">
-          <summary>{{ 'picker.more' | t }}</summary>
+        <button type="button" class="btn-ghost more" (click)="moreOpen.set(true)">
+          {{ 'picker.more' | t }}
+        </button>
+        <app-info-dialog [(open)]="moreOpen" [title]="legend()">
           @for (o of full(); track o.value) {
             <h4>{{ o.label }}</h4>
             <div class="md" [innerHTML]="o.text | markdown"></div>
           }
-        </details>
+        </app-info-dialog>
       }
     </div>
   `,
@@ -80,6 +83,7 @@ export function briefText(md: string | null | undefined): { short: string; cut: 
   `,
 })
 export class TraitChoice {
+  protected readonly moreOpen = signal(false);
   readonly key = input.required<string>();
   readonly legend = input.required<string>();
   readonly options = input.required<TraitChoiceItem[]>();

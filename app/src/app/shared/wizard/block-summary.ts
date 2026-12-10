@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, computed, inject, input, signal } from '@angular/core';
 
 import { Character } from '../../core/models/character';
 import { DataNamePipe, DataTextService } from '../../core/i18n/data-text.service';
@@ -7,6 +7,7 @@ import { TermDomain, TermPipe, term } from '../../core/i18n/glossary';
 import { TranslatePipe } from '../../core/i18n/i18n.service';
 import { Sheet, SheetFeature } from '../../core/rules/sheet';
 import { ABILITIES } from '../../core/rules/tables';
+import { InfoDialog } from '../info-dialog';
 import { MarkdownPipe } from '../markdown.pipe';
 import { pickValueLabel } from '../trait-picks';
 import { briefText } from '../trait-choice';
@@ -49,7 +50,7 @@ interface FeatureView {
  */
 @Component({
   selector: 'app-block-summary',
-  imports: [TranslatePipe, DataNamePipe, TermPipe, MarkdownPipe, NgTemplateOutlet],
+  imports: [TranslatePipe, DataNamePipe, InfoDialog, TermPipe, MarkdownPipe, NgTemplateOutlet],
   template: `
     @let s = sheet();
     <div class="block">
@@ -180,10 +181,9 @@ interface FeatureView {
         </div>
         <p class="brief">{{ f.brief }}</p>
         @if (f.cut) {
-          <details class="more">
-            <summary>{{ 'picker.more' | t }}</summary>
-            <div class="md" [innerHTML]="f.full | markdown"></div>
-          </details>
+          <button type="button" class="btn-ghost more" (click)="more.set(f)">
+            {{ 'picker.more' | t }}
+          </button>
         }
         @for (p of f.picks; track $index) {
           <p class="pick">
@@ -205,6 +205,15 @@ interface FeatureView {
         }
       </ng-template>
     </div>
+    @if (more(); as f) {
+      <app-info-dialog
+        [open]="true"
+        (openChange)="$event || more.set(null)"
+        [title]="f.name | dataName"
+      >
+        <div class="md" [innerHTML]="f.full | markdown"></div>
+      </app-info-dialog>
+    }
   `,
   styles: `
     .block {
@@ -301,6 +310,7 @@ interface FeatureView {
   `,
 })
 export class BlockSummary {
+  protected readonly more = signal<FeatureView | null>(null);
   private readonly i18n = useWizardTexts();
   readonly block = input.required<'species' | 'background' | 'class'>();
   readonly sheet = input.required<Sheet>();

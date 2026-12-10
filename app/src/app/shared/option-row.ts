@@ -3,6 +3,7 @@ import { Component, computed, inject, input, output, signal } from '@angular/cor
 import { DataNamePipe, DataTextPipe, DataTextService } from '../core/i18n/data-text.service';
 import { TranslatePipe } from '../core/i18n/i18n.service';
 import { ClassOption } from '../core/models/compendium';
+import { InfoDialog } from './info-dialog';
 import { MarkdownPipe } from './markdown.pipe';
 
 /** First sentence of a markdown text, without the markup, cut to `max` characters. */
@@ -24,7 +25,7 @@ export function optionSummary(markdown: string, max = 110): string {
  */
 @Component({
   selector: 'app-option-row',
-  imports: [DataNamePipe, DataTextPipe, MarkdownPipe, TranslatePipe],
+  imports: [DataNamePipe, DataTextPipe, InfoDialog, MarkdownPipe, TranslatePipe],
   template: `
     <div class="row" [class.chosen]="checked()" [class.issue]="issue()" [class.open]="open()">
       <button
@@ -52,14 +53,14 @@ export function optionSummary(markdown: string, max = 110): string {
           }
         </span>
       </button>
-      <button type="button" class="more" [attr.aria-expanded]="open()" (click)="open.set(!open())">
-        {{ (open() ? 'optdesc.less' : 'optdesc.more') | t }}
+      <button type="button" class="more" aria-haspopup="dialog" (click)="open.set(true)">
+        {{ 'optdesc.more' | t }}
       </button>
-      @if (open()) {
-        <div class="md full" [innerHTML]="option().description | dataText | markdown"></div>
-        <ng-content />
-      }
     </div>
+    <app-info-dialog [(open)]="open" [title]="option().name | dataName" [link]="link()">
+      <div class="md full" [innerHTML]="option().description | dataText | markdown"></div>
+      <ng-content />
+    </app-info-dialog>
   `,
   styles: `
     @use './picker/cards';
@@ -168,9 +169,6 @@ export function optionSummary(markdown: string, max = 110): string {
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
-    .open .sum {
-      display: none;
-    }
     .more {
       min-height: var(--tap, 44px);
       padding: 0 var(--space-2);
@@ -182,12 +180,6 @@ export function optionSummary(markdown: string, max = 110): string {
       text-decoration: underline;
       cursor: pointer;
       white-space: nowrap;
-    }
-    .full {
-      grid-column: 1 / -1;
-      padding: 0 0 var(--space-2) 1.6rem;
-      font-size: var(--fs-sm);
-      overflow-wrap: anywhere;
     }
   `,
 })
@@ -204,6 +196,7 @@ export class OptionRow {
   readonly toggled = output<boolean>();
 
   protected readonly open = signal(false);
+  protected readonly link = computed(() => ['/compendium', 'option', this.option().id]);
   private readonly text = inject(DataTextService);
 
   protected readonly summary = computed(() =>

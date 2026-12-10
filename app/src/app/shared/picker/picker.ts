@@ -19,6 +19,7 @@ import { normalise } from '../../features/compendium/compendium-search';
 import { DataTextService } from '../../core/i18n/data-text.service';
 import { I18nService, TranslatePipe } from '../../core/i18n/i18n.service';
 import { Entry, EntryType } from '../../core/models/compendium';
+import { InfoDialog } from '../info-dialog';
 import { EntryCard } from './entry-card';
 import { EntryDetails } from './entry-details';
 import { FacetKey, facetValues } from './entry-facets';
@@ -52,7 +53,15 @@ const SEARCH_FROM = 8;
  */
 @Component({
   selector: 'app-picker',
-  imports: [NgTemplateOutlet, TranslatePipe, EntryCard, EntryDetails, FilterBar, SwipeDirective],
+  imports: [
+    NgTemplateOutlet,
+    TranslatePipe,
+    EntryCard,
+    EntryDetails,
+    FilterBar,
+    InfoDialog,
+    SwipeDirective,
+  ],
   templateUrl: './picker.html',
   styleUrl: './picker.scss',
 })
@@ -97,7 +106,8 @@ export class Picker<T extends PickItem> {
   protected readonly chosenOnly = signal(false);
   /** Browsing the list although something is chosen (single choice). */
   protected readonly browsing = signal(false);
-  protected readonly open = signal<ReadonlySet<string>>(new Set());
+  /** The option whose full text is open in the pop-up. */
+  protected readonly info = signal<T | null>(null);
 
   private readonly chosenSet = computed(() => new Set(this.selected()));
   private readonly type = computed(() => (this.items()[0] as Partial<Entry> | undefined)?.type);
@@ -126,7 +136,11 @@ export class Picker<T extends PickItem> {
   protected readonly chosenItems = computed(() =>
     this.items().filter((i) => this.chosenSet().has(i.id)),
   );
-  protected readonly searchable = computed(() => this.items().length >= SEARCH_FROM);
+  /** True/false forces the search box; null: it shows from SEARCH_FROM items. */
+  readonly search = input<boolean | null>(null);
+  protected readonly searchable = computed(
+    () => this.search() ?? this.items().length >= SEARCH_FROM,
+  );
 
   /** Normalised names (shown and English) of every item, recomputed when the language changes. */
   private readonly texts = computed(() =>
@@ -222,10 +236,6 @@ export class Picker<T extends PickItem> {
     return this.chosenSet().has(item.id);
   }
 
-  protected isOpen(item: T): boolean {
-    return this.open().has(item.id);
-  }
-
   protected choose(item: T): void {
     if (this.multiple()) {
       this.picked.emit({ id: item.id, on: !this.isChosen(item) });
@@ -244,25 +254,15 @@ export class Picker<T extends PickItem> {
     );
   }
 
-  protected toggleOpen(item: T, event?: Event): void {
-    const opening = !this.isOpen(item);
-    this.open.update((s) => {
-      const next = new Set(s);
-      if (!next.delete(item.id)) next.add(item.id);
-      return next;
-    });
-    // An opened card takes the whole row (it may jump below its neighbour) and a closed one
-    // shrinks: keep its top on screen so the reader doesn't lose it.
-    const card = (event?.target as HTMLElement | undefined)?.closest<HTMLElement>('.pick');
-    if (!card) return;
-    afterNextRender(
-      () => {
-        const top = card.getBoundingClientRect().top;
-        if (opening || top < 0 || top > window.innerHeight * 0.6)
-          card.scrollIntoView({ block: 'start', behavior: 'smooth' });
-      },
-      { injector: this.injector },
-    );
+  protected infoTitle(item: T): string {
+    const e = item as Partial<Entry>;
+    return this.dataText.name(e.name ?? item.id);
+  }
+
+  /** Compendium path of an entry (wizard options without an entry have no button). */
+  protected infoLink(item: T): string[] | null {
+    const e = item as Partial<Entry>;
+    return e.type && e.id ? ['/compendium', e.type, e.id] : null;
   }
 
   protected setFacet(key: string, value: string): void {

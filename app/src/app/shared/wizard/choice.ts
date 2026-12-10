@@ -100,6 +100,8 @@ export function groupChoices<T extends { group?: string }>(
           [collapse]="false"
           [marks]="marks()"
           [label]="label()"
+          [search]="noSearch() ? false : null"
+          [search]="noSearch() ? false : null"
           [pageSize]="200"
           (picked)="pick($event.id, $event.on)"
         >
@@ -117,7 +119,7 @@ export function groupChoices<T extends { group?: string }>(
         </app-picker>
       </ng-template>
       @if (sections(); as list) {
-        @if (items().length >= searchFrom) {
+        @if (!noSearch() && items().length >= searchFrom) {
           <app-filter-bar
             [query]="query()"
             [facets]="[]"
@@ -141,7 +143,13 @@ export function groupChoices<T extends { group?: string }>(
           <p class="empty">{{ 'common.noResults' | t }}</p>
         }
       } @else {
-        <div class="plain" [class.few]="few()" [attr.data-n]="items().length">
+        <div
+          class="plain"
+          [class.few]="few()"
+          [class.side]="side()"
+          [class.slim]="slim()"
+          [attr.data-n]="items().length"
+        >
           <ng-container *ngTemplateOutlet="cards; context: { $implicit: items() }" />
         </div>
       }
@@ -197,6 +205,12 @@ export function groupChoices<T extends { group?: string }>(
       justify-self: start;
       align-self: stretch;
     }
+    /* long lists on a wide screen: three columns */
+    @media (min-width: 45rem) {
+      .plain:not(.few) ::ng-deep .cards {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
     /* a few options: big cards that fill the width (and some height), with their detail */
     .few ::ng-deep .cards {
       grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
@@ -239,9 +253,60 @@ export function groupChoices<T extends { group?: string }>(
       }
       .few[data-n='2'] .choice-card,
       .few[data-n='3'] .choice-card {
+        align-content: center;
         align-items: center;
         text-align: center;
         padding-inline: 2.5rem;
+      }
+    }
+    /* "side": two to four small buttons side by side, also on phones (+2 / +1, three abilities) */
+    .few.side ::ng-deep .cards {
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+      grid-template-columns: none;
+      min-height: 0;
+    }
+    /* "slim": small buttons one under the other (a narrow column of a few options) */
+    .few.slim ::ng-deep .cards {
+      grid-template-columns: minmax(0, 1fr);
+      grid-auto-rows: auto;
+      min-height: 0;
+    }
+    .few.side ::ng-deep .pick,
+    .few.slim ::ng-deep .pick {
+      min-height: var(--tap);
+    }
+    .few.side ::ng-deep .pick-main,
+    .few.slim ::ng-deep .pick-main {
+      position: static;
+      align-items: center;
+      justify-content: flex-start;
+      padding: var(--space-2) var(--space-3);
+    }
+    .few.side ::ng-deep .check,
+    .few.slim ::ng-deep .check {
+      position: static;
+      translate: none;
+      width: 1.6rem;
+      height: 1.6rem;
+    }
+    .few.side .choice-card,
+    .few.slim .choice-card {
+      align-content: center;
+      align-items: flex-start;
+      text-align: start;
+      padding-inline: 0;
+    }
+    @media (max-width: 44.99rem) {
+      .plain:not(.few) ::ng-deep .cards {
+        gap: var(--space-1);
+      }
+      .plain:not(.few) ::ng-deep .pick-main {
+        min-height: 2.6rem;
+        padding-top: var(--space-1);
+      }
+      .plain:not(.few) ::ng-deep .pick {
+        min-height: 2.6rem;
       }
     }
     /* all the cards the same height, no taller than their text (phones: see above) */
@@ -315,6 +380,12 @@ export class Choice {
    * method of each level's hit points). Same behaviour.
    */
   readonly compact = input(false, { transform: booleanAttribute });
+  /** No search box (a list short enough to read whole: the languages). */
+  readonly noSearch = input(false, { transform: booleanAttribute });
+  /** A few options as small buttons one under the other (for a narrow column). */
+  readonly slim = input(false, { transform: booleanAttribute });
+  /** Two options as small buttons side by side, also on phones. */
+  readonly side = input(false, { transform: booleanAttribute });
   /** Heading of the items without `group`, when others have one ("Herramientas"). */
   readonly otherLabel = input('');
   /** id + true (chosen) / false (unticked, multiple only). */

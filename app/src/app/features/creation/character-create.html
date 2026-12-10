@@ -51,6 +51,7 @@
         <p class="hint">{{ tp.label }}</p>
         <app-choice
           multiple
+          noSearch
           [max]="tc.count"
           [items]="tp.items"
           [selected]="tp.selected"
@@ -229,6 +230,7 @@
           <div data-anchor="languages">
             <app-choice
               multiple
+              noSearch
               [max]="languageMax()"
               [items]="languageItems()"
               [selected]="c.choices.languages"
@@ -306,26 +308,35 @@
             <!-- SCREEN:bg-increases -->
             <div data-anchor="bg-increases">
               <app-choice
+                side
                 [items]="bgModeItems"
                 [selected]="bgModeSelected()"
                 [label]="'create.backgroundIncreases' | t"
                 (picked)="$event.id !== backgroundMode() && setBackgroundMode($event.id)"
               />
               @if (backgroundMode() === '2-1') {
-                <h3>+2</h3>
-                <app-choice
-                  label="+2"
-                  [items]="bgIncrease()[2].items"
-                  [selected]="bgIncrease()[2].selected"
-                  (picked)="setBackgroundPick(2, $event.id)"
-                />
-                <h3>+1</h3>
-                <app-choice
-                  label="+1"
-                  [items]="bgIncrease()[1].items"
-                  [selected]="bgIncrease()[1].selected"
-                  (picked)="setBackgroundPick(1, $event.id)"
-                />
+                <div class="bg-cols">
+                  <div>
+                    <h3>+2</h3>
+                    <app-choice
+                      slim
+                      label="+2"
+                      [items]="bgIncrease()[2].items"
+                      [selected]="bgIncrease()[2].selected"
+                      (picked)="setBackgroundPick(2, $event.id)"
+                    />
+                  </div>
+                  <div>
+                    <h3>+1</h3>
+                    <app-choice
+                      slim
+                      label="+1"
+                      [items]="bgIncrease()[1].items"
+                      [selected]="bgIncrease()[1].selected"
+                      (picked)="setBackgroundPick(1, $event.id)"
+                    />
+                  </div>
+                </div>
               } @else {
                 <p class="hint">{{ b.abilityScores.map(abilityLabel).join(', ') }} +1</p>
               }
@@ -871,7 +882,6 @@
             }
             @if (shopOpen()) {
               <section class="shop">
-                <h3>{{ 'create.equip.shop' | t }}</h3>
                 <p class="hint">{{ 'create.equip.shopHint' | t }}</p>
                 <div class="afford" role="radiogroup" [attr.aria-label]="'create.equip.afford' | t">
                   @for (a of affordModes; track a) {
@@ -954,8 +964,11 @@
                     </span>
                   </div>
                 }
-                <app-picker
-                  [items]="shopVisible()"
+                <app-item-browser
+                  [tree]="shopTree()"
+                  [entries]="shopVisible()"
+                  [exitLabel]="'create.equip.leaveShop' | t"
+                  (exit)="shopOpen.set(false)"
                   [selected]="ownedIds()"
                   [chosenOnlyLabel]="'create.equip.ownedOnly' | t"
                   [facets]="itemFacets"
@@ -979,33 +992,19 @@
                       }
                     </span>
                   </ng-template>
-                </app-picker>
+                </app-item-browser>
               </section>
             }
           </div>
         }
         @case ('armor') {
           <div class="equipment">
-            <!-- SCREEN:armor -->
-            @if (carriedArmor().length) {
-              <app-choice
-                [label]="'create.armorWorn' | t"
-                [items]="armorItems()"
-                [selected]="wornArmor()"
-                (picked)="patch(withArmor($event.id))"
-              />
-            } @else {
-              <p class="hint">{{ 'create.equip.noArmorCarried' | t }}</p>
-            }
-          </div>
-        }
-        @case ('shield') {
-          <div class="equipment">
-            <app-choice
-              [label]="'create.shield' | t"
-              [items]="shieldItems()"
-              [selected]="[c.equipped.shield ? 'on' : 'off']"
-              (picked)="patch(withShield($event.id === 'on'))"
+            <!-- SCREEN:armor: equip armor, shield and weapons in hand -->
+            <app-wizard-equip
+              [character]="c"
+              [items]="itemMap()"
+              [proficiencies]="sheet()?.proficiencies ?? null"
+              (patch)="patch($event)"
             />
           </div>
         }
