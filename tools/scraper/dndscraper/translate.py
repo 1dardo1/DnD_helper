@@ -325,6 +325,9 @@ def run(root: Path, offline: bool = False, limit: int | None = None, budget_minu
     meta["translatedAt"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
     meta["translation"] = {"es": stats}
     meta_path.write_text(json.dumps(meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    # The names the translation gave to spells inside the texts, for the app's spell links.
+    from .spell_aliases import write as write_spell_aliases
+    write_spell_aliases(root)
     print(json.dumps(stats))
     return stats
 

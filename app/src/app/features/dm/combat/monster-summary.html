@@ -118,7 +118,7 @@
     }
     <details class="full">
       <summary>{{ 'combat.fullText' | t }}</summary>
-      <div class="md" [innerHTML]="a.text | markdown"></div>
+      <div class="md" [innerHTML]="a.text | markdown | spellLinks"></div>
     </details>
   </li>
 </ng-template>
@@ -165,7 +165,7 @@
       @for (a of otherTraits(); track a.key) {
         <li>
           <b>{{ a.name }}.</b>
-          <span class="md" [innerHTML]="a.text | markdown"></span>
+          <span class="md" [innerHTML]="a.text | markdown | spellLinks"></span>
         </li>
       }
     </ul>

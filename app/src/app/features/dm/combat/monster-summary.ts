@@ -20,6 +20,7 @@ import { term } from '../../../core/i18n/glossary';
 import { I18nService, TranslatePipe } from '../../../core/i18n/i18n.service';
 import { Monster, MonsterFeature } from '../../../core/models/compendium';
 import { MarkdownPipe } from '../../../shared/markdown.pipe';
+import { SpellLinksPipe } from '../../../shared/spell-links/spell-links.pipe';
 
 /** Applies a change to the monster of a card (damage, a limited use ticked…). */
 export type CombatMutator = (f: (m: CombatMonster) => CombatMonster) => void;
@@ -89,7 +90,7 @@ const plain = (s: string) =>
  */
 @Component({
   selector: 'app-monster-summary',
-  imports: [TranslatePipe, MarkdownPipe, NgTemplateOutlet],
+  imports: [TranslatePipe, MarkdownPipe, SpellLinksPipe, NgTemplateOutlet],
   templateUrl: './monster-summary.html',
   styleUrl: './monster-summary.scss',
 })

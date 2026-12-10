@@ -4,6 +4,7 @@ import { DataNamePipe, DataTextPipe } from '../../core/i18n/data-text.service';
 import { TranslatePipe } from '../../core/i18n/i18n.service';
 import { DndClass, Feature, Subclass } from '../../core/models/compendium';
 import { MarkdownPipe } from '../markdown.pipe';
+import { SpellLinksPipe } from '../spell-links/spell-links.pipe';
 import { useWizardTexts } from './wizard-texts';
 
 /**
@@ -14,7 +15,7 @@ import { useWizardTexts } from './wizard-texts';
  */
 @Component({
   selector: 'app-class-info',
-  imports: [TranslatePipe, DataNamePipe, DataTextPipe, MarkdownPipe],
+  imports: [TranslatePipe, DataNamePipe, DataTextPipe, MarkdownPipe, SpellLinksPipe],
   template: `
     @if (cls(); as c) {
       <dl class="facts">
@@ -45,7 +46,10 @@ import { useWizardTexts } from './wizard-texts';
                 <span class="lv">{{ f.level }}</span> {{ f.name | dataName }}
               </summary>
               @if (isOpen(f)) {
-                <div class="md" [innerHTML]="f.description | dataText | markdown"></div>
+                <div
+                  class="md"
+                  [innerHTML]="f.description | dataText | markdown | spellLinks"
+                ></div>
               }
             </details>
           </li>
@@ -63,7 +67,10 @@ import { useWizardTexts } from './wizard-texts';
                   <span class="lv">{{ f.level }}</span> {{ f.name | dataName }}
                 </summary>
                 @if (isOpen(f)) {
-                  <div class="md" [innerHTML]="f.description | dataText | markdown"></div>
+                  <div
+                    class="md"
+                    [innerHTML]="f.description | dataText | markdown | spellLinks"
+                  ></div>
                 }
               </details>
             </li>
@@ -75,7 +82,7 @@ import { useWizardTexts } from './wizard-texts';
       @if (e.description) {
         <details class="desc">
           <summary>{{ 'wizard.info.description' | t }}</summary>
-          <div class="md" [innerHTML]="e.description | dataText | markdown"></div>
+          <div class="md" [innerHTML]="e.description | dataText | markdown | spellLinks"></div>
         </details>
       }
     }

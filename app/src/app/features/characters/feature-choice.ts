@@ -9,6 +9,7 @@ import { SpeciesPick } from '../../core/rules/species-picks';
 import { SheetFeatureChoice } from '../../core/rules/sheet';
 import { InfoDialog } from '../../shared/info-dialog';
 import { MarkdownPipe } from '../../shared/markdown.pipe';
+import { SpellLinksPipe } from '../../shared/spell-links/spell-links.pipe';
 import { TraitPicks } from '../../shared/trait-picks';
 import { briefText } from '../../shared/trait-choice';
 import { Choice, ChoiceItem } from '../../shared/wizard/choice';
@@ -21,7 +22,7 @@ import { Choice, ChoiceItem } from '../../shared/wizard/choice';
  */
 @Component({
   selector: 'app-feature-choice',
-  imports: [TranslatePipe, MarkdownPipe, InfoDialog, TraitPicks, Choice],
+  imports: [TranslatePipe, MarkdownPipe, SpellLinksPipe, InfoDialog, TraitPicks, Choice],
   template: `
     @let c = choice();
     @if (c.options?.length) {
@@ -48,7 +49,7 @@ import { Choice, ChoiceItem } from '../../shared/wizard/choice';
           <app-info-dialog [(open)]="moreOpen" [title]="'sheetx.featureChoice.pick' | t">
             @for (o of fullOptions(); track o.name) {
               <h4>{{ o.name }}</h4>
-              <div class="md" [innerHTML]="o.text | markdown"></div>
+              <div class="md" [innerHTML]="o.text | markdown | spellLinks"></div>
             }
           </app-info-dialog>
         }

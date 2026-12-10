@@ -286,7 +286,7 @@
       }
     </div>
     @if (opened && r.more) {
-      <div class="md more" [innerHTML]="more(r) | markdown"></div>
+      <div class="md more" [innerHTML]="more(r) | markdown | spellLinks"></div>
     }
   </li>
 </ng-template>
@@ -315,7 +315,10 @@
           @if (definitions()[k]; as def) {
             <details class="def">
               <summary [attr.aria-label]="'combat.whatIs' | t">?</summary>
-              <div class="md" [innerHTML]="def.description | dataText | markdown"></div>
+              <div
+                class="md"
+                [innerHTML]="def.description | dataText | markdown | spellLinks"
+              ></div>
             </details>
           }
         </header>

@@ -14,7 +14,7 @@
           }
           {{ f.name | dataName }}
         </summary>
-        <div class="md" [innerHTML]="f.description | dataText | markdown"></div>
+        <div class="md" [innerHTML]="f.description | dataText | markdown | spellLinks"></div>
         @if (f.chosen?.length) {
           <p class="chosen" data-testid="feature-chosen">
             {{ 'sheet.chosen' | t: { list: chosenText(f.chosen) } }}
@@ -589,10 +589,10 @@
                                 ? ('spell.levelShort' | t: { level: fs.level })
                                 : '';
                           @if (fs.known) {
-                            <a [routerLink]="['/compendium', 'spell', fs.id]" class="spell-name">
+                            <span class="spell-name">
                               <small>{{ kind }}</small>
-                              {{ fs.name | dataName: true }}
-                            </a>
+                              <app-spell-ref [name]="fs.name" [spellId]="fs.id" />
+                            </span>
                           } @else {
                             <span class="spell-name">
                               <small>{{ kind }}</small>

@@ -213,7 +213,10 @@
               @if (feat) {
                 <details>
                   <summary>{{ feat.name | dataName }}</summary>
-                  <div class="md" [innerHTML]="feat.description | dataText | markdown"></div>
+                  <div
+                    class="md"
+                    [innerHTML]="feat.description | dataText | markdown | spellLinks"
+                  ></div>
                 </details>
               }
             </fieldset>
@@ -498,7 +501,10 @@
                   {{ f.name | dataName }}
                   <small>· {{ f.source.name | dataName: true }}</small>
                 </summary>
-                <div class="md" [innerHTML]="f.description | dataText | markdown"></div>
+                <div
+                  class="md"
+                  [innerHTML]="f.description | dataText | markdown | spellLinks"
+                ></div>
               </details>
               @if (featureChoiceOf(f); as fc) {
                 <app-feature-choice

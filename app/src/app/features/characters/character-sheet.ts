@@ -51,6 +51,7 @@ import { summonSourcesOf } from '../../core/summons/catalog';
 import { SummonCatalogService } from '../../core/summons/summon-catalog.service';
 import { ABILITIES } from '../../core/rules/tables';
 import { MarkdownPipe } from '../../shared/markdown.pipe';
+import { SpellLinksPipe, SpellRef } from '../../shared/spell-links/spell-links.pipe';
 import { EquipmentPanel } from './equipment-panel';
 import { ExportPdfButton } from './export-pdf-button';
 import { SpellBook } from './spell-book';
@@ -83,6 +84,8 @@ const NOTES_DELAY_MS = 1200;
     DataNamePipe,
     DataTextPipe,
     MarkdownPipe,
+    SpellLinksPipe,
+    SpellRef,
     LoadError,
     PlayPanel,
     FeatureChoice,

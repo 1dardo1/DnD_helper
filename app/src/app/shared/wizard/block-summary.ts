@@ -9,6 +9,7 @@ import { Sheet, SheetFeature } from '../../core/rules/sheet';
 import { ABILITIES } from '../../core/rules/tables';
 import { InfoDialog } from '../info-dialog';
 import { MarkdownPipe } from '../markdown.pipe';
+import { SpellLinksPipe } from '../spell-links/spell-links.pipe';
 import { pickValueLabel } from '../trait-picks';
 import { briefText } from '../trait-choice';
 import { useWizardTexts } from './wizard-texts';
@@ -50,7 +51,15 @@ interface FeatureView {
  */
 @Component({
   selector: 'app-block-summary',
-  imports: [TranslatePipe, DataNamePipe, InfoDialog, TermPipe, MarkdownPipe, NgTemplateOutlet],
+  imports: [
+    TranslatePipe,
+    DataNamePipe,
+    InfoDialog,
+    TermPipe,
+    MarkdownPipe,
+    SpellLinksPipe,
+    NgTemplateOutlet,
+  ],
   template: `
     @let s = sheet();
     <div class="block">
@@ -179,7 +188,7 @@ interface FeatureView {
             <small>({{ 'picker.feat' | t }})</small>
           }
         </div>
-        <p class="brief">{{ f.brief }}</p>
+        <p class="brief" [innerHTML]="f.brief | spellLinks: 'text'"></p>
         @if (f.cut) {
           <button type="button" class="btn-ghost more" (click)="more.set(f)">
             {{ 'picker.more' | t }}
@@ -188,13 +197,18 @@ interface FeatureView {
         @for (p of f.picks; track $index) {
           <p class="pick">
             <span class="label">{{ p.label }}:</span>
-            <span class="chosen">{{
-              p.chosen.length ? '✓ ' + p.chosen.join(', ') : ('wizard.block.pending' | t)
-            }}</span>
+            @if (p.chosen.length) {
+              <span class="chosen"
+                >✓ <span [innerHTML]="p.chosen.join(', ') | spellLinks: 'text'"></span
+              ></span>
+            } @else {
+              <span class="chosen">{{ 'wizard.block.pending' | t }}</span>
+            }
             @if (p.notChosen.length) {
               <span class="left"
-                >{{ 'wizard.block.notChosen' | t }}: {{ p.notChosen.join(', ') }}</span
-              >
+                >{{ 'wizard.block.notChosen' | t }}:
+                <span [innerHTML]="p.notChosen.join(', ') | spellLinks: 'text'"></span
+              ></span>
             }
           </p>
         }
@@ -211,7 +225,7 @@ interface FeatureView {
         (openChange)="$event || more.set(null)"
         [title]="f.name | dataName"
       >
-        <div class="md" [innerHTML]="f.full | markdown"></div>
+        <div class="md" [innerHTML]="f.full | markdown | spellLinks"></div>
       </app-info-dialog>
     }
   `,

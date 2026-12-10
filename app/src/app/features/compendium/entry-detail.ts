@@ -40,6 +40,7 @@ import {
 } from '../../core/models/compendium';
 import { spellBinding } from '../../core/spell-items/spell-items';
 import { MarkdownPipe } from '../../shared/markdown.pipe';
+import { SpellLinksPipe, SpellRef } from '../../shared/spell-links/spell-links.pipe';
 import { armorDex, prerequisitesText, slotsText, weaponProperty } from './entry-format';
 import { ClassThemeDirective } from '../../shared/theme/class-theme.directive';
 import { BackLink } from '../../shared/back-link';
@@ -79,6 +80,8 @@ interface Printing {
     DataNamePipe,
     DataTextPipe,
     MarkdownPipe,
+    SpellLinksPipe,
+    SpellRef,
     LoadError,
     ClassThemeDirective,
     EntryPortrait,

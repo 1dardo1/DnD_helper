@@ -11,6 +11,7 @@ import { SKILL_ABILITY } from '../core/rules/tables';
 import { SKILL_IDS } from '../core/rules/trait-choices';
 import { InfoDialog } from './info-dialog';
 import { MarkdownPipe } from './markdown.pipe';
+import { SpellLinksPipe } from './spell-links/spell-links.pipe';
 import { ENTRY_FACETS } from './picker/entry-facets';
 import { Picker } from './picker/picker';
 import { briefText } from './trait-choice';
@@ -34,7 +35,7 @@ export interface PickOptionLabel {
  */
 @Component({
   selector: 'app-trait-picks',
-  imports: [TranslatePipe, MarkdownPipe, InfoDialog, Picker, Choice],
+  imports: [TranslatePipe, MarkdownPipe, SpellLinksPipe, InfoDialog, Picker, Choice],
   template: `
     @let p = pick();
     <div class="trait-pick" [attr.data-testid]="'trait-pick-' + p.key">
@@ -77,7 +78,7 @@ export interface PickOptionLabel {
             <app-info-dialog [(open)]="moreOpen" [title]="caption()">
               @for (o of fullOptions(); track o.name) {
                 <h4>{{ o.label }}</h4>
-                <div class="md" [innerHTML]="o.text | markdown"></div>
+                <div class="md" [innerHTML]="o.text | markdown | spellLinks"></div>
               }
             </app-info-dialog>
           }
