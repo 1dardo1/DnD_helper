@@ -422,7 +422,7 @@ export const wizardEn = {
   'wizard.screen.equipment': 'Starting equipment',
   'wizard.screen.shop': 'Shop',
   'wizard.screen.armor': 'Armor',
-  'wizard.screen.name': 'Name',
+  'wizard.screen.name': 'Character',
   'wizard.screen.portrait': 'Portrait',
   'wizard.screen.review': 'Review',
   'wizard.screen.features.lead': 'Your class traits at these levels. Nothing to pick here.',

@@ -1012,69 +1012,57 @@
 
         <!-- ===== DETAILS ===================================================== -->
         @case ('name') {
-          <section class="identity" data-anchor="name">
-            <label>
-              {{ 'conflict.field.name' | t }}
-              <input [value]="c.name" (input)="patch(withName(value($event)))" />
-            </label>
-          </section>
-        }
-        @case ('folder') {
-          <section class="identity">
-            <p class="hint">{{ 'wizard.review.folderHint' | t }}</p>
-            <app-choice
-              [label]="'wizard.review.folder' | t"
-              [items]="folderItems()"
-              [selected]="[c.folder ?? '']"
-              (picked)="patch(withFolder($event.id))"
-            />
-            <div class="new-folder">
+          <!-- SCREEN:name: name, folder, portrait and notes together -->
+          <div class="details-grid" data-anchor="name">
+            <section class="identity">
               <label>
-                {{ 'wizard.review.newFolder' | t }}
-                <input [value]="newFolder()" (input)="newFolder.set(value($event))" />
+                {{ 'conflict.field.name' | t }}
+                <input [value]="c.name" (input)="patch(withName(value($event)))" />
               </label>
-              <button type="button" [disabled]="!newFolder().trim()" (click)="addFolder()">
-                {{ 'wizard.review.addFolder' | t }}
-              </button>
-            </div>
-          </section>
-        }
-        @case ('notes') {
-          <section class="identity">
-            <label>
-              {{ 'sheet.notes' | t }}
-              <textarea
-                rows="4"
-                [value]="c.notes"
-                (change)="patch(withNotes(value($event)))"
-              ></textarea>
-            </label>
-            <label>
-              {{ 'create.equip.notes' | t }}
-              <textarea
-                rows="3"
-                [value]="c.equipment"
-                (change)="patch(withEquipment(value($event)))"
-              ></textarea>
-            </label>
-          </section>
-        }
-        @case ('portrait') {
-          <section class="identity">
-            <div
-              class="portrait-field"
-              role="group"
-              aria-labelledby="portrait-field-label"
-              data-anchor="portrait"
-            >
-              <span id="portrait-field-label">{{ 'portrait.label' | t }}</span>
-              <app-portrait-picker
-                [value]="c.portrait"
-                [name]="c.name"
-                (valueChange)="patch(withPortrait($event))"
+              <div class="portrait-field" role="group" aria-labelledby="portrait-field-label">
+                <span id="portrait-field-label">{{ 'portrait.label' | t }}</span>
+                <app-portrait-picker
+                  [value]="c.portrait"
+                  [name]="c.name"
+                  (valueChange)="patch(withPortrait($event))"
+                />
+              </div>
+            </section>
+            <section class="identity" data-anchor="portrait">
+              <app-choice
+                compact
+                [label]="'wizard.review.folder' | t"
+                [items]="folderItems()"
+                [selected]="[c.folder ?? '']"
+                (picked)="patch(withFolder($event.id))"
               />
-            </div>
-          </section>
+              <div class="new-folder">
+                <label>
+                  {{ 'wizard.review.newFolder' | t }}
+                  <input [value]="newFolder()" (input)="newFolder.set(value($event))" />
+                </label>
+                <button type="button" [disabled]="!newFolder().trim()" (click)="addFolder()">
+                  {{ 'wizard.review.addFolder' | t }}
+                </button>
+              </div>
+              <label>
+                {{ 'sheet.notes' | t }}
+                <textarea
+                  rows="3"
+                  [value]="c.notes"
+                  (change)="patch(withNotes(value($event)))"
+                ></textarea>
+              </label>
+              <label>
+                {{ 'create.equip.notes' | t }}
+                <textarea
+                  rows="2"
+                  [value]="c.equipment"
+                  (change)="patch(withEquipment(value($event)))"
+                ></textarea>
+              </label>
+            </section>
+          </div>
         }
         @case ('review') {
           <app-wizard-pending

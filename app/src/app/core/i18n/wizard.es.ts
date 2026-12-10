@@ -424,7 +424,7 @@ export const wizardEs: Record<keyof typeof wizardEn, string> = {
   'wizard.screen.equipment': 'Equipo inicial',
   'wizard.screen.shop': 'Tienda',
   'wizard.screen.armor': 'Armadura',
-  'wizard.screen.name': 'Nombre',
+  'wizard.screen.name': 'Personaje',
   'wizard.screen.portrait': 'Retrato',
   'wizard.screen.review': 'Revisión',
   'wizard.screen.features.lead': 'Tus rasgos a estos niveles. Aquí no eliges nada.',

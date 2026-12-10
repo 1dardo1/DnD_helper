@@ -698,3 +698,15 @@ h3.issue {
     padding-bottom: var(--space-2);
   }
 }
+
+.details-grid {
+  display: grid;
+  gap: var(--space-4);
+  align-items: start;
+}
+
+@media (min-width: 45rem) {
+  .details-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

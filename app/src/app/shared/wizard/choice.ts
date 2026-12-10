@@ -202,7 +202,7 @@ export function groupChoices<T extends { group?: string }>(
       grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
       gap: var(--space-3);
     }
-    /* 2 or 3 options: all in one row, equal columns, on phones too */
+    /* 2 or 3 options: all in one row, equal columns (phones: see below, one under the other) */
     .few[data-n='2'] ::ng-deep .cards {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
@@ -217,20 +217,11 @@ export function groupChoices<T extends { group?: string }>(
       .few[data-n='4'] ::ng-deep .cards {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
-      .few[data-n='2'] ::ng-deep .pick-main,
-      .few[data-n='3'] ::ng-deep .pick-main {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: var(--space-2);
-        padding: var(--space-3) var(--space-2);
-      }
-      .few[data-n='2'] .choice-card .name,
-      .few[data-n='3'] .choice-card .name {
-        font-size: var(--fs-md);
-        overflow-wrap: anywhere;
-      }
-      .few[data-n='3'] .choice-card .detail {
-        font-size: var(--fs-sm);
+      /* on phones 2 or 3 options go one under the other, each as tall as the room allows */
+      .few[data-n='2'] ::ng-deep .cards,
+      .few[data-n='3'] ::ng-deep .cards {
+        grid-template-columns: minmax(0, 1fr);
+        min-height: min(30rem, 62dvh);
       }
     }
     /* the cards grow to fill the room: all the same height, tall enough to read the detail */

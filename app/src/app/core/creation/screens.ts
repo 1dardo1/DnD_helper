@@ -55,9 +55,6 @@ export type ScreenKind =
   | 'armor'
   | 'shield'
   | 'name'
-  | 'folder'
-  | 'portrait'
-  | 'notes'
   | 'review';
 
 export interface Screen {
@@ -195,9 +192,6 @@ export function buildScreens(i: ScreenInput): Screen[] {
   add('armor', 'equipment');
   if (i.shield) add('shield', 'equipment');
   add('name', 'details');
-  add('folder', 'details');
-  add('portrait', 'details');
-  add('notes', 'details');
   add('review', 'details');
   return out;
 }
