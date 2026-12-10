@@ -499,24 +499,16 @@
         @case ('skills') {
           @let picks = skillChoice();
           <!-- SCREEN:skills -->
-          <fieldset data-anchor="skills" data-jump="skills">
-            <legend>{{ 'create.skills' | t: { count: picks.count } }}</legend>
-            @for (s of picks.from; track s) {
-              @let fromBg = background()?.skills?.includes(s);
-              <label class="inline">
-                <input
-                  type="checkbox"
-                  [checked]="fromBg || c.choices.skills.includes(s)"
-                  [disabled]="fromBg"
-                  (change)="setSkill(s, checked($event))"
-                />
-                {{ 'skill.' + s | t }} <small class="abbr">{{ skillAbility(s) }}</small>
-                @if (fromBg) {
-                  <small>({{ 'create.background' | t }})</small>
-                }
-              </label>
-            }
-          </fieldset>
+          <div data-anchor="skills" data-jump="skills">
+            <app-choice
+              multiple
+              [max]="picks.count"
+              [items]="skillItems()"
+              [selected]="classSkills()"
+              [label]="skillsLabel()"
+              (picked)="setSkill($event.id, $event.on)"
+            />
+          </div>
         }
         @case ('class-feature') {
           @if (screenFeature(); as fc) {
@@ -533,46 +525,29 @@
         }
         @case ('expertise') {
           <!-- SCREEN:expertise -->
-          <fieldset data-anchor="expertise" data-jump="expertise">
-            <legend>{{ 'create.expertise' | t: { count: expertiseTotal() } }}</legend>
-            @for (s of proficientSkills(); track s) {
-              <label class="inline">
-                <input
-                  type="checkbox"
-                  [checked]="c.choices.expertise.includes(s)"
-                  (change)="setExpertise(s, checked($event))"
-                />
-                {{ 'skill.' + s | t }}
-              </label>
-            }
-          </fieldset>
+          <div data-anchor="expertise" data-jump="expertise">
+            <app-choice
+              multiple
+              [max]="expertiseTotal()"
+              [items]="expertiseItems()"
+              [selected]="c.choices.expertise"
+              [label]="expertiseLabel()"
+              (picked)="setExpertise($event.id, $event.on)"
+            />
+          </div>
         }
         @case ('masteries') {
           <!-- SCREEN:masteries -->
-          <fieldset data-anchor="masteries" data-jump="masteries">
-            <legend>
-              {{
-                'create.weaponMasteries'
-                  | t: { count: (c.choices.weaponMasteries ?? []).length, slots: masterySlots() }
-              }}
-            </legend>
-            @for (w of masteryOptions(); track w.id) {
-              <label class="inline">
-                <input
-                  type="checkbox"
-                  [checked]="(c.choices.weaponMasteries ?? []).includes(w.id)"
-                  (change)="setMastery(w.id, checked($event))"
-                />
-                {{ w.name | dataName: true }}
-                <small class="abbr"
-                  >{{ w.weapon?.damage?.[0]?.dice }} ·
-                  {{
-                    'wizard.mastery.property' | t: { m: (w.weapon?.mastery | term: 'mastery') }
-                  }}</small
-                >
-              </label>
-            }
-          </fieldset>
+          <div data-anchor="masteries" data-jump="masteries">
+            <app-choice
+              multiple
+              [max]="masterySlots()"
+              [items]="masteryItems()"
+              [selected]="c.choices.weaponMasteries ?? []"
+              [label]="masteriesLabel()"
+              (picked)="setMastery($event.id, $event.on)"
+            />
+          </div>
         }
         @case ('feat-slot') {
           @for (s of r?.slots ?? []; track s.slot) {
@@ -603,18 +578,13 @@
               <!-- SCREEN:slot-ability -->
               <div data-anchor="feats">
                 @for (n of range(fp.picks); track n) {
-                  <label>
-                    +1
-                    <select
-                      [value]="slotAbility(s.slot, n)"
-                      (change)="setSlotAbility(s.slot, n, value($event), fp.picks)"
-                    >
-                      <option value="">—</option>
-                      @for (a of fp.from; track a) {
-                        <option [value]="a">{{ 'ability.' + a | t }}</option>
-                      }
-                    </select>
-                  </label>
+                  <h3>+1</h3>
+                  <app-choice
+                    [items]="slotAbilityItems(fp.from)"
+                    [selected]="[slotAbility(s.slot, n)]"
+                    [label]="'+1'"
+                    (picked)="setSlotAbility(s.slot, n, $event.id, fp.picks)"
+                  />
                 }
               </div>
             }

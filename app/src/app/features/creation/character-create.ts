@@ -1993,6 +1993,74 @@ export class CharacterCreate implements LeaveCheck {
   // ==== ZONA C (fin) ====
 
   // ==== ZONA D: elecciones de clase (inicio) ====
+  /**
+   * Habilidades de clase: las del trasfondo salen bloqueadas y marcadas, sin contar en el
+   * contador (que solo cuenta las elegidas en la clase).
+   */
+  protected readonly skillItems = computed<ChoiceItem[]>(() => {
+    const bg = this.background()?.skills ?? [];
+    return this.skillChoice().from.map((s) => {
+      const fromBg = bg.includes(s);
+      return {
+        id: s,
+        name: this.skillLabel(s),
+        detail: this.skillAbility(s),
+        ...(fromBg ? { locked: true, mark: `(${this.i18n.t('create.background' as never)})` } : {}),
+      };
+    });
+  });
+  /** Habilidades elegidas en la clase (sin las del trasfondo, que no se cuentan). */
+  protected readonly classSkills = computed(() => {
+    const bg = this.background()?.skills ?? [];
+    return this.draft().choices.skills.filter((s) => !bg.includes(s));
+  });
+  protected skillsLabel(): string {
+    return this.i18n.t('create.skills' as never, { count: this.skillChoice().count });
+  }
+
+  protected readonly expertiseItems = computed<ChoiceItem[]>(() =>
+    this.proficientSkills().map((s) => ({
+      id: s,
+      name: this.skillLabel(s),
+      detail: this.skillAbility(s),
+    })),
+  );
+  protected expertiseLabel(): string {
+    return this.i18n.t('create.expertise' as never, { count: this.expertiseTotal() });
+  }
+
+  protected readonly masteryItems = computed<ChoiceItem[]>(() =>
+    this.masteryOptions().map((w) => {
+      const dice = w.weapon?.damage?.[0]?.dice;
+      const prop = this.i18n.t('wizard.mastery.property' as never, {
+        m: term(this.i18n.language(), 'mastery', w.weapon?.mastery),
+      });
+      return {
+        id: w.id,
+        name: this.dataText.shortName(w.name),
+        detail: [dice, prop].filter(Boolean).join(' · '),
+      };
+    }),
+  );
+  protected masteriesLabel(): string {
+    return this.i18n.t('create.weaponMasteries' as never, {
+      count: (this.draft().choices.weaponMasteries ?? []).length,
+      slots: this.masterySlots(),
+    });
+  }
+
+  /** Cache: el @for pasa estas listas a app-choice, y necesitan la misma referencia en cada ciclo. */
+  private readonly abilityItemsCache = new Map<string, ChoiceItem[]>();
+  /** Opciones de un +1 de característica: «—» (ninguna) y las características permitidas. */
+  protected slotAbilityItems(from: readonly Ability[]): ChoiceItem[] {
+    const key = `${this.i18n.language()}|${from.join(',')}`;
+    let items = this.abilityItemsCache.get(key);
+    if (!items) {
+      items = [{ id: '', name: '—' }, ...from.map((a) => ({ id: a, name: this.abilityLabel(a) }))];
+      this.abilityItemsCache.set(key, items);
+    }
+    return items;
+  }
   // ==== ZONA D (fin) ====
 
   // ==== ZONA E: características y equipo (inicio) ====
