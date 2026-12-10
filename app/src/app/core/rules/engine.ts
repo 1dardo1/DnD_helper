@@ -114,6 +114,9 @@ export function computeSheet(ch: Character, data: RulesData): Sheet {
     }))
     .filter((c): c is typeof c & { cls: DndClass } => !!c.cls);
   const totalLevel = classes.reduce((n, c) => n + c.level, 0);
+  // Species traits of level 1 count even before the first class is picked (the creation wizard
+  // shows the species block first).
+  const traitLevel = Math.max(totalLevel, 1);
   const pb = proficiencyBonus(totalLevel);
   const species = find(data.species, ch.species?.id, 'species');
   const background = find(data.backgrounds, ch.background?.id, 'background');
@@ -183,7 +186,7 @@ export function computeSheet(ch: Character, data: RulesData): Sheet {
   // season, a Duskling's benefit). Nothing picked: none of it applies, and it warns.
   const variant = chosenVariant(species, ch.species?.variant);
   const speciesView = species
-    ? speciesTraits(species, variant, ch.choices, totalLevel)
+    ? speciesTraits(species, variant, ch.choices, traitLevel)
     : ([] as SpeciesTraitView[]);
   const speciesPicked = speciesGains(speciesView);
   const speciesAbilityChoice = speciesAbilityNeeded(speciesView);
@@ -198,7 +201,7 @@ export function computeSheet(ch: Character, data: RulesData): Sheet {
   if (species) {
     const shown = (variantName: string | null): SheetFeature[] =>
       speciesView
-        .filter((v) => v.variantName === variantName && !v.hidden && v.trait.level <= totalLevel)
+        .filter((v) => v.variantName === variantName && !v.hidden && v.trait.level <= traitLevel)
         .map((v) => {
           const chosen = chosenOf(v, speciesAbilityPicked);
           return {
@@ -262,7 +265,7 @@ export function computeSheet(ch: Character, data: RulesData): Sheet {
     classes,
     species,
     ch.species?.variant ?? null,
-    totalLevel,
+    traitLevel,
     chosenOptions,
     featSources,
     speciesView,

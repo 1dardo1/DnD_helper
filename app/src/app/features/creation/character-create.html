@@ -229,6 +229,7 @@
           <div data-anchor="languages">
             <app-choice
               multiple
+              [max]="languageMax()"
               [items]="languageItems()"
               [selected]="c.choices.languages"
               [label]="'create.languages' | t: { count: c.choices.languages.length }"
@@ -244,6 +245,7 @@
               [sheet]="sh"
               [character]="c"
               [choices]="speciesBlockChoices()"
+              [spellNames]="spellNames()"
             />
           }
         }
@@ -345,6 +347,7 @@
               [sheet]="sh"
               [character]="c"
               [choices]="backgroundBlockChoices()"
+              [spellNames]="spellNames()"
             />
           }
         }
@@ -711,6 +714,7 @@
               [sheet]="sh"
               [character]="c"
               [choices]="classBlockChoices()"
+              [spellNames]="spellNames()"
             />
           }
         }

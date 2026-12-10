@@ -34,6 +34,7 @@ import {
   STANDARD_LANGUAGES,
   SlotKind,
   Step,
+  chosenLanguageLimit,
   expertiseCount,
   featIssues,
   featSlots,
@@ -2014,6 +2015,7 @@ export class CharacterCreate implements LeaveCheck {
   /** Each species choice with what was picked and what was left, for the species summary. */
   protected readonly speciesBlockChoices = computed<BlockChoice[]>(() => {
     const c = this.draft();
+    const sp = this.species();
     const out: BlockChoice[] = [];
     const variants = this.variants();
     if (variants.length) {
@@ -2026,21 +2028,38 @@ export class CharacterCreate implements LeaveCheck {
           .map((v) => this.dataText.shortName(v.name)),
       });
     }
+    if (sp && sp.size.length > 1) {
+      const size = c.size ?? '';
+      out.push({
+        label: this.i18n.t('sheet.size' as never),
+        chosen: sp.size.filter((z) => z === size).map((z) => term(this.i18n.language(), 'size', z)),
+        notChosen: sp.size
+          .filter((z) => z !== size)
+          .map((z) => term(this.i18n.language(), 'size', z)),
+      });
+    }
+    // a lineage/option embedded in a trait is shown inside that trait
     for (const tc of this.speciesTraitChoices()) {
       const chosen = c.choices.traitChoices?.[tc.key] ?? null;
       out.push({
         label: this.dataText.shortName(tc.trait),
         chosen: tc.options.filter((o) => o.value === chosen).map((o) => o.label),
         notChosen: tc.options.filter((o) => o.value !== chosen).map((o) => o.label),
+        feature: tc.trait,
       });
     }
+    // the species' feat is shown with its text inside the trait that grants it (Versatile)
     const sf = this.slotFeatEntry('species');
-    if (sf)
+    if (sf) {
+      const granting = (sp?.traits ?? []).find((t) => /\bfeat\b/i.test(t.description ?? ''));
       out.push({
         label: this.i18n.t('create.speciesFeat' as never),
         chosen: [this.dataText.shortName(sf.name)],
         notChosen: [],
+        feature: granting?.name,
+        feat: sf.name,
       });
+    }
     return out;
   });
 
@@ -2054,12 +2073,29 @@ export class CharacterCreate implements LeaveCheck {
         label: this.i18n.t('create.backgroundIncreases' as never),
         chosen: b.abilityScores
           .filter((a) => inc[a])
-          .map((a) => `${this.abilityLabel(a)} +${inc[a]}`),
+          .map((a) => `+${inc[a]} ${this.abilityLabel(a)}`),
         notChosen: b.abilityScores.filter((a) => !inc[a]).map((a) => this.abilityLabel(a)),
       },
     ];
+    out.push(...this.toolBlockChoices((slot) => slot === 'background'));
     return out;
   });
+
+  /** The tools picked in the slots `keep` accepts, with the options left out. */
+  private toolBlockChoices(keep: (slot: string) => boolean, prefix = ''): BlockChoice[] {
+    const picked = new Map(this.draft().choices.toolChoices.map((t) => [t.slot, t.tools]));
+    return this.tools()
+      .filter((t) => keep(t.slot))
+      .map((t) => {
+        const on = picked.get(t.slot) ?? [];
+        const label = (x: string) => term(this.i18n.language(), 'tool', x);
+        return {
+          label: `${prefix}${this.i18n.t('picker.tool' as never)}: ${this.toolGroupLabel(t.groups)}`,
+          chosen: on.map(label),
+          notChosen: t.options.filter((o) => !on.includes(o)).map(label),
+        };
+      });
+  }
 
   /** Every class choice: subclass, the features with options, feats and option groups. */
   protected readonly classBlockChoices = computed<BlockChoice[]>(() => {
@@ -2082,16 +2118,26 @@ export class CharacterCreate implements LeaveCheck {
           label: `${cls} ${s.level}: ${this.i18n.t(`create.slot.${s.kind}` as never, { level: s.level })}`,
           chosen: feat ? [this.dataText.shortName(feat.name)] : [],
           notChosen: [],
+          feat: feat?.name,
         });
       }
-      for (const g of r.optionGroups) {
-        const on = new Set(c.choices.options);
-        out.push({
-          label: `${cls}: ${this.groupLabel(g.group)}`,
-          chosen: g.options.filter((o) => on.has(o.id)).map((o) => this.dataText.shortName(o.name)),
-          notChosen: [],
-        });
-      }
+      // (the chosen invocations, maneuvers... are listed as features of the class)
+      out.push(
+        ...this.toolBlockChoices(
+          (slot) => slot === `class:${r.entry.id}` || slot === `multiclass:${r.entry.id}`,
+          `${cls}: `,
+        ),
+      );
+    }
+    const sk = this.skillChoice();
+    if (sk.count > 0) {
+      const on = c.choices.skills;
+      const name = (id: string) => this.i18n.t(`skill.${id}` as never);
+      out.push({
+        label: this.i18n.t('sheet.skills' as never),
+        chosen: sk.from.filter((id) => on.includes(id)).map(name),
+        notChosen: sk.from.filter((id) => !on.includes(id)).map(name),
+      });
     }
     for (const fc of this.classFeatureChoices()) {
       if (!fc.options?.length) continue;
@@ -2103,6 +2149,7 @@ export class CharacterCreate implements LeaveCheck {
         notChosen: fc.options
           .filter((o) => o.name !== fc.chosen)
           .map((o) => this.dataText.shortName(o.name)),
+        feature: fc.feature,
       });
     }
     return out;
@@ -2148,6 +2195,19 @@ export class CharacterCreate implements LeaveCheck {
       (t) => traitRules({ name: t.name, description: t.description ?? '' }).languages,
     );
   });
+
+  /** Idiomas que se eligen además del Común: dos y los que dan las clases (Explorador hábil). */
+  protected readonly languageMax = computed(() =>
+    chosenLanguageLimit(
+      this.draft().classes,
+      this.rows().map((r) => r.cls),
+    ),
+  );
+
+  /** Nombres de los conjuros por id, para los trucos elegidos que enseña el resumen. */
+  protected readonly spellNames = computed(
+    () => new Map([...(this.data.value()?.spellsById ?? [])].map(([id, sp]) => [id, sp.name])),
+  );
 
   /** Idiomas del compendio; los raros con su aviso y los que da la especie marcados. */
   protected readonly languageItems = computed<ChoiceItem[]>(() => {
