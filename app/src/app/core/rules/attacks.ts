@@ -120,14 +120,17 @@ export function attacksFor(sheet: Sheet, weapons: WeaponEntry[]): Attack[] {
     const combat = sheet.combat;
     const notes: Attack['notes'] = [];
     // Martial Arts: Monk weapons are Simple Melee weapons without Two-Handed or Heavy
-    const monkWeapon =
+    const monkBase =
       !!combat?.martialArts &&
       !w.ranged &&
       (w.kind === 'simple' || item.name === 'Shortsword') &&
       !prop(item, 'two-handed') &&
       !prop(item, 'heavy');
+    // Kensei Weapons: "Weapons of the chosen types are monk weapons for you"
+    const monkWeapon =
+      monkBase || (!!combat?.martialArts && !!combat.monkWeapons?.includes(item.name));
     let ability: Ability =
-      prop(item, 'finesse') || monkWeapon
+      prop(item, 'finesse') || monkBase || (monkWeapon && !w.ranged)
         ? mod('DEX') > mod('STR')
           ? 'DEX'
           : 'STR'

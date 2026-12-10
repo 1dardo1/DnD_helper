@@ -1,6 +1,6 @@
 import { Character } from '../models/character';
-import { DndClass, Feature, Subclass } from '../models/compendium';
-import { SpeciesPick, SpeciesTraitView } from './species-picks';
+import { DndClass, Feature, Item, Subclass } from '../models/compendium';
+import { SpeciesPick, SpeciesTraitView, WEAPON_PREFIX } from './species-picks';
 import {
   TraitChoiceSplit,
   TraitOption,
@@ -575,6 +575,7 @@ export function classFeatureViews(
       // the feature: asking here would demand cantrips whatever style is chosen.
       const styleOption = /fighting style/i.test(f.name) && STYLE_OPTION.test(f.description ?? '');
       if (!styleOption) for (const pick of classPicks(trait.description)) picks.push(make(pick));
+      for (const pick of weaponTypePicks(f.description ?? '', level)) picks.push(make(pick));
       const arcanum = arcanumPick(f.description ?? '', level);
       if (arcanum) picks.push(make(arcanum));
       const rest = split
@@ -634,4 +635,57 @@ export function arcanumPick(text: string, level: number): TraitPick | null {
     spellLevels: 'any',
     levels,
   };
+}
+
+/**
+ * Kensei Weapons: "Choose two types of weapons to be your kensei weapons: one melee weapon and one
+ * ranged weapon. Each of these weapons can be any simple or martial weapon that lacks the heavy and
+ * special properties. The longbow is also a valid choice ... When you reach 6th, 11th, and 17th
+ * level in this class, you can choose another type of weapon - either melee or ranged - to be a
+ * kensei weapon for you, following the criteria above": a melee and a ranged weapon, plus one more
+ * of either kind for each of those levels reached (`level`: the class level).
+ */
+const WEAPON_TYPES =
+  /\bChoose two types of weapons to be your [\w' ]+ weapons: one melee weapon and one ranged weapon\.\s*Each of these weapons can be any (simple or martial) weapon that lacks the (\w+) and (\w+) properties\.(?:\s*The (\w+) is also a valid choice\.)?/i;
+const WEAPON_TYPES_MORE =
+  /When you reach ([\w, ]+?) level in this class, you can choose another type of weapon/i;
+
+export function weaponTypePicks(description: string, level: number): TraitPick[] {
+  const text = joinBroken(description).replace(/\r\n/g, '\n');
+  const m = WEAPON_TYPES.exec(text);
+  if (!m) return [];
+  const weapons = {
+    without: [m[2].toLowerCase(), m[3].toLowerCase()],
+    also: m[4] ? [m[4].toLowerCase()] : [],
+  };
+  const levels = [...(WEAPON_TYPES_MORE.exec(text)?.[1].matchAll(/\d+/g) ?? [])].map((x) =>
+    Number(x[0]),
+  );
+  const extra = levels.filter((l) => l <= level).length;
+  return [
+    { kind: 'weapon-melee', count: 1, from: null, weapons },
+    { kind: 'weapon-ranged', count: 1, from: null, weapons },
+    ...(extra ? [{ kind: 'weapon-any' as const, count: extra, from: null, weapons }] : []),
+  ];
+}
+
+/** The weapons a 'weapon-*' pick may take: as "weapon:<name>" values, in alphabetical order. */
+export function eligibleWeapons(pick: TraitPick, items: Iterable<Item>): string[] {
+  const rules = pick.weapons;
+  if (!rules) return [];
+  const names = new Set<string>();
+  for (const i of items) {
+    const w = i.weapon;
+    if (!w?.kind || i.magic) continue;
+    const listed = rules.also.includes(i.name.toLowerCase());
+    if (!listed) {
+      if (w.kind !== 'simple' && w.kind !== 'martial') continue;
+      const props = w.properties.map((p) => p.toLowerCase());
+      if (rules.without.some((x) => props.some((p) => p.startsWith(x)))) continue;
+    }
+    if (pick.kind === 'weapon-melee' && w.ranged) continue;
+    if (pick.kind === 'weapon-ranged' && !w.ranged) continue;
+    names.add(`${WEAPON_PREFIX}${i.name}`);
+  }
+  return [...names].sort();
 }
