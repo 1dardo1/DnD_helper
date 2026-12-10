@@ -97,6 +97,9 @@ describe('TraitRestDialog: the feat damage types after a rest', () => {
 
     // "Change", then untap Cold and tap Radiant (the cards of the pick, an app-choice)
     (li.querySelectorAll('button')[1] as HTMLButtonElement).click();
+    // the pick (feature-choice) loads its rules data as a resource: wait for it before reading cards
+    fixture.detectChanges();
+    await fixture.whenStable();
     fixture.detectChanges();
     const card = (name: string) =>
       [...li.querySelectorAll<HTMLButtonElement>('button.pick-main')].find(
