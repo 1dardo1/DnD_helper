@@ -2180,7 +2180,6 @@ export class CharacterCreate implements LeaveCheck {
     const pickOf = (amount: 1 | 2) => {
       const other = this.backgroundPick(amount === 2 ? 1 : 2);
       const current = this.backgroundPick(amount);
-      const none: ChoiceItem = { id: '', name: '—' };
       const abilities: ChoiceItem[] = (this.background()?.abilityScores ?? []).map((a) => {
         const primary = this.primaryOf(a);
         return {
@@ -2192,7 +2191,7 @@ export class CharacterCreate implements LeaveCheck {
             : undefined,
         };
       });
-      return { items: [none, ...abilities], selected: current ? [current] : [] };
+      return { items: abilities, selected: current ? [current] : [] };
     };
     return { 2: pickOf(2), 1: pickOf(1) };
   });
