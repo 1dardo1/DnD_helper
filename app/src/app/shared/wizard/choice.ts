@@ -247,31 +247,45 @@ export function groupChoices<T extends { group?: string }>(
         padding-inline: 2.5rem;
       }
     }
-    /* "side": two small buttons side by side, also on phones (+2 / +1 or +1 / +1 / +1) */
-    .few.side[data-n='2'] ::ng-deep .cards {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+    /* "side": two to four small buttons side by side, also on phones (+2 / +1, three abilities) */
+    .few.side ::ng-deep .cards {
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+      grid-template-columns: none;
       min-height: 0;
     }
-    .few.side[data-n='2'] ::ng-deep .pick {
+    .few.side ::ng-deep .pick {
       min-height: var(--tap);
     }
-    .few.side[data-n='2'] ::ng-deep .pick-main {
+    .few.side ::ng-deep .pick-main {
       position: static;
       align-items: center;
       justify-content: flex-start;
       padding: var(--space-2) var(--space-3);
     }
-    .few.side[data-n='2'] ::ng-deep .check {
+    .few.side ::ng-deep .check {
       position: static;
       translate: none;
       width: 1.6rem;
       height: 1.6rem;
     }
-    .few.side[data-n='2'] .choice-card {
+    .few.side .choice-card {
       align-content: center;
       align-items: flex-start;
       text-align: start;
       padding-inline: 0;
+    }
+    @media (max-width: 44.99rem) {
+      .plain:not(.few) ::ng-deep .cards {
+        gap: var(--space-1);
+      }
+      .plain:not(.few) ::ng-deep .pick-main {
+        min-height: 2.6rem;
+        padding-top: var(--space-1);
+      }
+      .plain:not(.few) ::ng-deep .pick {
+        min-height: 2.6rem;
+      }
     }
     /* all the cards the same height, no taller than their text (phones: see above) */
     .few ::ng-deep .cards {
