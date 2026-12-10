@@ -1560,7 +1560,7 @@ export const en = {
   'homebrew.inline.pending': '(custom, waiting for DM approval)',
   'homebrew.inline.approved': '(custom, approved by the DM)',
   'homebrew.create': 'Create your own background',
-  'homebrew.createFromWizard': 'Can’t find yours? Create your own',
+  'homebrew.createFromWizard': 'Create custom',
   'homebrew.warn.title': 'Your DM has to approve it',
   'homebrew.warn.text':
     'Custom backgrounds need your DM’s approval before they are used in the game: show the background to them and confirm that they accept it.',

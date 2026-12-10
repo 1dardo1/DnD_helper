@@ -297,27 +297,6 @@
                 <p>{{ 'homebrew.approve.pendingNote' | t }}</p>
               }
             }
-            <section class="gives" [attr.aria-label]="'wizard.bg.youGet' | t">
-              <h3>{{ 'wizard.bg.youGet' | t }}</h3>
-              <dl>
-                <dt>{{ 'picker.feat' | t }}</dt>
-                <dd>{{ b.feat | dataName }}</dd>
-                <dt>{{ 'picker.skills' | t }}</dt>
-                <dd>{{ b.skills.map(skillLabel).join(', ') }}</dd>
-                @if (b.tools) {
-                  <dt>{{ 'picker.tool' | t }}</dt>
-                  <dd>{{ backgroundTools() }}</dd>
-                }
-                <dt>{{ 'create.backgroundIncreases' | t }}</dt>
-                <dd>{{ b.abilityScores.map(abilityLabel).join(', ') }}</dd>
-              </dl>
-              @if (b.featId ? d.rules.feats.get(b.featId) : undefined; as f) {
-                <details class="feat-text">
-                  <summary>{{ 'wizard.info.featText' | t: { feat: (f.name | dataName) } }}</summary>
-                  <div class="md" [innerHTML]="f.description | dataText | markdown"></div>
-                </details>
-              }
-            </section>
           }
         }
         @case ('bg-increases') {
