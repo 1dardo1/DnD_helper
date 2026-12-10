@@ -65,3 +65,46 @@ export function unarmedTypeOf(description: string): string | null {
   ).exec((description ?? '').replace(/\s+/g, ' '));
   return m ? m[1].toLowerCase() : null;
 }
+
+/**
+ * A natural weapon of the Barbarian's Form of the Beast (Path of the Beast): "You choose the
+ * weapon's form each time you rage: **Bite.** ... **Claws.** ... **Tail.** ...". It counts as a
+ * simple melee weapon and adds Strength to attack and damage, as normal.
+ */
+export interface BeastWeapon {
+  /** English name ("Bite", "Claws", "Tail"). */
+  name: string;
+  dice: string;
+  /** Damage type, lower case. */
+  type: string;
+  /** Has the reach property (Tail): 10 feet. */
+  reach: boolean;
+  /** Bite: hit points regained equal to the proficiency bonus below half hit points. */
+  heals: boolean;
+  /** Claws: one additional claw attack with the Attack action. */
+  extraAttack: boolean;
+  /** Tail: reaction to add a d8 to the Armor Class. */
+  acReaction: boolean;
+}
+
+/** The forms listed in the text of Form of the Beast; [] if the text is not that feature. */
+export function beastFormsOf(description: string): BeastWeapon[] {
+  const text = (description ?? '').replace(/\s+/g, ' ');
+  const parts = text.split(/\*\*(Bite|Claws|Tail)\.\*\*/);
+  const out: BeastWeapon[] = [];
+  for (let i = 1; i + 1 < parts.length; i += 2) {
+    const body = parts[i + 1];
+    const m = new RegExp(`deals (\\d+d\\d+) ${TYPES} damage on a hit`, 'i').exec(body);
+    if (!m) continue;
+    out.push({
+      name: parts[i],
+      dice: m[1],
+      type: m[2].toLowerCase(),
+      reach: /has the reach property/i.test(body),
+      heals: /you regain a number of hit points equal to your proficiency bonus/i.test(body),
+      extraAttack: /one additional claw attack/i.test(body),
+      acReaction: /apply(?:ing)? a bonus to your AC equal to the number rolled/i.test(body),
+    });
+  }
+  return out;
+}

@@ -44,6 +44,16 @@ export const statesEn = {
   'state.ended.armor': 'It has ended: you wear armor or a Shield.',
   'state.whileOff': 'only while it is on',
   'combat.note.rageOn': 'Rage: +{n} damage already added',
+  'combat.note.beastForm':
+    'Form of the Beast: natural weapon while raging (counts as a simple melee weapon); you choose the form each time you rage',
+  'combat.note.beastBite':
+    'Once per turn, when you damage a creature with the bite and have less than half your hit points, you regain {n} hit points',
+  'combat.note.beastClaws':
+    'Once per turn, when you attack with a claw using the Attack action, you can make one additional claw attack',
+  'combat.note.beastTail':
+    'Reaction: if a creature you see within 10 feet hits you, roll a d8 and add it to your AC',
+  'combat.note.beastMagical':
+    'Counts as magical for overcoming resistance and immunity to nonmagical damage',
   'combat.note.lunarRadiance': 'Lunar Radiance: you can deal Radiant damage instead',
   'ws.title': 'Wild Shape',
   'ws.rules':
