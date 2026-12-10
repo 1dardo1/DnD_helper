@@ -113,9 +113,23 @@ import { Stepper } from './wizard/stepper';
       min-width: 4.5rem;
       font-weight: 600;
     }
+    // the method's chips take the whole row under the level: they wrap, never leave the card
     .method {
-      flex: 1 1 9rem;
+      flex: 1 1 100%;
       min-width: 0;
+      max-width: 100%;
+    }
+    .method ::ng-deep .chips {
+      max-width: 100%;
+    }
+    .method ::ng-deep .chip {
+      max-width: 100%;
+      height: auto;
+      min-height: var(--tap);
+      padding-block: 0.2rem;
+      white-space: normal;
+      text-align: start;
+      overflow-wrap: anywhere;
     }
     input[type='number'] {
       width: 4.5rem;

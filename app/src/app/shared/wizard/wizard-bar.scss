@@ -10,10 +10,13 @@ $phone: 44.99rem;
   display: block;
   margin-top: var(--space-4);
 
+  // Sticky only sticks inside its parent: when the screen is short the bar floated mid-screen.
+  // On phones the bar is fixed over the page instead, and the host keeps the room it takes.
   @media (max-width: $phone) {
-    // above the fixed navigation strap of the app (app.scss: 3.4rem tabs, padding, two-line labels)
-    bottom: calc(4.6rem + env(safe-area-inset-bottom));
-    margin-inline: -0.5rem;
+    position: relative;
+    z-index: auto;
+    // room for the bar (its row, meter and a possible note), so the content above isn't covered
+    min-height: 8.5rem;
   }
 }
 
@@ -24,6 +27,14 @@ $phone: 44.99rem;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-md);
   box-shadow: 0 -4px 14px -6px rgb(40 22 8 / 0.45);
+
+  // above the fixed navigation strap of the app (app.scss: 3.4rem tabs, padding, two-line labels)
+  @media (max-width: $phone) {
+    position: fixed;
+    inset-inline: 0.5rem;
+    bottom: calc(4.6rem + env(safe-area-inset-bottom));
+    z-index: 5;
+  }
 }
 
 // how much of the flow is done: a thread along the top edge

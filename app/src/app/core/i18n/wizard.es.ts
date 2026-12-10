@@ -393,7 +393,7 @@ export const wizardEs: Record<keyof typeof wizardEn, string> = {
   'wizard.screen.tools': 'Herramientas',
   'wizard.screen.classes': 'Clases y niveles',
   'wizard.screen.features': 'Rasgos de clase',
-  'wizard.screen.subclass': '{cls}: {what}',
+  'wizard.screen.subclass': '{cls}: subclase',
   'wizard.screen.key-ability': '{cls}: característica clave',
   'wizard.screen.sub-spell-ability': '{cls}: lanzamiento',
   'wizard.screen.skills': 'Habilidades',

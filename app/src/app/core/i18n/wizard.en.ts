@@ -391,7 +391,7 @@ export const wizardEn = {
   'wizard.screen.tools': 'Tools',
   'wizard.screen.classes': 'Classes and levels',
   'wizard.screen.features': 'Class features',
-  'wizard.screen.subclass': '{cls}: {what}',
+  'wizard.screen.subclass': '{cls}: subclass',
   'wizard.screen.key-ability': '{cls}: key ability',
   'wizard.screen.sub-spell-ability': '{cls}: spellcasting',
   'wizard.screen.skills': 'Skills',
