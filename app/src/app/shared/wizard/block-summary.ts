@@ -55,19 +55,29 @@ interface FeatureView {
     <div class="block">
       @switch (block()) {
         @case ('species') {
-          <dl class="facts">
-            <dt>{{ 'create.species' | t }}</dt>
-            <dd>{{ s.species | dataName }}</dd>
+          <dl class="facts quad">
+            <div>
+              <dt>{{ 'create.species' | t }}</dt>
+              <dd>{{ s.species | dataName }}</dd>
+            </div>
             @if (!sizeListed()) {
-              <dt>{{ 'sheet.size' | t }}</dt>
-              <dd>{{ character().size || s.size.join(' / ') | term: 'size' }}</dd>
+              <div>
+                <dt>{{ 'sheet.size' | t }}</dt>
+                <dd>{{ character().size || s.size.join(' / ') | term: 'size' }}</dd>
+              </div>
             }
-            <dt>{{ 'sheet.speed' | t }}</dt>
-            <dd>{{ speeds() }}</dd>
+            <div>
+              <dt>{{ 'sheet.speed' | t }}</dt>
+              <dd>{{ speeds() }}</dd>
+            </div>
             @if (s.darkvision) {
-              <dt>{{ 'sheet.darkvision' | t }}</dt>
-              <dd>{{ s.darkvision }} ft</dd>
+              <div>
+                <dt>{{ 'sheet.darkvision' | t }}</dt>
+                <dd>{{ s.darkvision }} ft</dd>
+              </div>
             }
+          </dl>
+          <dl class="facts">
             <dt>{{ 'sheet.languages' | t }}</dt>
             <dd>
               {{ fixedLanguages() }}
@@ -78,14 +88,20 @@ interface FeatureView {
           </dl>
         }
         @case ('background') {
-          <dl class="facts">
-            <dt>{{ 'create.background' | t }}</dt>
-            <dd>{{ s.background | dataName }}</dd>
-            <dt>{{ 'sheet.skills' | t }}</dt>
-            <dd>{{ skills() || '—' }}</dd>
+          <dl class="facts quad">
+            <div>
+              <dt>{{ 'create.background' | t }}</dt>
+              <dd>{{ s.background | dataName }}</dd>
+            </div>
+            <div>
+              <dt>{{ 'sheet.skills' | t }}</dt>
+              <dd>{{ skills() || '—' }}</dd>
+            </div>
             @if (s.proficiencies.tools.length) {
-              <dt>{{ 'picker.tool' | t }}</dt>
-              <dd>{{ tools() }}</dd>
+              <div>
+                <dt>{{ 'picker.tool' | t }}</dt>
+                <dd>{{ tools() }}</dd>
+              </div>
             }
           </dl>
         }
@@ -200,6 +216,15 @@ interface FeatureView {
       grid-template-columns: max-content 1fr;
       gap: var(--space-1) var(--space-3);
       margin: 0;
+    }
+    .quad {
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+      gap: var(--space-2);
+    }
+    .quad div {
+      display: grid;
+      align-content: start;
     }
     dt {
       font-weight: 600;

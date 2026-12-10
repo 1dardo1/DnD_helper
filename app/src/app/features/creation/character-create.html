@@ -1029,22 +1029,72 @@
               </div>
             </section>
             <section class="identity" data-anchor="portrait">
+              <h3>{{ 'wizard.folder.title' | t }}</h3>
               <app-choice
                 compact
-                [label]="'wizard.review.folder' | t"
-                [items]="folderItems()"
-                [selected]="[c.folder ?? '']"
-                (picked)="patch(withFolder($event.id))"
+                [label]="'wizard.folder.title' | t"
+                [items]="folderModeItems()"
+                [selected]="[folderMode()]"
+                (picked)="setFolderMode($event.id)"
               />
-              <div class="new-folder">
-                <label>
-                  {{ 'wizard.review.newFolder' | t }}
-                  <input [value]="newFolder()" (input)="newFolder.set(value($event))" />
-                </label>
-                <button type="button" [disabled]="!newFolder().trim()" (click)="addFolder()">
-                  {{ 'wizard.review.addFolder' | t }}
-                </button>
-              </div>
+              @if (folderMode() === 'new') {
+                <div class="new-folder">
+                  <label>
+                    {{ 'wizard.folder.new' | t }}
+                    <input [value]="newFolder()" (input)="newFolder.set(value($event))" />
+                  </label>
+                  <label>
+                    {{ 'wizard.folder.password' | t }}
+                    <input
+                      type="password"
+                      autocomplete="off"
+                      [placeholder]="'wizard.folder.passwordHint' | t: { n: minFolderPassword }"
+                      [value]="folderPassword()"
+                      (input)="folderPassword.set(value($event))"
+                    />
+                  </label>
+                  <button type="button" [disabled]="!newFolder().trim()" (click)="addFolder()">
+                    {{ 'wizard.review.addFolder' | t }}
+                  </button>
+                </div>
+              } @else if (folderMode() === 'existing') {
+                <div class="new-folder">
+                  <label>
+                    {{ 'wizard.folder.name' | t }}
+                    <input [value]="existingName()" (input)="setExistingName(value($event))" />
+                  </label>
+                  @switch (existingState()) {
+                    @case ('open') {
+                      <label>
+                        {{ 'wizard.folder.password' | t }}
+                        <input type="password" value="••••••••" readonly />
+                      </label>
+                      <p class="hint">{{ 'wizard.folder.openHere' | t }}</p>
+                    }
+                    @case ('locked') {
+                      <label>
+                        {{ 'wizard.folder.password' | t }}
+                        <input
+                          type="password"
+                          autocomplete="off"
+                          [value]="folderPassword()"
+                          (input)="folderPassword.set(value($event))"
+                        />
+                      </label>
+                      <button type="button" [disabled]="!folderPassword()" (click)="openFolder()">
+                        {{ 'wizard.folder.open' | t }}
+                      </button>
+                      <p class="hint">{{ 'wizard.folder.needsPassword' | t }}</p>
+                    }
+                    @case ('missing') {
+                      <p class="hint">{{ 'wizard.folder.missing' | t }}</p>
+                    }
+                  }
+                </div>
+              }
+              @if (folderNote()) {
+                <p class="hint" role="alert">{{ folderNote() }}</p>
+              }
               <label>
                 {{ 'sheet.notes' | t }}
                 <textarea

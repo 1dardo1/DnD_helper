@@ -152,6 +152,8 @@ import {
   shopPriceCp,
 } from '../../core/rules/starting-equipment';
 import { ABILITIES, SKILL_ABILITY } from '../../core/rules/tables';
+import { MIN_FOLDER_PASSWORD } from '../../core/organize/folder-lock';
+import { FolderLockService } from '../../core/organize/folder-lock.service';
 import { FolderPrefs } from '../../core/organize/folder-prefs';
 import { ClassInfo } from '../../shared/wizard/class-info';
 import { FooterNote, ProgressStep, WizardBar } from '../../shared/wizard/wizard-bar';
@@ -2157,15 +2159,87 @@ export class CharacterCreate implements LeaveCheck {
 
   /** The folders to file the character in: none, the known ones, or a new one written. */
   protected readonly newFolder = signal('');
-  protected readonly folderItems = computed<ChoiceItem[]>(() => [
-    { id: '', name: this.i18n.t('wizard.review.noFolder' as never) },
-    ...this.folders().map((f) => ({ id: f, name: f })),
+  private readonly folderLocks = inject(FolderLockService);
+  protected readonly minFolderPassword = MIN_FOLDER_PASSWORD;
+  /** none / a new folder / one that exists: what the person picked (null: follow the character). */
+  private readonly folderModePicked = signal<'none' | 'new' | 'existing' | null>(null);
+  protected readonly folderMode = computed(
+    () => this.folderModePicked() ?? (this.draft().folder ? 'existing' : 'none'),
+  );
+  protected readonly folderPassword = signal('');
+  protected readonly folderNote = signal('');
+  protected readonly folderModeItems = computed<ChoiceItem[]>(() => [
+    { id: 'none', name: this.i18n.t('wizard.folder.none' as never) },
+    { id: 'new', name: this.i18n.t('wizard.folder.new' as never) },
+    { id: 'existing', name: this.i18n.t('wizard.folder.existing' as never) },
   ]);
-  protected addFolder(): void {
+  /** Name typed for an existing folder (until typed: the character's own folder, if any). */
+  private readonly existingTyped = signal<string | null>(null);
+  protected readonly existingName = computed(
+    () => this.existingTyped() ?? this.draft().folder ?? '',
+  );
+  /**
+   * Where the typed name stands: empty, no such folder, free for anyone, protected and already
+   * open on this device (key remembered: nothing to type) or protected and still closed.
+   */
+  protected readonly existingState = computed<'empty' | 'missing' | 'free' | 'open' | 'locked'>(
+    () => {
+      const name = this.existingName().trim();
+      if (!name) return 'empty';
+      const known = this.folders().includes(name) || this.folderLocks.isProtected(name);
+      if (!known) return 'missing';
+      if (!this.folderLocks.isProtected(name)) return 'free';
+      return this.folderLocks.isLocked(name) ? 'locked' : 'open';
+    },
+  );
+  /** The character goes into the folder only while the person can open it. */
+  private syncExistingFolder(): void {
+    const state = this.existingState();
+    const usable = state === 'free' || state === 'open';
+    const wanted = usable ? this.existingName().trim() : '';
+    if ((this.draft().folder ?? '') !== wanted) this.patch(this.withFolder(wanted));
+  }
+  protected setExistingName(name: string): void {
+    this.existingTyped.set(name);
+    this.folderNote.set('');
+    this.syncExistingFolder();
+  }
+  protected setFolderMode(mode: string): void {
+    if (mode !== 'none' && mode !== 'new' && mode !== 'existing') return;
+    this.folderModePicked.set(mode);
+    this.existingTyped.set(null);
+    this.folderNote.set('');
+    this.folderPassword.set('');
+    if (mode === 'none') this.patch(this.withFolder(''));
+  }
+  protected async addFolder(): Promise<void> {
     const name = this.newFolder().trim();
     if (!name) return;
+    const password = this.folderPassword();
+    if (password && password.length < MIN_FOLDER_PASSWORD) {
+      this.folderNote.set(
+        this.i18n.t('wizard.folder.tooShort' as never, { n: MIN_FOLDER_PASSWORD }),
+      );
+      return;
+    }
+    if (password) await this.folderLocks.setPassword(name, password, true);
     this.patch(this.withFolder(name));
+    this.folderModePicked.set('existing');
     this.newFolder.set('');
+    this.folderPassword.set('');
+    this.folderNote.set('');
+  }
+  protected async openFolder(): Promise<void> {
+    const ok = await this.folderLocks.unlock(
+      this.existingName().trim(),
+      this.folderPassword(),
+      true,
+    );
+    this.folderNote.set(ok ? '' : this.i18n.t('wizard.folder.wrong' as never));
+    if (ok) {
+      this.folderPassword.set('');
+      this.syncExistingFolder();
+    }
   }
 
   // ==== ZONA A: especie (inicio) ====

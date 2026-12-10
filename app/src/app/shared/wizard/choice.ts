@@ -244,13 +244,12 @@ export function groupChoices<T extends { group?: string }>(
         padding-inline: 2.5rem;
       }
     }
-    /* the cards grow to fill the room: all the same height, tall enough to read the detail */
+    /* all the cards the same height, no taller than their text (phones: see above) */
     .few ::ng-deep .cards {
       grid-auto-rows: 1fr;
-      min-height: min(22rem, 50dvh);
     }
     .few ::ng-deep .pick {
-      min-height: 7rem;
+      min-height: 4rem;
     }
     .few ::ng-deep .pick-main {
       align-items: flex-start;
@@ -264,6 +263,7 @@ export function groupChoices<T extends { group?: string }>(
       font-size: 1.1rem;
     }
     .few .choice-card {
+      align-content: start;
       gap: 0.35rem;
     }
     .few .choice-card .name {

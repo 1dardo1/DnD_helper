@@ -27,7 +27,7 @@ import { useWizardTexts } from './wizard-texts';
         {{ 'wizard.hp.averageAll' | t }}
       </button>
       <button type="button" [attr.aria-expanded]="writing()" (click)="writing.set(!writing())">
-        ✎ {{ 'wizard.hp.writeTotal' | t }}
+        {{ 'wizard.hp.writeTotal' | t }}
       </button>
       @if (writing()) {
         <div class="hp-write">
@@ -89,8 +89,17 @@ import { useWizardTexts } from './wizard-texts';
       }
     }
 
-    .hp-all button {
-      min-height: var(--tap);
+    /* three buttons of the same size, one under the other, each as wide as the box */
+    .hp-all {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-2);
+    }
+
+    .hp-all > button {
+      width: 100%;
+      min-height: calc(var(--tap) * 1.25);
+      font-size: var(--fs-lg);
     }
 
     .hp-write {

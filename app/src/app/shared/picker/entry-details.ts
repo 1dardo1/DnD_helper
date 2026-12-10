@@ -44,7 +44,9 @@ import { EntryPortrait } from './entry-portrait';
     @if (species()) {
       <app-entry-portrait class="full" kind="species" [entryId]="e.id" [alt]="e.name | dataName" />
     }
-    <div class="md" [innerHTML]="e.description | dataText | markdown"></div>
+    @if (!lore()) {
+      <div class="md" [innerHTML]="e.description | dataText | markdown"></div>
+    }
     @if (spell()?.higherLevels; as h) {
       <h4>{{ 'spell.higherLevels' | t }}</h4>
       <div class="md" [innerHTML]="h | dataText | markdown"></div>
@@ -92,6 +94,10 @@ import { EntryPortrait } from './entry-portrait';
 export class EntryDetails {
   readonly entry = input.required<Entry>();
 
+  /** Species, background, class and subclass open with flavor text: never shown here. */
+  protected readonly lore = computed(() =>
+    ['species', 'background', 'class', 'subclass'].includes(this.entry().type),
+  );
   protected readonly spell = computed(() =>
     this.entry().type === 'spell' ? (this.entry() as Spell) : null,
   );
