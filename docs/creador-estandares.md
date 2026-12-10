@@ -44,7 +44,12 @@ Decisiones de la usuaria (válidas para el creador, la subida de nivel y cualqui
   (añade un `ScreenKind` en `screens.ts` y su `@case`).
 - Cabecera: siempre `app-wizard-step-head` con la pregunta (`wizard.screen.<kind>`, en es y en) y,
   si hace falta, una línea de ayuda. Nada de `<legend>`/`<h3>` repitiendo la pregunta dentro.
-- Navegación: solo el pie (`app-wizard-footer`: Anterior / Siguiente). Sin botones de paso propios.
+- Navegación: solo la barra fija de abajo (`app-wizard-bar`: Atrás | paso actual con «n/N», que
+  abre la lista de pasos para saltar | Siguiente). Sin botones de paso propios ni barra de progreso arriba.
+- La cabecera es una sola fila (título + «?» con el porqué en un popup + botones pequeños
+  «Ver resumen» y «Empezar de cero»). Los popups usan `app-wizard-dialog` (nada de `<details>`,
+  `title` ni controles nativos). El resumen del personaje es un popup en móvil y tablet y la
+  columna lateral en escritorio ancho (≥ 60 rem).
 
 ## Controles: solo tres
 

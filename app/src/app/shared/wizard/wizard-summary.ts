@@ -1,13 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import {
-  Component,
-  booleanAttribute,
-  computed,
-  inject,
-  input,
-  output,
-  signal,
-} from '@angular/core';
+import { Component, booleanAttribute, computed, inject, input, output } from '@angular/core';
 
 import { SUMMARY_STEPS, WizardSummary } from '../../core/creation/wizard-summary';
 import { StepState } from '../../core/creation/wizard-steps';
@@ -27,8 +19,8 @@ type Section = keyof typeof SUMMARY_STEPS;
  * The character as it stands while it's being created: name, classes, species and background, hit
  * points (with where they come from), AC, abilities, proficiencies, attacks, spells, feats and
  * equipment. What isn't decided yet says so, and a tap goes to the step where it is decided.
- * `full`: the last step's version (everything open, every attack and feature). Otherwise a panel:
- * folded to one line on phones and tablets, a side column on wide screens.
+ * `full`: the last step's version and the pop-up's (every attack and feature, in columns where
+ * there's room). Otherwise the side column of wide screens (phones and tablets get it in a pop-up).
  */
 @Component({
   selector: 'app-wizard-summary',
@@ -50,8 +42,6 @@ export class WizardSummaryPanel {
   private readonly i18n: I18nService = useWizardTexts();
   private readonly dataText = inject(DataTextService);
   protected readonly abilities = ABILITIES;
-  /** Phones and tablets: the panel unfolded. */
-  protected readonly open = signal(false);
 
   protected readonly hp = computed(() => {
     const h = this.sheet().hitPoints;

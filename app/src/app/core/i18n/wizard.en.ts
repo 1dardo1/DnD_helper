@@ -419,6 +419,8 @@ export const wizardEn = {
 
   // ==== ZONA A (fin) ====
   // ==== ZONA B (inicio) ====
+  'wizard.close': 'Close',
+  'wizard.summary.show': 'View summary',
 
   // ==== ZONA B (fin) ====
   // ==== ZONA C (inicio) ====

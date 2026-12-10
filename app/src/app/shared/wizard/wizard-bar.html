@@ -1,0 +1,122 @@
+<div class="wz-bar" [attr.data-look]="look()">
+  @if (open()) {
+    <div class="scrim" aria-hidden="true" (click)="close()"></div>
+    <div
+      #sheet
+      class="sheet"
+      role="dialog"
+      [id]="uid + '-sheet'"
+      [attr.aria-label]="label() || ('wizard.stepsAria' | t)"
+    >
+      @if (notes().length) {
+        <section class="pending">
+          <p class="ttl">{{ 'wizard.missingTitle' | t }}</p>
+          <ul>
+            @for (n of notes(); track $index) {
+              <li>
+                <button type="button" class="item" [class.issue]="n.issue" (click)="pickNote(n)">
+                  <span aria-hidden="true">{{ n.issue ? '⚠' : '○' }}</span>
+                  <span>{{ n.text }}</span>
+                  <span class="arrow" aria-hidden="true">→</span>
+                </button>
+              </li>
+            }
+          </ul>
+          <p class="hint">{{ 'wizard.missingHint' | t }}</p>
+        </section>
+      }
+      <p class="ttl">{{ 'wizard.steps' | t }}</p>
+      <ol class="steps">
+        @for (s of steps(); track s.id; let i = $index) {
+          @let here = s.id === current();
+          <li [attr.data-state]="s.state" [class.current]="here">
+            <button
+              type="button"
+              [attr.aria-current]="here ? 'step' : null"
+              (click)="pickStep(s.id)"
+            >
+              <span class="dot" aria-hidden="true">{{
+                s.state === 'done' ? '✓' : s.state === 'warn' ? '!' : i + 1
+              }}</span>
+              <span class="txt">
+                <span class="lbl"
+                  ><span class="visually-hidden">{{ i + 1 }}. </span>{{ s.label }}</span
+                >
+                <small class="st"
+                  >{{ stateText(s) }}
+                  @if (here) {
+                    <span class="you">· {{ 'wizard.state.current' | t }}</span>
+                  }
+                </small>
+              </span>
+            </button>
+          </li>
+        }
+      </ol>
+    </div>
+  }
+  <p class="meter" aria-hidden="true">
+    <span [style.width.%]="(doneCount() / (steps().length || 1)) * 100"></span>
+  </p>
+  <div class="row">
+    <button type="button" class="back" [disabled]="!canBack()" (click)="back.emit()">
+      <span aria-hidden="true">←</span> {{ 'wizard.back' | t }}
+    </button>
+    <button
+      #stepBtn
+      type="button"
+      class="step-btn btn-ghost"
+      [attr.data-look]="look()"
+      aria-haspopup="dialog"
+      [attr.aria-expanded]="open()"
+      [attr.aria-controls]="open() ? uid + '-sheet' : null"
+      [attr.aria-label]="toggleLabel()"
+      (click)="toggle()"
+    >
+      <span class="ico" aria-hidden="true">{{
+        look() === 'todo' ? '○' : look() === 'warn' ? '⚠' : look() === 'optional' ? '–' : '✓'
+      }}</span>
+      <span class="txt">
+        <strong>{{ currentLabel() }}</strong>
+        <small
+          ><span class="n">{{ at() }}/{{ total() }}</span> · {{ status() }}</small
+        >
+      </span>
+      <span class="chev" aria-hidden="true">{{ open() ? '▾' : '▴' }}</span>
+    </button>
+    @if (finalLabel(); as label) {
+      <button type="button" class="primary go" [disabled]="busy()" (click)="finish.emit()">
+        {{ label }}
+      </button>
+    } @else {
+      <button
+        type="button"
+        class="go"
+        [class.primary]="!missing() && !nextDisabled()"
+        [disabled]="nextDisabled()"
+        [attr.aria-label]="
+          nextStep()
+            ? ((state() === 'optional' && !missing() ? 'wizard.skip' : 'wizard.next') | t) +
+              ': ' +
+              nextStep()
+            : null
+        "
+        (click)="next.emit()"
+      >
+        <span class="l"
+          >{{ (state() === 'optional' && !missing() ? 'wizard.skip' : 'wizard.next') | t }}
+          <span aria-hidden="true">→</span></span
+        >
+        @if (nextStep(); as n) {
+          <small aria-hidden="true">{{ n }}</small>
+        }
+      </button>
+    }
+  </div>
+  @if (nextDisabled() && blockedReason()) {
+    <p class="blocked" role="note">{{ blockedReason() }}</p>
+  }
+  <p class="visually-hidden" aria-live="polite">
+    {{ 'wizard.progress' | t: { done: doneCount(), total: steps().length } }}
+  </p>
+</div>

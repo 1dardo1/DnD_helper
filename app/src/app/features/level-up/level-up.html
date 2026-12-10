@@ -19,24 +19,17 @@
     @let before = d.before;
     @let g = gains();
     @let c = draft();
-    <h1>{{ 'levelUp.title' | t: { name: d.original.name } }}</h1>
-    <p>
-      {{ 'levelUp.reaches' | t: { from: before.totalLevel, to: before.totalLevel + 1 } }}
-    </p>
-
-    <app-wizard-progress
-      [steps]="progress()"
-      [current]="step()"
-      [label]="'levelUp.steps' | t"
-      (go)="goStep($event)"
-    />
+    <h1 class="visually-hidden">{{ 'levelUp.title' | t: { name: d.original.name } }}</h1>
 
     <section class="step">
       <app-wizard-step-head
-        [n]="stepIndex() + 1"
-        [total]="steps().length"
+        [kicker]="
+          d.original.name +
+          ' · ' +
+          ('levelUp.reaches' | t: { from: before.totalLevel, to: before.totalLevel + 1 })
+        "
         [title]="'levelUp.step.' + step() | t"
-        [lead]="step() === 'class' ? ('wizard.lead.levelUp' | t) : ''"
+        [why]="step() === 'class' ? ('wizard.lead.levelUp' | t) : ''"
       />
       @switch (step()) {
         <!-- 1. Which class --------------------------------------------------------------- -->
@@ -543,7 +536,12 @@
         }
       }
     </section>
-    <app-wizard-footer
+    <app-wizard-bar
+      [steps]="progress()"
+      [current]="step()"
+      [at]="stepIndex() + 1"
+      [total]="steps().length"
+      [label]="'levelUp.steps' | t"
       [canBack]="stepIndex() > 0"
       [state]="g ? 'done' : 'todo'"
       [nextStep]="nextLabel()"
@@ -554,6 +552,7 @@
       (back)="go(-1)"
       (next)="go(1)"
       (finish)="save()"
+      (go)="goStep($event)"
     />
   }
 }

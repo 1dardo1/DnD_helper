@@ -1,10 +1,5 @@
 <header class="top" #top>
-  <h1>{{ (id() ? 'create.editTitle' : 'create.title') | t }}</h1>
-  @if (data.value()) {
-    <button type="button" class="btn-ghost reset" (click)="id() ? discard() : restart()">
-      ↺ {{ (id() ? 'create.discard' : 'create.restart') | t }}
-    </button>
-  }
+  <h1 class="visually-hidden">{{ (id() ? 'create.editTitle' : 'create.title') | t }}</h1>
 </header>
 
 @if (restored(); as r) {
@@ -46,8 +41,6 @@
   @let c = draft();
   @let st = current();
 
-  <app-wizard-progress [steps]="progress()" [current]="st" (go)="setStep($event)" />
-
   <ng-template #toolPicker let-tc>
     @let tp = toolPickers().get(tc.slot);
     @if (tp) {
@@ -71,7 +64,7 @@
   <div class="layout" [class.solo]="st === 'details'">
     @if (sheet(); as sh) {
       @if (summary(); as sm) {
-        @if (st !== 'details') {
+        @if (wide() && st !== 'details') {
           <aside class="side">
             <app-wizard-summary
               [sheet]="sh"
@@ -91,13 +84,23 @@
       @let sc = screen();
       @let r = screenRow();
       <app-wizard-step-head
-        [n]="screenAt() + 1"
-        [total]="screens().length"
         [title]="screenTitle(sc)"
         [lead]="screenLead(sc)"
         [why]="stepWhy(st)"
         headingId="wz-step-title"
-      />
+      >
+        <ng-container wzActions>
+          @if (sc?.kind !== 'review' && !(wide() && st !== 'details')) {
+            <button type="button" class="btn-ghost" (click)="summaryOpen.set(true)">
+              {{ 'wizard.summary.show' | t }}
+            </button>
+          }
+          <button type="button" class="btn-ghost reset" (click)="id() ? discard() : restart()">
+            <span aria-hidden="true">↺</span>
+            <span class="lbl">{{ (id() ? 'create.discard' : 'create.restart') | t }}</span>
+          </button>
+        </ng-container>
+      </app-wizard-step-head>
 
       @switch (sc?.kind) {
         <!-- ===== SPECIES ===================================================== -->
@@ -1167,7 +1170,28 @@
     </section>
   </div>
 
-  <app-wizard-footer
+  <app-wizard-dialog [title]="'wizard.summary' | t" [(open)]="summaryOpen">
+    @if (summaryOpen() && sheet(); as sh) {
+      @if (summary(); as sm) {
+        <app-wizard-summary
+          full
+          [sheet]="sh"
+          [character]="c"
+          [summary]="sm"
+          [states]="stateMap()"
+          [stepLabels]="stepLabels()"
+          [attacks]="attacks()"
+          (go)="setStep($event)"
+        />
+      }
+    }
+  </app-wizard-dialog>
+
+  <app-wizard-bar
+    [steps]="progress()"
+    [current]="st"
+    [at]="screenAt() + 1"
+    [total]="screens().length"
     [canBack]="stepIndex() > 0"
     [state]="footerState()"
     [notes]="footerNotes()"
@@ -1178,6 +1202,7 @@
     (back)="go(-1)"
     (next)="go(1)"
     (finish)="save()"
+    (go)="setStep($event)"
     (note)="goTo($event.target)"
   />
 }

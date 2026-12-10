@@ -153,10 +153,11 @@ import {
 import { ABILITIES, SKILL_ABILITY } from '../../core/rules/tables';
 import { FolderPrefs } from '../../core/organize/folder-prefs';
 import { ClassInfo } from '../../shared/wizard/class-info';
-import { FooterNote, WizardFooter } from '../../shared/wizard/wizard-footer';
-import { ProgressStep, WizardProgress } from '../../shared/wizard/wizard-progress';
+import { FooterNote, ProgressStep, WizardBar } from '../../shared/wizard/wizard-bar';
+import { WizardDialog } from '../../shared/wizard/wizard-dialog';
 import { WizardStepHead } from '../../shared/wizard/wizard-step-head';
 import { WizardSummaryPanel } from '../../shared/wizard/wizard-summary';
+import { useWideScreen } from '../../shared/wizard/wide-screen';
 import { WizardHp } from '../../shared/wizard/wizard-hp';
 import { PendingGroup, WizardPending } from '../../shared/wizard/wizard-pending';
 import { useWizardTexts } from '../../shared/wizard/wizard-texts';
@@ -211,8 +212,8 @@ type ClassEntry = Character['classes'][number];
     HomebrewBadge,
     ClassInfo,
     EntryDetails,
-    WizardFooter,
-    WizardProgress,
+    WizardBar,
+    WizardDialog,
     WizardStepHead,
     WizardSummaryPanel,
     WizardHp,
@@ -760,6 +761,9 @@ export class CharacterCreate implements LeaveCheck {
   protected readonly view = computed(
     () => this.views().find((v) => v.id === this.current()) ?? this.views()[0],
   );
+  /** Wide screens keep the summary in a side column; the rest see it in a pop-up. */
+  protected readonly wide = useWideScreen();
+  protected readonly summaryOpen = signal(false);
   protected readonly progress = computed<ProgressStep[]>(() =>
     this.views().map((v) => ({
       id: v.id,
@@ -1137,6 +1141,7 @@ export class CharacterCreate implements LeaveCheck {
 
   /** A step (progress bar, summary) or a note's target: the screen that solves it. */
   protected setStep(s: string, anchor?: string): void {
+    this.summaryOpen.set(false);
     if (!(this.steps() as string[]).includes(s)) return;
     const step = s as Step;
     const list = this.screens();

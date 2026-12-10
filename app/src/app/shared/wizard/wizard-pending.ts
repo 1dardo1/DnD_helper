@@ -1,7 +1,7 @@
 import { Component, input, output } from '@angular/core';
 
 import { TranslatePipe } from '../../core/i18n/i18n.service';
-import { FooterNote } from './wizard-footer';
+import { FooterNote } from './wizard-bar';
 import { useWizardTexts } from './wizard-texts';
 
 /** What's still to do, step by step, as the last step lists it. */
