@@ -111,6 +111,8 @@ describe('TraitRestDialog: the feat damage types after a rest', () => {
       await fixture.whenStable();
       fixture.detectChanges();
     }
+    if (!card('Cold'))
+      throw new Error(`cards missing, dialog html: ${li.innerHTML.slice(0, 1500)}`);
     card('Cold')!.click();
     fixture.detectChanges();
     card('Radiant')!.click();
