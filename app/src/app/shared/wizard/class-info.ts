@@ -116,6 +116,10 @@ import { useWizardTexts } from './wizard-texts';
       padding: 0;
       list-style: none;
 
+      li {
+        break-inside: avoid;
+      }
+
       summary {
         min-height: 2.2rem;
         display: flex;
