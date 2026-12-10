@@ -1,4 +1,4 @@
-import { Component, computed, input, output, signal } from '@angular/core';
+import { Component, computed, input, linkedSignal, output, signal } from '@angular/core';
 
 import { spreadHpTotal, withMethodEverywhere } from '../../core/creation/hp-actions';
 import { ClassEntry } from '../../core/creation/hp-levels';
@@ -6,6 +6,7 @@ import { DataNamePipe } from '../../core/i18n/data-text.service';
 import { TranslatePipe } from '../../core/i18n/i18n.service';
 import { Sheet } from '../../core/rules/sheet';
 import { HpLevels } from '../hp-levels';
+import { Stepper } from './stepper';
 import { useWizardTexts } from './wizard-texts';
 
 /**
@@ -17,7 +18,7 @@ import { useWizardTexts } from './wizard-texts';
  */
 @Component({
   selector: 'app-wizard-hp',
-  imports: [TranslatePipe, DataNamePipe, HpLevels],
+  imports: [TranslatePipe, DataNamePipe, HpLevels, Stepper],
   template: `
     @let hp = parts();
     <section class="hp-total" aria-live="polite">
@@ -50,11 +51,17 @@ import { useWizardTexts } from './wizard-texts';
       </button>
       @if (writing()) {
         <div class="hp-write">
-          <label>
-            {{ 'wizard.hp.totalLabel' | t }}
-            <input #hpIn type="number" inputmode="numeric" min="1" [value]="hp.max" />
-          </label>
-          <button type="button" class="primary" (click)="spread(hpIn.value)">
+          <span class="hp-field">
+            <span>{{ 'wizard.hp.totalLabel' | t }}</span>
+            <app-stepper
+              [value]="total()"
+              [min]="1"
+              [max]="maxTotal()"
+              [label]="'wizard.hp.totalLabel' | t"
+              (valueChange)="total.set($event)"
+            />
+          </span>
+          <button type="button" class="primary" (click)="spread()">
             {{ 'wizard.hp.spread' | t }}
           </button>
           <p class="hint">{{ 'wizard.hp.spreadHint' | t }}</p>
@@ -142,19 +149,15 @@ import { useWizardTexts } from './wizard-texts';
     .hp-write {
       display: flex;
       flex-wrap: wrap;
-      align-items: end;
+      align-items: center;
       gap: var(--space-2) var(--space-3);
       flex: 1 1 100%;
 
-      label {
+      .hp-field {
         display: grid;
         gap: 0.3rem;
         font-family: var(--font-note);
         font-weight: 700;
-      }
-
-      input {
-        width: 6rem;
       }
 
       p {
@@ -198,6 +201,28 @@ export class WizardHp {
   protected readonly dieOf = (id: string) => this.info()[id]?.die;
   protected readonly nameOf = (id: string) => this.info()[id]?.name ?? id;
 
+  /** The total written by hand: starts at the current maximum and follows it until changed. */
+  protected readonly total = linkedSignal(() => this.parts().max);
+
+  /**
+   * The most the total can be: every level at its full die, Constitution on each level and the
+   * other bonuses. 999 when a class's die is unknown or there are no levels yet.
+   */
+  protected readonly maxTotal = computed(() => {
+    const sheet = this.sheet();
+    let levels = 0;
+    let max = sheet.hitPoints.bonus;
+    for (const k of this.classes()) {
+      const die = this.dieOf(k.id);
+      if (!die) return 999;
+      levels += k.level;
+      max += die * k.level;
+    }
+    if (!levels) return 999;
+    max += sheet.abilities.CON.modifier * levels;
+    return Math.max(max, sheet.hitPoints.max, 1);
+  });
+
   /** Dice, Constitution and other parts of the maximum. */
   protected readonly parts = computed(() => {
     const h = this.sheet().hitPoints;
@@ -212,8 +237,8 @@ export class WizardHp {
   }
 
   /** A maximum written by hand, spread over the levels as fixed values. */
-  protected spread(raw: string): void {
-    const total = parseInt(raw, 10);
+  protected spread(): void {
+    const total = this.total();
     if (!Number.isFinite(total) || total < 1) return;
     const sheet = this.sheet();
     const r = spreadHpTotal(
