@@ -429,7 +429,9 @@ export const wizardEs: Record<keyof typeof wizardEn, string> = {
 
   // ==== ZONA E (fin) ====
   // ==== ZONA F (inicio) ====
-
+  'featchoice.skillsN': 'Habilidades (elige {n})',
+  'featchoice.toolsN': 'Herramientas (elige {n})',
+  'featchoice.skillOrToolN': 'Habilidades o herramientas (elige {n})',
   // ==== ZONA F (fin) ====
   // ==== ZONA G (inicio) ====
 
