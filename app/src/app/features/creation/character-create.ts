@@ -2030,6 +2030,56 @@ export class CharacterCreate implements LeaveCheck {
   // ==== ZONA A (fin) ====
 
   // ==== ZONA B: trasfondo y herramientas (inicio) ====
+  /** Los dos modos del bono de trasfondo (elección única). */
+  protected readonly bgModeItems: ChoiceItem[] = [
+    { id: '2-1', name: '+2 / +1' },
+    { id: '1-1-1', name: '+1 / +1 / +1' },
+  ];
+
+  protected readonly bgModeSelected = computed(() => [this.backgroundMode()]);
+
+  /** Opciones de «+2» y de «+1»: lo elegido en una queda bloqueado en la otra. */
+  protected readonly bgIncrease = computed(() => {
+    const pickOf = (amount: 1 | 2) => {
+      const other = this.backgroundPick(amount === 2 ? 1 : 2);
+      const current = this.backgroundPick(amount);
+      const none: ChoiceItem = { id: '', name: '—' };
+      const abilities: ChoiceItem[] = (this.background()?.abilityScores ?? []).map((a) => {
+        const primary = this.primaryOf(a);
+        return {
+          id: a,
+          name: this.abilityLabel(a),
+          locked: a === other,
+          mark: primary.length
+            ? `★ ${this.i18n.t('wizard.ab.primary' as never, { cls: primary.join(', ') })}`
+            : undefined,
+        };
+      });
+      return { items: [none, ...abilities], selected: current ? [current] : [] };
+    };
+    return { 2: pickOf(2), 1: pickOf(1) };
+  });
+
+  /** Cada grupo de herramientas: su etiqueta, opciones traducidas y lo ya elegido. */
+  protected readonly toolPickers = computed(() => {
+    const chosen = new Map(this.draft().choices.toolChoices.map((t) => [t.slot, t.tools]));
+    return new Map(
+      this.tools().map(
+        (tc) =>
+          [
+            tc.slot,
+            {
+              label: this.toolGroupLabel(tc.groups),
+              items: tc.options.map((tool): ChoiceItem => ({
+                id: tool,
+                name: term(this.i18n.language(), 'tool', tool),
+              })),
+              selected: chosen.get(tc.slot) ?? [],
+            },
+          ] as const,
+      ),
+    );
+  });
   // ==== ZONA B (fin) ====
 
   // ==== ZONA C: clases (inicio) ====
