@@ -128,6 +128,7 @@ import {
   speciesTraits,
 } from '../../core/rules/species-picks';
 import { traitChoiceFor, traitChoiceKey, translatedOptions } from '../../core/rules/trait-choices';
+import { traitRules } from '../../core/rules/trait-effects';
 import { FeatChoices } from '../../shared/feat-choices';
 import { resizeHp } from '../../core/creation/hp-levels';
 import { PortraitPicker } from '../../shared/portrait-picker';
@@ -1989,6 +1990,43 @@ export class CharacterCreate implements LeaveCheck {
   }
 
   // ==== ZONA A: especie (inicio) ====
+  /** INT, SAB y CAR para elegir la característica de lanzamiento de los rasgos de especie. */
+  protected readonly speciesAbilityItems = computed<ChoiceItem[]>(() =>
+    this.spellAbilities.map((a) => ({
+      id: a,
+      name: this.i18n.t(`ability.${a}` as never),
+      detail: a,
+    })),
+  );
+
+  /** Tamaños que admite la especie, traducidos. */
+  protected readonly sizeItems = computed<ChoiceItem[]>(() =>
+    (this.species()?.size ?? []).map((z) => ({
+      id: z,
+      name: term(this.i18n.language(), 'size', z),
+    })),
+  );
+
+  /** Idiomas que dan en su texto los rasgos fijos de la especie o de su variante ("Aprendes Silvano"). */
+  private readonly speciesGivenLanguages = computed<string[]>(() => {
+    const sp = this.species();
+    if (!sp) return [];
+    const variant = sp.variants.find((v) => v.name === this.draft().species?.variant);
+    return [...sp.traits, ...(variant?.traits ?? [])].flatMap(
+      (t) => traitRules({ name: t.name, description: t.description ?? '' }).languages,
+    );
+  });
+
+  /** Idiomas del compendio; los raros con su aviso y los que da la especie marcados. */
+  protected readonly languageItems = computed<ChoiceItem[]>(() => {
+    const given = this.speciesGivenLanguages();
+    return this.languages.map((l) => ({
+      id: l,
+      name: term(this.i18n.language(), 'language', l),
+      detail: this.rareLanguages.includes(l) ? this.i18n.t('create.rare' as never) : undefined,
+      mark: given.includes(l) ? this.i18n.t('wizard.summary.from.species' as never) : undefined,
+    }));
+  });
   // ==== ZONA A (fin) ====
 
   // ==== ZONA B: trasfondo y herramientas (inicio) ====

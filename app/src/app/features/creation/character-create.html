@@ -181,31 +181,26 @@
         }
         @case ('species-ability') {
           <!-- SCREEN:species-ability -->
-          <label data-testid="species-ability" data-anchor="species-ability">
-            {{ 'create.speciesAbility' | t }}
-            <select
-              [value]="speciesAbilityPicked() ?? ''"
-              (change)="setSpeciesAbility(value($event))"
-            >
-              <option value="">—</option>
-              @for (a of spellAbilities; track a) {
-                <option [value]="a">{{ 'ability.' + a | t }}</option>
-              }
-            </select>
-          </label>
+          <div data-testid="species-ability" data-anchor="species-ability">
+            <app-choice
+              [items]="speciesAbilityItems()"
+              [selected]="speciesAbilityPicked() ? [speciesAbilityPicked()!] : []"
+              [label]="'create.speciesAbility' | t"
+              (picked)="setSpeciesAbility($event.id)"
+            />
+          </div>
         }
         @case ('size') {
-          @if (species(); as s) {
+          @if (species()) {
             <!-- SCREEN:size -->
-            <label data-anchor="size">
-              {{ 'sheet.size' | t }}
-              <select [value]="c.size ?? ''" (change)="setSize(value($event))">
-                <option value="">—</option>
-                @for (z of s.size; track z) {
-                  <option [value]="z">{{ z | term: 'size' }}</option>
-                }
-              </select>
-            </label>
+            <div data-anchor="size">
+              <app-choice
+                [items]="sizeItems()"
+                [selected]="c.size ? [c.size] : []"
+                [label]="'sheet.size' | t"
+                (picked)="setSize($event.id)"
+              />
+            </div>
           }
         }
         @case ('species-feat') {
@@ -237,22 +232,15 @@
         }
         @case ('languages') {
           <!-- SCREEN:languages -->
-          <fieldset data-anchor="languages">
-            <legend>{{ 'create.languages' | t: { count: c.choices.languages.length } }}</legend>
-            @for (l of languages; track l) {
-              <label class="inline">
-                <input
-                  type="checkbox"
-                  [checked]="c.choices.languages.includes(l)"
-                  (change)="setLanguage(l, checked($event))"
-                />
-                {{ l | term: 'language' }}
-                @if (rareLanguages.includes(l)) {
-                  <small>({{ 'create.rare' | t }})</small>
-                }
-              </label>
-            }
-          </fieldset>
+          <div data-anchor="languages">
+            <app-choice
+              multiple
+              [items]="languageItems()"
+              [selected]="c.choices.languages"
+              [label]="'create.languages' | t: { count: c.choices.languages.length }"
+              (picked)="setLanguage($event.id, $event.on)"
+            />
+          </div>
         }
 
         <!-- ===== BACKGROUND ================================================== -->
