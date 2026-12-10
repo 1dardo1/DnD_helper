@@ -875,7 +875,6 @@
             }
             @if (shopOpen()) {
               <section class="shop">
-                <h3>{{ 'create.equip.shop' | t }}</h3>
                 <p class="hint">{{ 'create.equip.shopHint' | t }}</p>
                 <div class="afford" role="radiogroup" [attr.aria-label]="'create.equip.afford' | t">
                   @for (a of affordModes; track a) {
@@ -958,8 +957,11 @@
                     </span>
                   </div>
                 }
-                <app-picker
-                  [items]="shopVisible()"
+                <app-item-browser
+                  [tree]="shopTree()"
+                  [entries]="shopVisible()"
+                  [exitLabel]="'create.equip.leaveShop' | t"
+                  (exit)="shopOpen.set(false)"
                   [selected]="ownedIds()"
                   [chosenOnlyLabel]="'create.equip.ownedOnly' | t"
                   [facets]="itemFacets"
@@ -983,33 +985,19 @@
                       }
                     </span>
                   </ng-template>
-                </app-picker>
+                </app-item-browser>
               </section>
             }
           </div>
         }
         @case ('armor') {
           <div class="equipment">
-            <!-- SCREEN:armor -->
-            @if (carriedArmor().length) {
-              <app-choice
-                [label]="'create.armorWorn' | t"
-                [items]="armorItems()"
-                [selected]="wornArmor()"
-                (picked)="patch(withArmor($event.id))"
-              />
-            } @else {
-              <p class="hint">{{ 'create.equip.noArmorCarried' | t }}</p>
-            }
-          </div>
-        }
-        @case ('shield') {
-          <div class="equipment">
-            <app-choice
-              [label]="'create.shield' | t"
-              [items]="shieldItems()"
-              [selected]="[c.equipped.shield ? 'on' : 'off']"
-              (picked)="patch(withShield($event.id === 'on'))"
+            <!-- SCREEN:armor: equip armor, shield and weapons in hand -->
+            <app-wizard-equip
+              [character]="c"
+              [items]="itemMap()"
+              [proficiencies]="sheet()?.proficiencies ?? null"
+              (patch)="patch($event)"
             />
           </div>
         }
