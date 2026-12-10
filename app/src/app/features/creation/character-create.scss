@@ -7,7 +7,24 @@
 // components (shared/wizard).
 
 :host {
-  display: block;
+  display: flex;
+  flex-direction: column;
+  // a short step still pushes the bar to the bottom of the screen (sticky alone floats mid-page)
+  min-height: calc(100dvh - 13.5rem);
+
+  // the bar sits down into the page's bottom padding: the screen height does not grow
+  > app-wizard-bar {
+    margin-top: auto;
+    margin-bottom: -3rem;
+  }
+
+  @media (max-width: 44.99rem) {
+    min-height: 0;
+
+    > app-wizard-bar {
+      margin-bottom: 0;
+    }
+  }
 }
 
 .top {

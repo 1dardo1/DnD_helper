@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, output } from '@angular/core';
+import { Component, computed, inject, input, output, signal } from '@angular/core';
 
 import { ALL_TOOLS, TOOL_GROUPS } from '../core/creation/creation-rules';
 import { DataTextService } from '../core/i18n/data-text.service';
@@ -9,6 +9,7 @@ import { togglePick } from '../core/rules/feat-effects';
 import { SpeciesPick, WEAPON_PREFIX } from '../core/rules/species-picks';
 import { SKILL_ABILITY } from '../core/rules/tables';
 import { SKILL_IDS } from '../core/rules/trait-choices';
+import { InfoDialog } from './info-dialog';
 import { MarkdownPipe } from './markdown.pipe';
 import { ENTRY_FACETS } from './picker/entry-facets';
 import { Picker } from './picker/picker';
@@ -33,7 +34,7 @@ export interface PickOptionLabel {
  */
 @Component({
   selector: 'app-trait-picks',
-  imports: [TranslatePipe, MarkdownPipe, Picker, Choice],
+  imports: [TranslatePipe, MarkdownPipe, InfoDialog, Picker, Choice],
   template: `
     @let p = pick();
     <div class="trait-pick" [attr.data-testid]="'trait-pick-' + p.key">
@@ -70,13 +71,15 @@ export interface PickOptionLabel {
             (picked)="toggle($event.id, $event.on)"
           />
           @if (fullOptions().length) {
-            <details class="full">
-              <summary>{{ 'picker.more' | t }}</summary>
+            <button type="button" class="btn-ghost more" (click)="moreOpen.set(true)">
+              {{ 'picker.more' | t }}
+            </button>
+            <app-info-dialog [(open)]="moreOpen" [title]="caption()">
               @for (o of fullOptions(); track o.name) {
                 <h4>{{ o.label }}</h4>
                 <div class="md" [innerHTML]="o.text | markdown"></div>
               }
-            </details>
+            </app-info-dialog>
           }
         }
         @case ('form') {
@@ -169,6 +172,7 @@ export interface PickOptionLabel {
   `,
 })
 export class TraitPicks {
+  protected readonly moreOpen = signal(false);
   readonly pick = input.required<SpeciesPick>();
   /** Every spell (for a cantrip pick). */
   readonly spells = input<readonly Spell[]>([]);

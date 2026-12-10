@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, output, resource } from '@angular/core';
+import { Component, computed, inject, input, output, resource, signal } from '@angular/core';
 
 import { DataTextService } from '../../core/i18n/data-text.service';
 import { TranslatePipe } from '../../core/i18n/i18n.service';
@@ -7,6 +7,7 @@ import { eligibleWeapons } from '../../core/rules/class-picks';
 import { RulesDataService } from '../../core/rules/rules-data.service';
 import { SpeciesPick } from '../../core/rules/species-picks';
 import { SheetFeatureChoice } from '../../core/rules/sheet';
+import { InfoDialog } from '../../shared/info-dialog';
 import { MarkdownPipe } from '../../shared/markdown.pipe';
 import { TraitPicks } from '../../shared/trait-picks';
 import { briefText } from '../../shared/trait-choice';
@@ -20,7 +21,7 @@ import { Choice, ChoiceItem } from '../../shared/wizard/choice';
  */
 @Component({
   selector: 'app-feature-choice',
-  imports: [TranslatePipe, MarkdownPipe, TraitPicks, Choice],
+  imports: [TranslatePipe, MarkdownPipe, InfoDialog, TraitPicks, Choice],
   template: `
     @let c = choice();
     @if (c.options?.length) {
@@ -41,13 +42,15 @@ import { Choice, ChoiceItem } from '../../shared/wizard/choice';
           (picked)="onOption($event.id, $event.on)"
         />
         @if (fullOptions().length) {
-          <details class="full">
-            <summary>{{ 'picker.more' | t }}</summary>
+          <button type="button" class="btn-ghost more" (click)="moreOpen.set(true)">
+            {{ 'picker.more' | t }}
+          </button>
+          <app-info-dialog [(open)]="moreOpen" [title]="'sheetx.featureChoice.pick' | t">
             @for (o of fullOptions(); track o.name) {
               <h4>{{ o.name }}</h4>
               <div class="md" [innerHTML]="o.text | markdown"></div>
             }
-          </details>
+          </app-info-dialog>
         }
       </div>
     }
@@ -95,6 +98,7 @@ import { Choice, ChoiceItem } from '../../shared/wizard/choice';
   `,
 })
 export class FeatureChoice {
+  protected readonly moreOpen = signal(false);
   private readonly dataText = inject(DataTextService);
   private readonly rules = inject(RulesDataService);
   private readonly data = resource({ loader: () => this.rules.load() });

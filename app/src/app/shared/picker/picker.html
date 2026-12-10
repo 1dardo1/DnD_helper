@@ -1,7 +1,6 @@
 <ng-template #pick let-item let-solo="solo">
   @let chosen = isChosen(item);
-  @let opened = isOpen(item);
-  <li class="pick" [class.chosen]="chosen" [class.open]="opened" [class.solo]="solo">
+  <li class="pick" [class.chosen]="chosen" [class.solo]="solo">
     <button
       type="button"
       class="pick-main"
@@ -28,13 +27,13 @@
       <button
         type="button"
         class="pick-more btn-ghost"
-        [attr.aria-expanded]="opened"
-        (click)="toggleOpen(item, $event)"
+        aria-haspopup="dialog"
+        (click)="info.set(item)"
       >
-        {{ (opened ? 'picker.less' : 'picker.more') | t }}
+        {{ 'picker.more' | t }}
       </button>
     }
-    @if (opened || solo) {
+    @if (solo) {
       <div class="pick-details">
         @if (detailsTpl(); as tpl) {
           <ng-container *ngTemplateOutlet="tpl; context: { $implicit: item }" />
@@ -142,4 +141,19 @@
       }
     </p>
   }
+}
+
+@if (info(); as item) {
+  <app-info-dialog
+    [open]="true"
+    (openChange)="$event || info.set(null)"
+    [title]="infoTitle(item)"
+    [link]="infoLink(item)"
+  >
+    @if (detailsTpl(); as tpl) {
+      <ng-container *ngTemplateOutlet="tpl; context: { $implicit: item }" />
+    } @else {
+      <app-entry-details [entry]="asEntry(item)" />
+    }
+  </app-info-dialog>
 }

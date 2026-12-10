@@ -1,5 +1,4 @@
 import { Component, computed, input } from '@angular/core';
-import { RouterLink } from '@angular/router';
 
 import { DataNamePipe, DataTextPipe } from '../../core/i18n/data-text.service';
 import { PhrasePipe } from '../../core/i18n/glossary';
@@ -11,15 +10,7 @@ import { EntryPortrait } from './entry-portrait';
 /** The full text of an entry, shown when a picker card is expanded ("Ver más"). */
 @Component({
   selector: 'app-entry-details',
-  imports: [
-    RouterLink,
-    TranslatePipe,
-    DataNamePipe,
-    DataTextPipe,
-    PhrasePipe,
-    MarkdownPipe,
-    EntryPortrait,
-  ],
+  imports: [TranslatePipe, DataNamePipe, DataTextPipe, PhrasePipe, MarkdownPipe, EntryPortrait],
   template: `
     @let e = entry();
     @if (spell(); as s) {
@@ -61,9 +52,6 @@ import { EntryPortrait } from './entry-portrait';
       <h4>{{ 'compendium.equipment' | t }}</h4>
       <p>{{ eq | dataText }}</p>
     }
-    <p class="open">
-      <a [routerLink]="['/compendium', e.type, e.id]">{{ 'picker.open' | t }}</a>
-    </p>
   `,
   styles: `
     :host {
@@ -84,10 +72,6 @@ import { EntryPortrait } from './entry-portrait';
     h4 {
       margin: var(--space-3) 0 var(--space-1);
       color: var(--accent);
-    }
-
-    .open {
-      margin: var(--space-3) 0 0;
     }
   `,
 })
