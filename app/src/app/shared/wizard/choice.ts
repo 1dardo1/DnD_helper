@@ -205,6 +205,12 @@ export function groupChoices<T extends { group?: string }>(
       justify-self: start;
       align-self: stretch;
     }
+    /* long lists on a wide screen: three columns */
+    @media (min-width: 45rem) {
+      .plain:not(.few) ::ng-deep .cards {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
     /* a few options: big cards that fill the width (and some height), with their detail */
     .few ::ng-deep .cards {
       grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
