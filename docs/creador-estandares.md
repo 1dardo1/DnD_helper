@@ -19,8 +19,27 @@ personaje y se rehace al elegir: una decisión aparece cuando lo que la precede 
 6. **Puntos de golpe**, **equipo** (paquetes → tienda → armadura), **nombre**, **retrato**,
    **revisión**.
 
+## Espacio: cada pantalla debe caber sin scroll
+
+Decisiones de la usuaria (válidas para el creador, la subida de nivel y cualquier asistente nuevo):
+
+- **Sin título de página** ("Nuevo personaje"): solo para lectores de pantalla.
+- **Una sola barra fija abajo** que combina navegación y progreso: ← Atrás · paso actual (n/N,
+  pulsable: abre la lista de pasos y lo pendiente) · Siguiente →. Nada de barra de pasos arriba.
+- **Cabecera mínima**: título corto de la decisión + botón **?** que abre la explicación en un
+  popup; a la derecha, botones pequeños **Ver resumen** (popup con el estado del personaje) y
+  **Empezar de nuevo**. Nada de tarjeta de resumen encima de la pregunta.
+- **Títulos de 1-3 palabras** ("Características", no "Aumentos de característica de tu trasfondo").
+- Toda la información para decidir, en la pantalla: en la tarjeta de cada opción (detalle) o en su
+  «Ver más», no en otra página.
+- Si una pantalla no cabe (listas largas: especies, conjuros, tienda), se decide con la usuaria
+  mirando una captura antes de aceptar el scroll.
+- Popups propios (overlay, ✕/Escape, foco), nunca `<details>`, `title` ni controles del sistema.
+
 ## Reglas de cada pantalla
 
+- **Al cerrar un bloque** (especie, trasfondo, clases) una pantalla de resumen
+  (`app-block-summary`) con todo lo conseguido y cada elección con lo elegido y lo no elegido.
 - **Una decisión por pantalla.** Si un bloque pide dos cosas independientes, son dos pantallas
   (añade un `ScreenKind` en `screens.ts` y su `@case`).
 - Cabecera: siempre `app-wizard-step-head` con la pregunta (`wizard.screen.<kind>`, en es y en) y,
@@ -33,7 +52,8 @@ personaje y se rehace al elegir: una decisión aparece cuando lo que la precede 
 | --- | --- | --- |
 | Una entrada del compendio (especie, trasfondo, clase, subclase, dote, conjuro, objeto) | `app-picker` (tarjetas con «Ver más», búsqueda y filtros si hay muchas) | `<select>` |
 | Una o varias opciones cortas (característica, tamaño, idioma, habilidad, herramienta, maestría, método, +2/+1, sí/no) | `app-choice` (`shared/wizard/choice.ts`): las mismas tarjetas; `multiple` + `max` muestra el contador «2 / 3 elegidos» y no deja pasarse | `<select>`, casillas `<input type="checkbox">`, `<input type="radio">` |
-| Un número (niveles, puntuaciones) | `app-stepper` (`shared/wizard/stepper.ts`): − n + | `<input type="number">`, `<select>` de números |
+| Un número (niveles, puntuaciones, PG) | `app-stepper` (`shared/wizard/stepper.ts`): − n + | `<input type="number">`, `<select>` de números |
+| La misma elección repetida muchas veces en una pantalla (método de PG de cada nivel) | `app-choice compact`: fila de chips | `<select>` |
 
 Solo el texto libre (nombre, carpeta, notas) usa `<input>`/`<textarea>`.
 
