@@ -14,43 +14,10 @@
 <section
   class="wz-summary"
   [class.full]="full()"
-  [class.open]="open() || full()"
   [attr.aria-label]="'wizard.summary' | t"
   [appClassTheme]="{ classId: c.classes[0]?.id, subclassId: c.classes[0]?.subclassId }"
 >
-  @if (!full()) {
-    <button
-      type="button"
-      class="fold"
-      [attr.aria-expanded]="open()"
-      aria-controls="wz-summary-body"
-      (click)="open.set(!open())"
-    >
-      <span class="who">
-        <strong>{{ c.name || ('wizard.summary.unnamed' | t) }}</strong>
-        <small>
-          @for (k of s.classes; track k.id; let last = $last) {
-            {{ k.name | dataName: true }} {{ k.level }}{{ last ? '' : ' / ' }}
-          } @empty {
-            {{ 'wizard.summary.noClass' | t }}
-          }
-        </small>
-      </span>
-      <span class="quick">
-        <span
-          ><abbr [title]="'sheet.hitPoints' | t">{{ 'wizard.summary.hpShort' | t }}</abbr>
-          <b>{{ h.max }}</b></span
-        >
-        <span
-          ><abbr [title]="'sheet.armorClass' | t">{{ 'wizard.summary.acShort' | t }}</abbr>
-          <b>{{ s.armorClass.value }}</b></span
-        >
-      </span>
-      <span class="chev" aria-hidden="true">{{ open() ? '▴' : '▾' }}</span>
-    </button>
-  }
-
-  <div class="body" id="wz-summary-body">
+  <div class="body">
     <header class="identity">
       <h2>{{ c.name || ('wizard.summary.unnamed' | t) }}</h2>
       <p>

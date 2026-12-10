@@ -423,6 +423,8 @@ export const wizardEs: Record<keyof typeof wizardEn, string> = {
 
   // ==== ZONA A (fin) ====
   // ==== ZONA B (inicio) ====
+  'wizard.close': 'Cerrar',
+  'wizard.summary.show': 'Ver resumen',
 
   // ==== ZONA B (fin) ====
   // ==== ZONA C (inicio) ====

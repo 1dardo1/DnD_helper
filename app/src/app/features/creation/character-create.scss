@@ -1,32 +1,33 @@
 @use '../../shared/theme/notebook' as nb;
 @use '../../shared/picker/cards';
 
-// Creation wizard: the progress on top, the step (header, decisions) on the page, the live
-// summary beside it on wide screens (folded above it on phones), and the footer stuck to the
-// bottom. Progress, header, footer and summary have their own components (shared/wizard).
+// Creation wizard: the step (header with the decision's title, decisions) on the page, the live
+// summary beside it on wide screens (a pop-up from the header on phones and tablets) and the one
+// bar (steps, Back, Next) stuck to the bottom. Header, bar, pop-up and summary have their own
+// components (shared/wizard).
 
 :host {
   display: block;
 }
 
 .top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-2) var(--space-4);
+  // only the screen readers' page title: the decision's title is the visible heading
   scroll-margin-top: 5.5rem;
-
-  .reset {
-    min-height: var(--tap, 2.75rem);
-  }
 
   @media (max-width: 44.99rem) {
     scroll-margin-top: 0.5rem;
+  }
+}
 
-    h1 {
-      margin-bottom: 0;
-    }
+// the small buttons of the step header: on phones "restart" is only its ↺ (its name is read aloud)
+.reset .lbl {
+  @media (max-width: 29.99rem) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }
 
