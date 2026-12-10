@@ -611,3 +611,16 @@ h3.issue {
     border-color: var(--accent);
   }
 }
+
+/* ZONA C */
+.class-features {
+  margin: 0;
+}
+.class-features + .class-features {
+  margin-top: var(--space-4);
+}
+.class-features .class-head {
+  margin: 0 0 var(--space-2);
+  padding-top: 0;
+  border-top: 0;
+}
