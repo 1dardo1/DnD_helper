@@ -104,10 +104,16 @@ describe('TraitRestDialog: the feat damage types after a rest', () => {
     const card = (name: string) =>
       [...li.querySelectorAll<HTMLButtonElement>('button.pick-main')].find(
         (b) => b.querySelector('.name')?.textContent?.trim() === name,
-      )!;
-    card('Cold').click();
+      );
+    // the pick loads its rules data as a resource, and under a loaded run that takes a few turns
+    for (let i = 0; i < 50 && !card('Cold'); i++) {
+      await new Promise((r) => setTimeout(r, 20));
+      await fixture.whenStable();
+      fixture.detectChanges();
+    }
+    card('Cold')!.click();
     fixture.detectChanges();
-    card('Radiant').click();
+    card('Radiant')!.click();
     fixture.detectChanges();
 
     const done = fixture.nativeElement.querySelector(
