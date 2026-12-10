@@ -206,6 +206,34 @@
   }
 }
 
+@media (min-width: 45rem) {
+  .class-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-3);
+    align-items: start;
+  }
+
+  .class-row > legend {
+    grid-column: 1 / -1;
+  }
+
+  .class-row > .sub {
+    grid-column: 1 / -1;
+  }
+
+  .class-row .row {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 9rem;
+    padding: var(--space-4) var(--space-3);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    font-size: 1.25rem;
+  }
+}
+
 .class-row .row {
   display: flex;
   flex-wrap: wrap;
