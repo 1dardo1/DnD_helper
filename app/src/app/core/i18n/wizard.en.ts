@@ -18,7 +18,7 @@ export const wizardEn = {
   'wizard.block.notChosen': 'Not chosen',
   'wizard.screen.species-summary': 'What your species gives you',
   'wizard.screen.background-summary': 'What your background gives you',
-  'wizard.screen.class-summary': 'What your classes give you',
+  'wizard.screen.class-summary': 'Everything your classes gave you',
   'wizard.steps': 'Steps',
   'wizard.stepsAria': 'Steps of the creation',
   'wizard.progress': '{done} of {total} steps done',

@@ -707,3 +707,40 @@ h3.issue {
   margin: 0;
 }
 /* ZONA E (fin) */
+
+/* Mobile: the decision first. The page title is only for screen readers, the step dots fold under
+   "Pasos" and the question is smaller, so most screens fit without scrolling. */
+@media (max-width: 59.99rem) {
+  .top {
+    justify-content: flex-end;
+
+    h1 {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .reset {
+      min-height: 2.25rem;
+      padding-block: 0;
+      font-size: var(--fs-sm);
+    }
+  }
+
+  :host ::ng-deep .wz-progress .track:not(.open),
+  :host ::ng-deep .wz-progress .meter {
+    display: none;
+  }
+
+  :host ::ng-deep .wz-head h2 {
+    font-size: var(--fs-xl);
+  }
+
+  :host ::ng-deep .wz-head {
+    gap: var(--space-1);
+    padding-bottom: var(--space-2);
+  }
+}

@@ -85,6 +85,7 @@ import { BlockChoice, BlockSummary } from '../../shared/wizard/block-summary';
 import { Stepper } from '../../shared/wizard/stepper';
 import {
   NoteTarget,
+  StepState,
   pendingBySteps,
   stepViews,
   wizardSteps,
@@ -788,11 +789,29 @@ export class CharacterCreate implements LeaveCheck {
   );
   /** What the footer lists: this step's notes (the last step: everything still pending). */
   protected readonly footerNotes = computed<FooterNote[]>(() => {
-    const step = this.current();
+    const sc = this.screen();
     const groups = this.pendingGroups();
-    return (step === 'details' ? groups : groups.filter((g) => g.step === step)).flatMap(
-      (g) => g.items,
-    );
+    if (!sc) return [];
+    // the review lists everything; a block's summary, all that is left in the block
+    if (sc.kind === 'review') return groups.flatMap((g) => g.items);
+    if (sc.kind.endsWith('-summary'))
+      return groups.filter((g) => g.step === sc.step).flatMap((g) => g.items);
+    // any other screen: only what this very decision solves
+    const list = this.screens();
+    const here = this.screenAt();
+    return groups
+      .flatMap((g) => g.items)
+      .filter((n) => {
+        const t = n.target as NoteTarget | undefined;
+        return !!t && screenForTarget(list, t) === here;
+      });
+  });
+  /** The footer's state: that of this screen's own notes. */
+  protected readonly footerState = computed<StepState>(() => {
+    const notes = this.footerNotes();
+    const sc = this.screen();
+    if (sc && (sc.kind === 'review' || sc.kind.endsWith('-summary'))) return this.view().state;
+    return notes.some((n) => !n.issue) ? 'todo' : notes.length ? 'warn' : 'done';
   });
 
   /** The live summary (what's decided so far) and the attacks the sheet would show. */

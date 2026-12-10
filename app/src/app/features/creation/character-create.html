@@ -1169,7 +1169,7 @@
 
   <app-wizard-footer
     [canBack]="stepIndex() > 0"
-    [state]="view().state"
+    [state]="footerState()"
     [notes]="footerNotes()"
     [nextStep]="nextLabel()"
     [finalLabel]="

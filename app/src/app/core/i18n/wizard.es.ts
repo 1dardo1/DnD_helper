@@ -15,7 +15,7 @@ export const wizardEs: Record<keyof typeof wizardEn, string> = {
   'wizard.block.notChosen': 'No elegidas',
   'wizard.screen.species-summary': 'Lo que te da tu especie',
   'wizard.screen.background-summary': 'Lo que te da tu trasfondo',
-  'wizard.screen.class-summary': 'Lo que te dan tus clases',
+  'wizard.screen.class-summary': 'Resumen de tus clases',
   'wizard.steps': 'Pasos',
   'wizard.stepsAria': 'Pasos de la creación',
   'wizard.progress': '{done} de {total} pasos hechos',
