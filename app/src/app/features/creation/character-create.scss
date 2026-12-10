@@ -736,6 +736,9 @@ h3.issue {
   align-items: start;
 
   h3 {
-    margin: 0 0 var(--space-1);
+    margin: 0 0 var(--space-2);
+    font-size: 2.2rem;
+    line-height: 1.1;
+    color: var(--accent);
   }
 }
