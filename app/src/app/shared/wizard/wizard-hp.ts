@@ -20,26 +20,6 @@ import { useWizardTexts } from './wizard-texts';
   selector: 'app-wizard-hp',
   imports: [TranslatePipe, DataNamePipe, HpLevels, Stepper],
   template: `
-    @let hp = parts();
-    <section class="hp-total" aria-live="polite">
-      <p class="big">
-        <span>{{ 'wizard.hp.total' | t }}</span>
-        <strong>{{ hp.max }}</strong>
-      </p>
-      <p class="formula">
-        {{
-          'wizard.hp.formula'
-            | t
-              : {
-                  dice: hp.dice,
-                  con: plusMinus(hp.con),
-                  levels: hp.levels,
-                  other: hp.other ? ('wizard.hp.other' | t: { n: hp.other }) : '',
-                  total: hp.max,
-                }
-        }}
-      </p>
-    </section>
     <fieldset class="hp-all">
       <legend>{{ 'wizard.hp.all' | t }}</legend>
       <button type="button" (click)="everywhere('roll')">{{ 'wizard.hp.rollAll' | t }}</button>
@@ -95,39 +75,6 @@ import { useWizardTexts } from './wizard-texts';
     :host {
       display: grid;
       gap: var(--space-4);
-    }
-
-    .hp-total {
-      display: grid;
-      gap: var(--space-1);
-      padding: var(--space-3) var(--space-4);
-      background: var(--card);
-      border: 1px solid var(--line-strong);
-      border-radius: var(--radius-md);
-      box-shadow: var(--shadow-1);
-
-      .big {
-        display: flex;
-        align-items: baseline;
-        justify-content: space-between;
-        gap: var(--space-3);
-        margin: 0;
-        font-family: var(--font-title);
-        font-size: var(--fs-lg);
-      }
-
-      strong {
-        font-family: var(--font-hand);
-        font-size: 2.6rem;
-        line-height: 1;
-        color: var(--accent);
-      }
-
-      .formula {
-        margin: 0;
-        font-size: var(--fs-sm);
-        color: var(--ink-soft);
-      }
     }
 
     fieldset {

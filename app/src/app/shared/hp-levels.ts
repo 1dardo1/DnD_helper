@@ -33,14 +33,19 @@ import { Stepper } from './wizard/stepper';
       @let m = method(i);
       <div class="lv" [class.rolling]="rolling() === i" [class.house]="lvlOne && m !== null">
         <span class="n">{{ 'compendium.level' | t: { level: i + 1 } }}</span>
-        <app-choice
-          compact
-          class="method"
-          [label]="'hp.method' | t"
-          [items]="methodItems(lvlOne, m)"
-          [selected]="[m ?? '']"
-          (picked)="setMethod(i, $event.id)"
-        />
+        @if (lvlOne && m === null) {
+          <!-- the rule gives the die's maximum on level 1: nothing to choose -->
+          <span class="method fixed-rule">{{ 'wizard.hp.firstMax' | t: { die: die() } }}</span>
+        } @else {
+          <app-choice
+            compact
+            class="method"
+            [label]="'hp.method' | t"
+            [items]="methodItems(lvlOne, m)"
+            [selected]="[m ?? '']"
+            (picked)="setMethod(i, $event.id)"
+          />
+        }
         @switch (m) {
           @case ('roll') {
             <button type="button" (click)="roll(i)" [disabled]="rolling() !== null">
