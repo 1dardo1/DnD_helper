@@ -32,49 +32,40 @@ import { Stepper } from './wizard/stepper';
       @let lvlOne = first() && i === 0;
       @let m = method(i);
       <div class="lv" [class.rolling]="rolling() === i" [class.house]="lvlOne && m !== null">
-        <span class="n">{{ 'compendium.level' | t: { level: i + 1 } }}</span>
-        @if (lvlOne && m === null) {
-          <!-- the rule gives the die's maximum on level 1: nothing to choose -->
-          <span class="method fixed-rule">{{ 'wizard.hp.firstMax' | t: { die: die() } }}</span>
-        } @else {
-          <app-choice
-            compact
-            class="method"
-            [label]="'hp.method' | t"
-            [items]="methodItems(lvlOne, m)"
-            [selected]="[m ?? '']"
-            (picked)="setMethod(i, $event.id)"
-          />
-        }
-        @switch (m) {
-          @case ('roll') {
-            <button type="button" (click)="roll(i)" [disabled]="rolling() !== null">
-              {{ (entry().hp[i] === null ? 'hp.roll' : 'hp.reroll') | t: { die: die() } }}
-            </button>
-            <app-stepper
-              [label]="'hp.actual' | t: { die: die() }"
-              [min]="1"
-              [max]="die()"
-              [value]="rolling() === i ? face() : (entry().hp[i] ?? avg())"
-              (valueChange)="setValue(i, '' + $event)"
+        <div class="left">
+          <span class="n">{{ 'compendium.level' | t: { level: i + 1 } }}</span>
+          @if (lvlOne && m === null) {
+            <!-- the rule gives the die's maximum on level 1: nothing to choose -->
+            <span class="method fixed-rule">{{ 'wizard.hp.firstMax' | t: { die: die() } }}</span>
+          } @else {
+            <app-choice
+              compact
+              class="method"
+              [label]="'hp.method' | t"
+              [items]="methodItems(lvlOne, m)"
+              [selected]="[m ?? '']"
+              (picked)="setMethod(i, $event.id)"
             />
           }
-          @case ('average') {
-            <span class="val">{{ avg() }}</span>
-          }
-          @case ('fixed') {
-            <app-stepper
-              [label]="'hp.fixedValue' | t: { die: die() }"
-              [min]="1"
-              [max]="die()"
-              [value]="entry().hp[i] ?? avg()"
-              (valueChange)="setValue(i, '' + $event)"
-            />
-          }
-          @default {
-            @if (lvlOne) {
-              <span class="val">{{ die() }}</span>
-            } @else {
+        </div>
+        <div class="right">
+          @switch (m) {
+            @case ('roll') {
+              <button type="button" (click)="roll(i)" [disabled]="rolling() !== null">
+                {{ (entry().hp[i] === null ? 'hp.roll' : 'hp.reroll') | t: { die: die() } }}
+              </button>
+              <app-stepper
+                [label]="'hp.actual' | t: { die: die() }"
+                [min]="1"
+                [max]="die()"
+                [value]="rolling() === i ? face() : (entry().hp[i] ?? avg())"
+                (valueChange)="setValue(i, '' + $event)"
+              />
+            }
+            @case ('average') {
+              <span class="val">{{ avg() }}</span>
+            }
+            @case ('fixed') {
               <app-stepper
                 [label]="'hp.fixedValue' | t: { die: die() }"
                 [min]="1"
@@ -83,22 +74,35 @@ import { Stepper } from './wizard/stepper';
                 (valueChange)="setValue(i, '' + $event)"
               />
             }
+            @default {
+              @if (lvlOne) {
+                <span class="val">{{ die() }}</span>
+              } @else {
+                <app-stepper
+                  [label]="'hp.fixedValue' | t: { die: die() }"
+                  [min]="1"
+                  [max]="die()"
+                  [value]="entry().hp[i] ?? avg()"
+                  (valueChange)="setValue(i, '' + $event)"
+                />
+              }
+            }
           }
-        }
-        @if (m === 'fixed' && shown().length > 1 && i === firstFixed()) {
-          <button type="button" class="all" (click)="applyAll(i)">{{ 'hp.applyAll' | t }}</button>
-        }
-        @if (m === 'roll' && entry().hp[i] === null && rolling() !== i) {
-          <small class="hint">{{
-            (lvlOne ? 'wizard.hp.firstNotRolled' : 'hp.notRolled') | t: { avg: avg(), die: die() }
-          }}</small>
-        }
-        @if (lvlOne && m !== null) {
-          <small class="hint rule">{{ 'wizard.hp.firstRule' | t }}</small>
-        }
-        @if (con() !== null) {
-          <small class="res">{{ 'hp.result' | t: { n: gained(i), total: total(i) } }}</small>
-        }
+          @if (m === 'fixed' && shown().length > 1 && i === firstFixed()) {
+            <button type="button" class="all" (click)="applyAll(i)">{{ 'hp.applyAll' | t }}</button>
+          }
+          @if (m === 'roll' && entry().hp[i] === null && rolling() !== i) {
+            <small class="hint">{{
+              (lvlOne ? 'wizard.hp.firstNotRolled' : 'hp.notRolled') | t: { avg: avg(), die: die() }
+            }}</small>
+          }
+          @if (lvlOne && m !== null) {
+            <small class="hint rule">{{ 'wizard.hp.firstRule' | t }}</small>
+          }
+          @if (con() !== null) {
+            <small class="res">{{ 'hp.result' | t: { n: gained(i), total: total(i) } }}</small>
+          }
+        </div>
       </div>
     }
   `,
@@ -106,32 +110,41 @@ import { Stepper } from './wizard/stepper';
     :host {
       display: block;
     }
+    // a level in two columns: the level and how it is obtained on the left (the ways as a 2 x 2
+    // grid), its value and result on the right: short, so the screen scrolls less
     .lv {
-      display: flex;
-      flex-wrap: wrap;
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
       align-items: center;
-      gap: 0.4rem 0.6rem;
+      gap: 0.3rem var(--space-3);
       padding: 0.4rem 0;
       border-bottom: 1px dotted var(--border, #8884);
     }
+    .left,
+    .right {
+      display: grid;
+      gap: 0.3rem;
+      min-width: 0;
+      align-content: center;
+    }
     .n {
-      min-width: 4.5rem;
       font-weight: 600;
     }
-    // the method's chips take the whole row under the level: they wrap, never leave the card
     .method {
-      flex: 1 1 100%;
       min-width: 0;
       max-width: 100%;
     }
     .method ::ng-deep .chips {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-1);
       max-width: 100%;
     }
     .method ::ng-deep .chip {
       max-width: 100%;
       height: auto;
       min-height: var(--tap);
-      padding-block: 0.2rem;
+      padding: 0.2rem var(--space-2);
       white-space: normal;
       text-align: start;
       overflow-wrap: anywhere;
@@ -140,15 +153,11 @@ import { Stepper } from './wizard/stepper';
       width: 4.5rem;
     }
     .val {
+      font-size: var(--fs-lg);
       font-weight: 600;
-      min-width: 4.5rem;
     }
     .res {
-      flex: 1 1 100%;
       opacity: 0.8;
-    }
-    .hint {
-      flex: 1 1 100%;
     }
     .rule {
       font-style: italic;
