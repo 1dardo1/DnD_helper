@@ -49,32 +49,23 @@
   <app-wizard-progress [steps]="progress()" [current]="st" (go)="setStep($event)" />
 
   <ng-template #toolPicker let-tc>
-    <fieldset
-      [attr.data-anchor]="tc.slot === 'background' ? 'bg-tools' : 'tools'"
-      [attr.data-jump]="'tool:' + tc.slot"
-    >
-      <legend>
-        {{
-          'create.toolChoice'
-            | t
-              : {
-                  group: toolGroupLabel(tc.groups),
-                  chosen: toolsIn(tc.slot).length,
-                  count: tc.count,
-                }
-        }}
-      </legend>
-      @for (tool of tc.options; track tool) {
-        <label class="inline">
-          <input
-            type="checkbox"
-            [checked]="toolsIn(tc.slot).includes(tool)"
-            (change)="setTool(tc.slot, tool, checked($event))"
-          />
-          {{ tool | term: 'tool' }}
-        </label>
-      }
-    </fieldset>
+    @let tp = toolPickers().get(tc.slot);
+    @if (tp) {
+      <div
+        [attr.data-anchor]="tc.slot === 'background' ? 'bg-tools' : 'tools'"
+        [attr.data-jump]="'tool:' + tc.slot"
+      >
+        <p class="hint">{{ tp.label }}</p>
+        <app-choice
+          multiple
+          [max]="tc.count"
+          [items]="tp.items"
+          [selected]="tp.selected"
+          [label]="tp.label"
+          (picked)="setTool(tc.slot, $event.id, $event.on)"
+        />
+      </div>
+    }
   </ng-template>
 
   <div class="layout" [class.solo]="st === 'details'">
@@ -330,47 +321,32 @@
         @case ('bg-increases') {
           @if (background(); as b) {
             <!-- SCREEN:bg-increases -->
-            <fieldset data-anchor="bg-increases">
-              <legend>{{ 'create.backgroundIncreases' | t }}</legend>
-              <label class="inline">
-                <input
-                  type="radio"
-                  name="bgmode"
-                  [checked]="backgroundMode() === '2-1'"
-                  (change)="setBackgroundMode('2-1')"
-                />
-                +2 / +1
-              </label>
-              <label class="inline">
-                <input
-                  type="radio"
-                  name="bgmode"
-                  [checked]="backgroundMode() === '1-1-1'"
-                  (change)="setBackgroundMode('1-1-1')"
-                />
-                +1 / +1 / +1
-              </label>
+            <div data-anchor="bg-increases">
+              <app-choice
+                [items]="bgModeItems"
+                [selected]="bgModeSelected()"
+                [label]="'create.backgroundIncreases' | t"
+                (picked)="$event.id !== backgroundMode() && setBackgroundMode($event.id)"
+              />
               @if (backgroundMode() === '2-1') {
-                @for (amount of [2, 1]; track amount) {
-                  <label>
-                    +{{ amount }}
-                    <select
-                      [value]="backgroundPick($any(amount))"
-                      (change)="setBackgroundPick($any(amount), value($event))"
-                    >
-                      <option value="">—</option>
-                      @for (a of b.abilityScores; track a) {
-                        <option [value]="a" [disabled]="backgroundPick(amount === 2 ? 1 : 2) === a">
-                          {{ 'ability.' + a | t }}{{ primaryOf(a).length ? ' ★' : '' }}
-                        </option>
-                      }
-                    </select>
-                  </label>
-                }
+                <h3>+2</h3>
+                <app-choice
+                  label="+2"
+                  [items]="bgIncrease()[2].items"
+                  [selected]="bgIncrease()[2].selected"
+                  (picked)="setBackgroundPick(2, $event.id)"
+                />
+                <h3>+1</h3>
+                <app-choice
+                  label="+1"
+                  [items]="bgIncrease()[1].items"
+                  [selected]="bgIncrease()[1].selected"
+                  (picked)="setBackgroundPick(1, $event.id)"
+                />
               } @else {
-                <p>{{ b.abilityScores.map(abilityLabel).join(', ') }} +1</p>
+                <p class="hint">{{ b.abilityScores.map(abilityLabel).join(', ') }} +1</p>
               }
-            </fieldset>
+            </div>
           }
         }
         @case ('tools') {
