@@ -33,7 +33,6 @@ import {
   RARE_LANGUAGES,
   STANDARD_ARRAY,
   STANDARD_LANGUAGES,
-  STEPS,
   SlotKind,
   Step,
   expertiseCount,
@@ -68,9 +67,25 @@ import {
   sameContent,
   writeEditDraft,
 } from '../../core/creation/edit-draft';
-import { clearStep, readStep, sessionMemory, writeStep } from '../../core/creation/wizard-memory';
+import {
+  clearStep,
+  readScreen,
+  sessionMemory,
+  writeScreen,
+} from '../../core/creation/wizard-memory';
+import {
+  Screen,
+  buildScreens,
+  firstOfStep,
+  screenForTarget,
+  screenIndex,
+} from '../../core/creation/screens';
+import { Choice, ChoiceItem } from '../../shared/wizard/choice';
+import { BlockChoice, BlockSummary } from '../../shared/wizard/block-summary';
+import { Stepper } from '../../shared/wizard/stepper';
 import {
   NoteTarget,
+  StepState,
   pendingBySteps,
   stepViews,
   wizardSteps,
@@ -87,8 +102,13 @@ import {
 } from '../../core/creation/spell-choices';
 import { DataNamePipe, DataTextPipe, DataTextService } from '../../core/i18n/data-text.service';
 import { baseSummary } from '../../core/characters/base-label';
-import { TermPipe, term } from '../../core/i18n/glossary';
-import { I18nService, LocalDatePipe, TranslatePipe } from '../../core/i18n/i18n.service';
+import { term } from '../../core/i18n/glossary';
+import {
+  I18nService,
+  LocalDatePipe,
+  TranslatePipe,
+  TranslationKey,
+} from '../../core/i18n/i18n.service';
 import {
   Character,
   FeatChoice,
@@ -99,7 +119,7 @@ import { Ability, ClassOption, DndClass, Feat, Feature, Item } from '../../core/
 import { attacksFor, proficientWith } from '../../core/rules/attacks';
 import { weaponEntriesOf } from '../../core/characters/weapons';
 import { casterSpellLists, castingOf, computeSheet } from '../../core/rules/engine';
-import { FeatSource, listOfFeatName } from '../../core/rules/feat-effects';
+import { FeatSource, featNeedsChoices, listOfFeatName } from '../../core/rules/feat-effects';
 import {
   SpeciesPick,
   SpeciesTraitView,
@@ -110,6 +130,7 @@ import {
   speciesTraits,
 } from '../../core/rules/species-picks';
 import { traitChoiceFor, traitChoiceKey, translatedOptions } from '../../core/rules/trait-choices';
+import { traitRules } from '../../core/rules/trait-effects';
 import { FeatChoices } from '../../shared/feat-choices';
 import { resizeHp } from '../../core/creation/hp-levels';
 import { PortraitPicker } from '../../shared/portrait-picker';
@@ -175,7 +196,6 @@ type ClassEntry = Character['classes'][number];
     NgTemplateOutlet,
     TranslatePipe,
     LocalDatePipe,
-    TermPipe,
     DataNamePipe,
     DataTextPipe,
     MarkdownPipe,
@@ -197,6 +217,9 @@ type ClassEntry = Character['classes'][number];
     WizardSummaryPanel,
     WizardHp,
     WizardPending,
+    Choice,
+    Stepper,
+    BlockSummary,
   ],
   templateUrl: './character-create.html',
   styleUrl: './character-create.scss',
@@ -229,7 +252,6 @@ export class CharacterCreate implements LeaveCheck {
   /** All from the class's own list, so no class filter. */
   protected readonly spellFacets = ENTRY_FACETS.spell.filter((k) => k !== 'class');
 
-  protected readonly step = signal<Step>('class');
   protected readonly draft = signal<Character>(newCharacter('', ''));
   private loadedFor: string | null | undefined = undefined;
   /** Editing: the saved character the draft is compared with (null until it's loaded). */
@@ -607,10 +629,131 @@ export class CharacterCreate implements LeaveCheck {
   // -- the steps and their state -------------------------------------------------------
   /** The steps this character goes through (spells only when a class casts). */
   protected readonly steps = computed(() => wizardSteps(this.casters().length > 0));
-  /** The step shown: the one chosen, or class choices if spells no longer apply. */
-  protected readonly current = computed<Step>(() =>
-    this.steps().includes(this.step()) ? this.step() : 'choices',
+  // -- the screens: one decision each (core/creation/screens.ts) ----------------------------
+  /** The screen open: its id (stays on it while the list changes) and its last position. */
+  protected readonly screenId = signal<string | null>(null);
+  private readonly screenPos = signal(0);
+
+  /** Every decision this character goes through, in order, rebuilt as choices are made. */
+  protected readonly screens = computed<Screen[]>(() => {
+    const c = this.draft();
+    const sp = this.species();
+    const bgFeat = this.backgroundFeat();
+    const spFeat = this.speciesFeatKind() ? this.slotSource('species') : null;
+    const featKey = (src: FeatSource | null) =>
+      src && (featNeedsChoices(src.feat) || this.abilityAsked(src.key)) ? src.key : null;
+    const choices = this.classFeatureChoices();
+    const tools = this.tools();
+    return buildScreens({
+      species: !!sp,
+      variants: this.variants().length > 0,
+      traitChoices: this.speciesTraitChoices().map((tc) => tc.key),
+      traitPicks: this.speciesTraitPicks().map((tp) => tp.pick.key),
+      speciesAbility: this.speciesAbilityNeeded(),
+      size: (sp?.size.length ?? 0) > 1,
+      speciesFeat: !!this.speciesFeatKind(),
+      speciesFeatChoices: featKey(spFeat),
+      background: !!this.background(),
+      backgroundFeatChoices: featKey(bgFeat),
+      backgroundTools: tools.some((t) => t.slot === 'background'),
+      classes: this.rows().map((r) => ({
+        id: r.cls ? r.entry.id : '',
+        subclass: !!r.cls && r.entry.level >= r.cls.subclassLevel,
+        keyAbility: !!this.keyOf(r.cls),
+        subSpellAbility: !this.keyOf(r.cls) && !!r.sub?.spellcasting?.abilityChoices,
+        featureChoices: choices
+          .filter((fc) => fc.sourceId === r.entry.id || fc.sourceId === r.entry.subclassId)
+          .map((fc) => fc.key),
+        slots: r.slots.map((sl) => {
+          const feat = this.slotFeatEntry(sl.slot);
+          return {
+            slot: sl.slot,
+            featChoices: featKey(this.slotSource(sl.slot)),
+            abilityPicks: this.slotPicks(feat).picks > 0,
+          };
+        }),
+        optionGroups: r.optionGroups.map((g) => g.group),
+        toolSlots: tools
+          .filter((t) => t.slot === `class:${r.entry.id}` || t.slot === `multiclass:${r.entry.id}`)
+          .map((t) => t.slot),
+        cantrips: !!r.spells && r.spells.cantripCount !== null,
+        spells: !!r.spells,
+      })),
+      skills: this.skillChoice().count > 0,
+      expertise: this.expertiseTotal() > 0,
+      masteries: this.masterySlots() > 0,
+      abilityMethod: !!c.abilityScores,
+      hasClass: this.classList().length > 0,
+      shield: this.carriesShield(),
+    });
+  });
+  protected readonly screenAt = computed(() =>
+    screenIndex(this.screens(), this.screenId(), this.screenPos()),
   );
+  protected readonly screen = computed(() => this.screens()[this.screenAt()]);
+  /** The class row the screen is about (subclass, feats, spells of one class...). */
+  protected readonly screenRow = computed(() => {
+    const i = this.screen()?.classIndex;
+    return i === undefined ? null : (this.rows()[i] ?? null);
+  });
+  /** The class feature choice the screen is about. */
+  protected readonly screenFeature = computed(() => {
+    const key = this.screen()?.key;
+    return this.classFeatureChoices().find((fc) => fc.key === key) ?? null;
+  });
+
+  /** The question of a screen: "Mago: elige tus trucos". */
+  protected screenTitle(sc: Screen | undefined): string {
+    if (!sc) return '';
+    const row = sc.classIndex === undefined ? null : this.rows()[sc.classIndex];
+    const cls = row?.cls ? this.dataText.shortName(row.cls.name) : '';
+    let what = '';
+    let level: number | string = row?.entry.level ?? '';
+    const key = sc.key ?? '';
+    switch (sc.kind) {
+      case 'trait-choice':
+        what = this.dataText.shortName(
+          this.speciesTraitChoices().find((t) => t.key === key)?.trait ?? '',
+        );
+        break;
+      case 'trait-pick':
+        what = this.dataText.shortName(
+          this.speciesTraitPicks().find((t) => t.pick.key === key)?.pick.trait ?? '',
+        );
+        break;
+      case 'feat-choices': {
+        const feat = key === 'background' ? this.backgroundFeat()?.feat : this.slotFeatEntry(key);
+        what = this.dataText.shortName(feat?.name ?? '');
+        break;
+      }
+      case 'subclass':
+        what = this.dataText.text(row?.cls?.subclassTitle ?? '');
+        break;
+      case 'class-feature':
+        what = this.dataText.shortName(this.screenFeature()?.feature ?? '');
+        break;
+      case 'feat-slot':
+      case 'slot-ability': {
+        const s = row?.slots.find((x) => x.slot === key);
+        level = s?.level ?? level;
+        what = s ? this.i18n.t(`create.slot.${s.kind}` as never, { level: s.level }) : '';
+        break;
+      }
+      case 'options':
+        what = this.groupLabel(key);
+        break;
+    }
+    return this.i18n.t(`wizard.screen.${sc.kind}` as never, { cls, what, level });
+  }
+
+  /** A line under the question, for the screens that need one. */
+  protected screenLead(sc: Screen | undefined): string {
+    if (sc?.kind === 'features') return this.i18n.t('wizard.screen.features.lead' as never);
+    return '';
+  }
+
+  /** The step shown: the one of the open screen. */
+  protected readonly current = computed<Step>(() => this.screen()?.step ?? 'species');
   protected readonly views = computed(() =>
     stepViews(this.steps(), this.notes(), (s) => this.filled(s)),
   );
@@ -646,11 +789,29 @@ export class CharacterCreate implements LeaveCheck {
   );
   /** What the footer lists: this step's notes (the last step: everything still pending). */
   protected readonly footerNotes = computed<FooterNote[]>(() => {
-    const step = this.current();
+    const sc = this.screen();
     const groups = this.pendingGroups();
-    return (step === 'details' ? groups : groups.filter((g) => g.step === step)).flatMap(
-      (g) => g.items,
-    );
+    if (!sc) return [];
+    // the review lists everything; a block's summary, all that is left in the block
+    if (sc.kind === 'review') return groups.flatMap((g) => g.items);
+    if (sc.kind.endsWith('-summary'))
+      return groups.filter((g) => g.step === sc.step).flatMap((g) => g.items);
+    // any other screen: only what this very decision solves
+    const list = this.screens();
+    const here = this.screenAt();
+    return groups
+      .flatMap((g) => g.items)
+      .filter((n) => {
+        const t = n.target as NoteTarget | undefined;
+        return !!t && screenForTarget(list, t) === here;
+      });
+  });
+  /** The footer's state: that of this screen's own notes. */
+  protected readonly footerState = computed<StepState>(() => {
+    const notes = this.footerNotes();
+    const sc = this.screen();
+    if (sc && (sc.kind === 'review' || sc.kind.endsWith('-summary'))) return this.view().state;
+    return notes.some((n) => !n.issue) ? 'todo' : notes.length ? 'warn' : 'done';
   });
 
   /** The live summary (what's decided so far) and the attacks the sheet would show. */
@@ -691,11 +852,6 @@ export class CharacterCreate implements LeaveCheck {
         this.restoreStep('new');
       }
     });
-    // The step stays when the page is rebuilt: coming back from an entry of the compendium.
-    effect(() => {
-      const step = this.step();
-      if (this.stepScope) writeStep(sessionMemory(), this.stepScope, step);
-    });
     // Keep the draft of a new character in this browser until it's saved.
     effect(() => {
       if (!this.id()) saveDraft(this.draft());
@@ -719,8 +875,8 @@ export class CharacterCreate implements LeaveCheck {
 
   /** Back from the compendium (or a reload): the step that was open. */
   private restoreStep(scope: string): void {
-    const step = readStep(sessionMemory(), scope, STEPS);
-    if (step) this.step.set(step);
+    const id = readScreen(sessionMemory(), scope);
+    if (id) this.screenId.set(id);
     this.stepScope = scope;
   }
 
@@ -943,51 +1099,49 @@ export class CharacterCreate implements LeaveCheck {
   }
 
   protected stepIndex(): number {
-    return this.steps().indexOf(this.current());
+    return this.screenAt();
   }
 
+  /** The next decision's question (the footer's "Siguiente: ..."). */
   protected nextLabel(): string | null {
-    const next = this.steps()[this.stepIndex() + 1];
-    return next ? this.stepLabel(next) : null;
+    const next = this.screens()[this.screenAt() + 1];
+    return next ? this.screenTitle(next) : null;
   }
 
   protected go(delta: number): void {
-    const steps = this.steps();
-    const i = Math.min(Math.max(this.stepIndex() + delta, 0), steps.length - 1);
-    this.setStep(steps[i]);
+    this.openScreen(this.screenAt() + delta);
+  }
+
+  /** Opens the screen at a position: to its top, focused. */
+  protected openScreen(index: number): void {
+    const list = this.screens();
+    const i = Math.min(Math.max(index, 0), list.length - 1);
+    const sc = list[i];
+    if (!sc) return;
+    if (sc.step === 'equipment') this.prefillEquipment();
+    this.screenPos.set(i);
+    this.screenId.set(sc.id);
+    if (this.stepScope) writeScreen(sessionMemory(), this.stepScope, sc.id);
+    afterNextRender(
+      () => {
+        this.top()?.nativeElement.scrollIntoView({ block: 'start', behavior: 'smooth' });
+        this.stepSection()?.nativeElement.focus({ preventScroll: true });
+      },
+      { injector: this.injector },
+    );
   }
 
   private readonly injector = inject(Injector);
   private readonly top = viewChild<ElementRef<HTMLElement>>('top');
   private readonly stepSection = viewChild<ElementRef<HTMLElement>>('stepSection');
 
+  /** A step (progress bar, summary) or a note's target: the screen that solves it. */
   protected setStep(s: string, anchor?: string): void {
-    const step = (this.steps() as string[]).includes(s) ? (s as Step) : this.current();
-    if (step === 'equipment') this.prefillEquipment();
-    const changed = step !== this.current();
-    this.step.set(step);
-    if (!changed && !anchor) return;
-    afterNextRender(
-      () => {
-        const target = anchor
-          ? this.host.nativeElement.querySelector<HTMLElement>(`[data-anchor="${anchor}"]`)
-          : null;
-        if (target) {
-          // a note tapped: to the part of the step that solves it, highlighted for a moment
-          target.scrollIntoView({ block: 'center', behavior: 'smooth' });
-          target.classList.add('flash');
-          setTimeout(() => target.classList.remove('flash'), 1600);
-          target
-            .querySelector<HTMLElement>('input, select, textarea')
-            ?.focus({ preventScroll: true });
-          return;
-        }
-        // go to the top of the new step (the button pressed was usually at the bottom)
-        this.top()?.nativeElement.scrollIntoView({ block: 'start', behavior: 'smooth' });
-        this.stepSection()?.nativeElement.focus({ preventScroll: true });
-      },
-      { injector: this.injector },
-    );
+    if (!(this.steps() as string[]).includes(s)) return;
+    const step = s as Step;
+    const list = this.screens();
+    const i = anchor ? screenForTarget(list, { step, anchor }) : firstOfStep(list, step);
+    if (i >= 0) this.openScreen(i);
   }
 
   /**
@@ -1838,7 +1992,7 @@ export class CharacterCreate implements LeaveCheck {
     if (!confirm(this.i18n.t('create.confirmRestart' as never))) return;
     clearDraft();
     this.draft.set(this.blank());
-    this.step.set('class');
+    this.openScreen(0);
   }
 
   /** Editing: forgets the changes not saved yet and goes back to the saved character. */
@@ -1853,8 +2007,396 @@ export class CharacterCreate implements LeaveCheck {
       this.editBase.set(stored);
       this.draft.set(stored);
     }
-    this.step.set('class');
+    this.openScreen(0);
   }
+
+  // -- block summaries and identity (one decision per screen) -----------------------------
+  /** Each species choice with what was picked and what was left, for the species summary. */
+  protected readonly speciesBlockChoices = computed<BlockChoice[]>(() => {
+    const c = this.draft();
+    const out: BlockChoice[] = [];
+    const variants = this.variants();
+    if (variants.length) {
+      const chosen = c.species?.variant ?? '';
+      out.push({
+        label: this.i18n.t('create.variant' as never),
+        chosen: variants.filter((v) => v.id === chosen).map((v) => this.dataText.shortName(v.name)),
+        notChosen: variants
+          .filter((v) => v.id !== chosen)
+          .map((v) => this.dataText.shortName(v.name)),
+      });
+    }
+    for (const tc of this.speciesTraitChoices()) {
+      const chosen = c.choices.traitChoices?.[tc.key] ?? null;
+      out.push({
+        label: this.dataText.shortName(tc.trait),
+        chosen: tc.options.filter((o) => o.value === chosen).map((o) => o.label),
+        notChosen: tc.options.filter((o) => o.value !== chosen).map((o) => o.label),
+      });
+    }
+    const sf = this.slotFeatEntry('species');
+    if (sf)
+      out.push({
+        label: this.i18n.t('create.speciesFeat' as never),
+        chosen: [this.dataText.shortName(sf.name)],
+        notChosen: [],
+      });
+    return out;
+  });
+
+  /** The background's choices: its feat and the increases (what was raised and what not). */
+  protected readonly backgroundBlockChoices = computed<BlockChoice[]>(() => {
+    const b = this.background();
+    if (!b) return [];
+    const inc = this.draft().background?.abilityIncreases ?? {};
+    const out: BlockChoice[] = [
+      {
+        label: this.i18n.t('create.backgroundIncreases' as never),
+        chosen: b.abilityScores
+          .filter((a) => inc[a])
+          .map((a) => `${this.abilityLabel(a)} +${inc[a]}`),
+        notChosen: b.abilityScores.filter((a) => !inc[a]).map((a) => this.abilityLabel(a)),
+      },
+    ];
+    return out;
+  });
+
+  /** Every class choice: subclass, the features with options, feats and option groups. */
+  protected readonly classBlockChoices = computed<BlockChoice[]>(() => {
+    const c = this.draft();
+    const out: BlockChoice[] = [];
+    for (const r of this.rows()) {
+      if (!r.cls) continue;
+      const cls = this.dataText.shortName(r.cls.name);
+      if (r.entry.level >= r.cls.subclassLevel)
+        out.push({
+          label: `${cls}: ${this.dataText.text(r.cls.subclassTitle)}`,
+          chosen: r.sub ? [this.dataText.shortName(r.sub.name)] : [],
+          notChosen: r.subclasses
+            .filter((s) => s.id !== r.entry.subclassId)
+            .map((s) => this.dataText.shortName(s.name)),
+        });
+      for (const s of r.slots) {
+        const feat = this.slotFeatEntry(s.slot);
+        out.push({
+          label: `${cls} ${s.level}: ${this.i18n.t(`create.slot.${s.kind}` as never, { level: s.level })}`,
+          chosen: feat ? [this.dataText.shortName(feat.name)] : [],
+          notChosen: [],
+        });
+      }
+      for (const g of r.optionGroups) {
+        const on = new Set(c.choices.options);
+        out.push({
+          label: `${cls}: ${this.groupLabel(g.group)}`,
+          chosen: g.options.filter((o) => on.has(o.id)).map((o) => this.dataText.shortName(o.name)),
+          notChosen: [],
+        });
+      }
+    }
+    for (const fc of this.classFeatureChoices()) {
+      if (!fc.options?.length) continue;
+      out.push({
+        label: this.dataText.shortName(fc.feature),
+        chosen: fc.options
+          .filter((o) => o.name === fc.chosen)
+          .map((o) => this.dataText.shortName(o.name)),
+        notChosen: fc.options
+          .filter((o) => o.name !== fc.chosen)
+          .map((o) => this.dataText.shortName(o.name)),
+      });
+    }
+    return out;
+  });
+
+  /** The folders to file the character in: none, the known ones, or a new one written. */
+  protected readonly newFolder = signal('');
+  protected readonly folderItems = computed<ChoiceItem[]>(() => [
+    { id: '', name: this.i18n.t('wizard.review.noFolder' as never) },
+    ...this.folders().map((f) => ({ id: f, name: f })),
+  ]);
+  protected addFolder(): void {
+    const name = this.newFolder().trim();
+    if (!name) return;
+    this.patch(this.withFolder(name));
+    this.newFolder.set('');
+  }
+
+  // ==== ZONA A: especie (inicio) ====
+  /** INT, SAB y CAR para elegir la característica de lanzamiento de los rasgos de especie. */
+  protected readonly speciesAbilityItems = computed<ChoiceItem[]>(() =>
+    this.spellAbilities.map((a) => ({
+      id: a,
+      name: this.i18n.t(`ability.${a}` as never),
+      detail: a,
+    })),
+  );
+
+  /** Tamaños que admite la especie, traducidos. */
+  protected readonly sizeItems = computed<ChoiceItem[]>(() =>
+    (this.species()?.size ?? []).map((z) => ({
+      id: z,
+      name: term(this.i18n.language(), 'size', z),
+    })),
+  );
+
+  /** Idiomas que dan en su texto los rasgos fijos de la especie o de su variante ("Aprendes Silvano"). */
+  private readonly speciesGivenLanguages = computed<string[]>(() => {
+    const sp = this.species();
+    if (!sp) return [];
+    const variant = sp.variants.find((v) => v.name === this.draft().species?.variant);
+    return [...sp.traits, ...(variant?.traits ?? [])].flatMap(
+      (t) => traitRules({ name: t.name, description: t.description ?? '' }).languages,
+    );
+  });
+
+  /** Idiomas del compendio; los raros con su aviso y los que da la especie marcados. */
+  protected readonly languageItems = computed<ChoiceItem[]>(() => {
+    const given = this.speciesGivenLanguages();
+    return this.languages.map((l) => ({
+      id: l,
+      name: term(this.i18n.language(), 'language', l),
+      detail: this.rareLanguages.includes(l) ? this.i18n.t('create.rare' as never) : undefined,
+      mark: given.includes(l) ? this.i18n.t('wizard.summary.from.species' as never) : undefined,
+    }));
+  });
+  // ==== ZONA A (fin) ====
+
+  // ==== ZONA B: trasfondo y herramientas (inicio) ====
+  /** Los dos modos del bono de trasfondo (elección única). */
+  protected readonly bgModeItems: ChoiceItem[] = [
+    { id: '2-1', name: '+2 / +1' },
+    { id: '1-1-1', name: '+1 / +1 / +1' },
+  ];
+
+  protected readonly bgModeSelected = computed(() => [this.backgroundMode()]);
+
+  /** Opciones de «+2» y de «+1»: lo elegido en una queda bloqueado en la otra. */
+  protected readonly bgIncrease = computed(() => {
+    const pickOf = (amount: 1 | 2) => {
+      const other = this.backgroundPick(amount === 2 ? 1 : 2);
+      const current = this.backgroundPick(amount);
+      const none: ChoiceItem = { id: '', name: '—' };
+      const abilities: ChoiceItem[] = (this.background()?.abilityScores ?? []).map((a) => {
+        const primary = this.primaryOf(a);
+        return {
+          id: a,
+          name: this.abilityLabel(a),
+          locked: a === other,
+          mark: primary.length
+            ? `★ ${this.i18n.t('wizard.ab.primary' as never, { cls: primary.join(', ') })}`
+            : undefined,
+        };
+      });
+      return { items: [none, ...abilities], selected: current ? [current] : [] };
+    };
+    return { 2: pickOf(2), 1: pickOf(1) };
+  });
+
+  /** Cada grupo de herramientas: su etiqueta, opciones traducidas y lo ya elegido. */
+  protected readonly toolPickers = computed(() => {
+    const chosen = new Map(this.draft().choices.toolChoices.map((t) => [t.slot, t.tools]));
+    return new Map(
+      this.tools().map(
+        (tc) =>
+          [
+            tc.slot,
+            {
+              label: this.toolGroupLabel(tc.groups),
+              items: tc.options.map((tool): ChoiceItem => ({
+                id: tool,
+                name: term(this.i18n.language(), 'tool', tool),
+              })),
+              selected: chosen.get(tc.slot) ?? [],
+            },
+          ] as const,
+      ),
+    );
+  });
+  // ==== ZONA B (fin) ====
+
+  // ==== ZONA C: clases (inicio) ====
+  /** The level stepper of a class (1-20). */
+  protected setLevelN(index: number, n: number): void {
+    this.setLevel(index, String(n));
+  }
+
+  /** Key ability of the class on the screen: "La más alta" (id '') first, then its two choices. */
+  protected readonly keyAbilityItems = computed<ChoiceItem[]>(() => {
+    const r = this.screenRow();
+    const key = r ? this.keyOf(r.cls) : null;
+    if (!key) return [];
+    return [
+      { id: '', name: this.i18n.t('create.keyAbility.auto' as TranslationKey) },
+      ...key.choices.map((a) => ({ id: a, name: this.i18n.t(`ability.${a}` as TranslationKey) })),
+    ];
+  });
+
+  /** Spellcasting ability choices of the subclass on the screen. */
+  protected readonly subSpellItems = computed<ChoiceItem[]>(() => {
+    const choices = this.screenRow()?.sub?.spellcasting?.abilityChoices ?? [];
+    return choices.map((a) => ({ id: a, name: this.i18n.t(`ability.${a}` as TranslationKey) }));
+  });
+  // ==== ZONA C (fin) ====
+
+  // ==== ZONA D: elecciones de clase (inicio) ====
+  /**
+   * Habilidades de clase: las del trasfondo salen bloqueadas y marcadas, sin contar en el
+   * contador (que solo cuenta las elegidas en la clase).
+   */
+  protected readonly skillItems = computed<ChoiceItem[]>(() => {
+    const bg = this.background()?.skills ?? [];
+    return this.skillChoice().from.map((s) => {
+      const fromBg = bg.includes(s);
+      return {
+        id: s,
+        name: this.skillLabel(s),
+        detail: this.skillAbility(s),
+        ...(fromBg ? { locked: true, mark: `(${this.i18n.t('create.background' as never)})` } : {}),
+      };
+    });
+  });
+  /** Habilidades elegidas en la clase (sin las del trasfondo, que no se cuentan). */
+  protected readonly classSkills = computed(() => {
+    const bg = this.background()?.skills ?? [];
+    return this.draft().choices.skills.filter((s) => !bg.includes(s));
+  });
+  protected skillsLabel(): string {
+    return this.i18n.t('create.skills' as never, { count: this.skillChoice().count });
+  }
+
+  protected readonly expertiseItems = computed<ChoiceItem[]>(() =>
+    this.proficientSkills().map((s) => ({
+      id: s,
+      name: this.skillLabel(s),
+      detail: this.skillAbility(s),
+    })),
+  );
+  protected expertiseLabel(): string {
+    return this.i18n.t('create.expertise' as never, { count: this.expertiseTotal() });
+  }
+
+  protected readonly masteryItems = computed<ChoiceItem[]>(() =>
+    this.masteryOptions().map((w) => {
+      const dice = w.weapon?.damage?.[0]?.dice;
+      const prop = this.i18n.t('wizard.mastery.property' as never, {
+        m: term(this.i18n.language(), 'mastery', w.weapon?.mastery),
+      });
+      return {
+        id: w.id,
+        name: this.dataText.shortName(w.name),
+        detail: [dice, prop].filter(Boolean).join(' · '),
+      };
+    }),
+  );
+  protected masteriesLabel(): string {
+    return this.i18n.t('create.weaponMasteries' as never, {
+      count: (this.draft().choices.weaponMasteries ?? []).length,
+      slots: this.masterySlots(),
+    });
+  }
+
+  /** Cache: el @for pasa estas listas a app-choice, y necesitan la misma referencia en cada ciclo. */
+  private readonly abilityItemsCache = new Map<string, ChoiceItem[]>();
+  /** Opciones de un +1 de característica: «—» (ninguna) y las características permitidas. */
+  protected slotAbilityItems(from: readonly Ability[]): ChoiceItem[] {
+    const key = `${this.i18n.language()}|${from.join(',')}`;
+    let items = this.abilityItemsCache.get(key);
+    if (!items) {
+      items = [{ id: '', name: '—' }, ...from.map((a) => ({ id: a, name: this.abilityLabel(a) }))];
+      this.abilityItemsCache.set(key, items);
+    }
+    return items;
+  }
+  // ==== ZONA D (fin) ====
+
+  // ==== ZONA E: características y equipo (inicio) ====
+  /** How the scores are got, as cards: the help line of each method is its detail. */
+  protected readonly methodItems = computed<ChoiceItem[]>(() => [
+    {
+      id: 'standard',
+      name: this.i18n.t('create.method.standard' as never),
+      detail: this.i18n.t('wizard.ab.methodHelp.standard' as never),
+    },
+    {
+      id: 'point-buy',
+      name: this.i18n.t('create.method.point-buy' as never),
+      detail: this.i18n.t('wizard.ab.methodHelp.point-buy' as never),
+    },
+    {
+      id: 'manual',
+      name: this.i18n.t('create.method.manual' as never),
+      detail: this.i18n.t('wizard.ab.methodHelp.manual' as never),
+    },
+  ]);
+
+  /**
+   * Standard array, one choice per ability: "—" clears it; a value another ability already has is
+   * marked with that ability, and choosing it swaps the two (setScore keeps each value used once).
+   */
+  protected readonly standardRows = computed(() => {
+    const base = this.draft().abilityScores?.base;
+    return Object.fromEntries(
+      ABILITIES.map((a) => {
+        const items: ChoiceItem[] = [
+          { id: '', name: '—' },
+          ...STANDARD_ARRAY.map((n) => {
+            const other = base ? ABILITIES.find((x) => x !== a && base[x] === n) : undefined;
+            return {
+              id: String(n),
+              name: String(n),
+              mark: other
+                ? this.i18n.t('wizard.ab.usedBy' as never, { ab: this.abilityLabel(other) })
+                : undefined,
+            };
+          }),
+        ];
+        return [a, { items, selected: [base?.[a] ? String(base[a]) : ''] }];
+      }),
+    ) as Record<Ability, { items: ChoiceItem[]; selected: string[] }>;
+  });
+
+  /** The highest score the + button can reach: in point buy, the budget stops it before 15. */
+  protected maxScore(a: Ability): number {
+    const s = this.draft().abilityScores;
+    if (!s || s.method !== 'point-buy') return 20;
+    for (let n = 15; n > s.base[a]; n--)
+      if (pointBuyCost({ ...s.base, [a]: n }) <= POINT_BUY_BUDGET) return n;
+    return s.base[a];
+  }
+
+  /** Armor the character carries: "" is no armor. */
+  protected readonly armorItems = computed<ChoiceItem[]>(() => [
+    { id: '', name: this.i18n.t('create.noArmor' as never) },
+    ...this.carriedArmor().map((a) => ({
+      id: a.id,
+      name: this.dataText.name(a.item.name),
+      detail:
+        a.item.magic && a.base
+          ? this.dataText.name(a.base.name)
+          : a.item.armor
+            ? term(this.i18n.language(), 'armor', a.item.armor.kind)
+            : undefined,
+    })),
+  ]);
+  protected readonly wornArmor = computed(() => [
+    this.carriedArmor().find((a) => a.equipped)?.id ?? '',
+  ]);
+  protected readonly shieldItems = computed<ChoiceItem[]>(() => [
+    { id: 'on', name: this.i18n.t('compendium.yes' as never) },
+    { id: 'off', name: this.i18n.t('compendium.no' as never) },
+  ]);
+
+  /** The upgrade being bought: the weapon or armor it goes on, its base and its bonus. */
+  protected readonly buyHostItems = computed<ChoiceItem[]>(() =>
+    (this.buying()?.hosts ?? []).map((h) => ({ id: h.entry.id, name: this.hostLabel(h) })),
+  );
+  protected readonly buyBaseItems = computed<ChoiceItem[]>(() =>
+    (this.buying()?.bases ?? []).map((b) => ({ id: b.id, name: this.baseName(b) })),
+  );
+  protected readonly buyBonusItems = computed<ChoiceItem[]>(() =>
+    (this.buying()?.bonuses ?? []).map((o) => ({ id: String(o.bonus), name: `+${o.bonus}` })),
+  );
+  // ==== ZONA E (fin) ====
 }
 
 function loadDraft(): Character | null {

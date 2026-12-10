@@ -202,6 +202,11 @@ export interface TraitPick {
   replaces?: string;
   /** 'option': the character level at which each pick is gained (Simic Hybrid: [1, 5]). */
   unlock?: number[];
+  /**
+   * 'weapon-melee' / 'weapon-ranged' / 'weapon-any': which weapons may be picked (Kensei Weapons:
+   * simple or martial weapons that lack the Heavy and Special properties, and the longbow).
+   */
+  weapons?: { without: string[]; also: string[] };
 }
 
 export type TraitPickKind =
@@ -210,6 +215,9 @@ export type TraitPickKind =
   | 'tool'
   | 'skill-or-tool'
   | 'weapon-or-tool'
+  | 'weapon-melee'
+  | 'weapon-ranged'
+  | 'weapon-any'
   | 'cantrip'
   | 'option'
   | 'form';

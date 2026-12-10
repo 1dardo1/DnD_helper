@@ -3,6 +3,19 @@ import { wizardEn } from './wizard.en';
 /** Textos del asistente de creación y de la subida de nivel en español (mismas claves que wizard.en.ts). */
 export const wizardEs: Record<keyof typeof wizardEn, string> = {
   'wizard.stepOf': 'Paso {n} de {total}',
+  'wizard.review.noFolder': 'Sin carpeta',
+  'wizard.review.newFolder': 'Carpeta nueva',
+  'wizard.review.addFolder': 'Usar esta carpeta',
+  'wizard.screen.shield': 'Escudo',
+  'wizard.screen.folder': 'Carpeta',
+  'wizard.screen.notes': 'Notas',
+  'wizard.block.hp': 'Puntos de golpe',
+  'wizard.block.spellcasting': 'Lanzamiento de conjuros',
+  'wizard.block.choices': 'Tus elecciones',
+  'wizard.block.notChosen': 'No elegidas',
+  'wizard.screen.species-summary': 'Resumen de especie',
+  'wizard.screen.background-summary': 'Resumen de trasfondo',
+  'wizard.screen.class-summary': 'Resumen de clases',
   'wizard.steps': 'Pasos',
   'wizard.stepsAria': 'Pasos de la creación',
   'wizard.progress': '{done} de {total} pasos hechos',
@@ -362,4 +375,69 @@ export const wizardEs: Record<keyof typeof wizardEn, string> = {
   'create.draftDiscard': 'Descartar',
   'create.leaveUnsaved':
     'Tienes cambios sin guardar y este navegador no ha podido guardarlos como borrador. ¿Salir y perderlos?',
+  'wizard.screenOf': 'Decisión {n} de {total}',
+  'wizard.choice.count': '{n} / {max} elegidos',
+  'wizard.stepper.down': 'Bajar {what}',
+  'wizard.stepper.up': 'Subir {what}',
+  'wizard.screen.species': 'Especie',
+  'wizard.screen.variant': 'Linaje',
+  'wizard.screen.trait-choice': '{what}',
+  'wizard.screen.trait-pick': '{what}',
+  'wizard.screen.species-ability': 'Lanzamiento de especie',
+  'wizard.screen.size': 'Tamaño',
+  'wizard.screen.species-feat': 'Dote de especie',
+  'wizard.screen.feat-choices': '{what}',
+  'wizard.screen.languages': 'Idiomas',
+  'wizard.screen.background': 'Trasfondo',
+  'wizard.screen.bg-increases': 'Características',
+  'wizard.screen.tools': 'Herramientas',
+  'wizard.screen.classes': 'Clases y niveles',
+  'wizard.screen.features': 'Rasgos de clase',
+  'wizard.screen.subclass': '{cls}: {what}',
+  'wizard.screen.key-ability': '{cls}: característica clave',
+  'wizard.screen.sub-spell-ability': '{cls}: lanzamiento',
+  'wizard.screen.skills': 'Habilidades',
+  'wizard.screen.class-feature': '{cls}: {what}',
+  'wizard.screen.expertise': 'Pericia',
+  'wizard.screen.masteries': 'Maestrías',
+  'wizard.screen.feat-slot': '{cls} {level}: {what}',
+  'wizard.screen.slot-ability': '{cls} {level}: aumento',
+  'wizard.screen.options': '{cls}: {what}',
+  'wizard.screen.cantrips': '{cls}: trucos',
+  'wizard.screen.spells': '{cls}: conjuros',
+  'wizard.screen.ability-method': 'Método',
+  'wizard.screen.ability-scores': 'Puntuaciones',
+  'wizard.screen.hp': 'Puntos de golpe',
+  'wizard.screen.equipment': 'Equipo inicial',
+  'wizard.screen.shop': 'Tienda',
+  'wizard.screen.armor': 'Armadura',
+  'wizard.screen.name': 'Nombre',
+  'wizard.screen.portrait': 'Retrato',
+  'wizard.screen.review': 'Revisión',
+  'wizard.screen.features.lead': 'Tus rasgos a estos niveles. Aquí no eliges nada.',
+  'wizard.classes.lead': 'Añade tus clases y niveles. La subclase se elige después.',
+  'wizard.classes.levelOf': 'Nivel de {cls}',
+  // ==== ZONA A (inicio) ====
+
+  // ==== ZONA A (fin) ====
+  // ==== ZONA B (inicio) ====
+
+  // ==== ZONA B (fin) ====
+  // ==== ZONA C (inicio) ====
+
+  // ==== ZONA C (fin) ====
+  // ==== ZONA D (inicio) ====
+
+  // ==== ZONA D (fin) ====
+  // ==== ZONA E (inicio) ====
+  'wizard.ab.usedBy': 'intercambiar con {ab}',
+  // ==== ZONA E (fin) ====
+  // ==== ZONA F (inicio) ====
+  'featchoice.skillsN': 'Habilidades (elige {n})',
+  'featchoice.toolsN': 'Herramientas (elige {n})',
+  'featchoice.skillOrToolN': 'Habilidades o herramientas (elige {n})',
+  // ==== ZONA F (fin) ====
+  // ==== ZONA G (inicio) ====
+
+  // ==== ZONA G (fin) ====
 };

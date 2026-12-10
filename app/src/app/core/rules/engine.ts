@@ -43,7 +43,7 @@ import {
   stateOn,
   tagNotes,
 } from './active-states';
-import { NaturalWeapon, naturalWeaponOf, unarmedTypeOf } from './natural-weapons';
+import { NaturalWeapon, beastFormsOf, naturalWeaponOf, unarmedTypeOf } from './natural-weapons';
 import { poolFor } from './pools';
 import { proficientWith } from './attacks';
 import {
@@ -699,6 +699,7 @@ export function computeSheet(ch: Character, data: RulesData): Sheet {
       chosen: (owner, feature) =>
         ch.choices.traitChoices?.[featureChoiceKey(owner, feature)] ?? null,
       spells: new Set([...(ch.choices.spells ?? []), ...granted.spells.map((x) => x.id)]),
+      monkWeapons: classPicked.monkWeapons,
     },
   );
   if (combat.masterySlots > 0 && combat.masteryChosen.length < combat.masterySlots)
@@ -1700,6 +1701,8 @@ function combatOf(
     chosen: (owner: string, feature: string) => string | null;
     /** Ids of the spells the character has chosen or is given. */
     spells: Set<string>;
+    /** Weapons that are monk weapons for the character (Kensei Weapons). */
+    monkWeapons?: string[];
   },
 ): Sheet['combat'] {
   const col = (cls: DndClass, level: number, name: string) =>
@@ -1721,6 +1724,7 @@ function combatOf(
     duelingDamage: traits.reduce((n, x) => n + x.r.attack.duelingDamage, 0),
     thrownDamage: traits.reduce((n, x) => n + x.r.attack.thrownDamage, 0),
     martialArts: /^\d+d\d+$/.test(martial) ? martial : null,
+    ...(extra.monkWeapons?.length ? { monkWeapons: [...new Set(extra.monkWeapons)] } : {}),
     unarmedFighting: traits.some((x) => x.t.kind === 'feat' && x.t.name === 'Unarmed Fighting'),
     masterySlots,
     masteryChosen,
@@ -1733,6 +1737,10 @@ function combatOf(
         .filter((x) => x.t.kind === 'species')
         .map((x) => unarmedTypeOf(x.t.text.description))
         .find((t) => !!t) ?? null,
+    beastWeapons: traits
+      .filter((x) => x.t.kind === 'subclass' && x.t.name === 'Form of the Beast')
+      .flatMap((x) => beastFormsOf(x.t.text.description)),
+    beastMagical: traits.some((x) => x.t.kind === 'subclass' && x.t.name === 'Bestial Soul'),
     pactBlade: options.some((o) => o.opt.id === 'eldritch-invocation/pact-of-the-blade'),
     notes: [],
     stats: [],

@@ -1,6 +1,8 @@
-import { Component, input, output } from '@angular/core';
+import { Component, computed, input, output } from '@angular/core';
 
 import { MarkdownPipe } from './markdown.pipe';
+import { Choice, ChoiceItem } from './wizard/choice';
+import { TranslatePipe } from '../core/i18n/i18n.service';
 
 /**
  * One of a trait's named options, as shown to the player (core/rules/trait-choices.ts). `value`
@@ -12,55 +14,68 @@ export interface TraitChoiceItem {
   text: string;
 }
 
+/** Longest summary shown on a card; a longer text is cut and its full version goes below. */
+export const BRIEF_MAX = 160;
+
+/** Markdown of a rules text as plain text on one line (no **, links or headings). */
+export function plainText(md: string | null | undefined): string {
+  return (md ?? '')
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+    .replace(/^#+\s*/gm, '')
+    .replace(/[*_`]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/**
+ * A short summary of a rules text for a card (`detail`): the whole text when it is short,
+ * otherwise cut at a word and marked with "…". `cut` says whether the full text must be shown too.
+ */
+export function briefText(md: string | null | undefined): { short: string; cut: boolean } {
+  const plain = plainText(md);
+  if (plain.length <= BRIEF_MAX) return { short: plain, cut: false };
+  const head = plain.slice(0, BRIEF_MAX);
+  const at = head.lastIndexOf(' ');
+  return { short: `${head.slice(0, at > 80 ? at : BRIEF_MAX).trimEnd()}…`, cut: true };
+}
+
 /**
  * A trait whose text embeds its own choice (a species lineage, a reprint's internal tribe/
- * creed...): one option per radio button, each showing what it gives. Generic — any
- * trait with 2+ named options can use it, not only species ones.
+ * creed...): one option per card, shown with a short summary (the full text, if cut, below in a
+ * <details>). Generic — any trait with 2+ named options can use it, not only species ones.
  */
 @Component({
   selector: 'app-trait-choice',
-  imports: [MarkdownPipe],
+  imports: [Choice, MarkdownPipe, TranslatePipe],
   template: `
-    <fieldset class="trait-choice" [attr.data-testid]="'trait-choice-' + key()">
-      <legend>{{ legend() }}</legend>
-      @for (o of options(); track o.value) {
-        <label class="opt">
-          <input
-            type="radio"
-            [name]="key()"
-            [value]="o.value"
-            [checked]="selected() === o.value"
-            (change)="changed.emit(o.value)"
-          />
-          <span class="txt">
-            <span class="nm">{{ o.label }}</span>
-            <span class="md" [innerHTML]="o.text | markdown"></span>
-          </span>
-        </label>
+    <div class="trait-choice" [attr.data-testid]="'trait-choice-' + key()">
+      <app-choice
+        [items]="items()"
+        [selected]="chosen()"
+        [label]="legend()"
+        (picked)="onPick($event.id, $event.on)"
+      />
+      @if (full().length) {
+        <details class="full">
+          <summary>{{ 'picker.more' | t }}</summary>
+          @for (o of full(); track o.value) {
+            <h4>{{ o.label }}</h4>
+            <div class="md" [innerHTML]="o.text | markdown"></div>
+          }
+        </details>
       }
-    </fieldset>
+    </div>
   `,
   styles: `
+    :host {
+      display: block;
+    }
     .trait-choice {
-      display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
-      margin: 0.5rem 0;
-    }
-    .opt {
-      display: flex;
-      align-items: flex-start;
+      display: grid;
       gap: 0.5rem;
     }
-    .opt input {
-      margin-top: 0.3rem;
-    }
-    .txt {
-      display: flex;
-      flex-direction: column;
-    }
-    .nm {
-      font-weight: 600;
+    .full h4 {
+      margin: 0.5rem 0 0.2rem;
     }
   `,
 })
@@ -70,4 +85,18 @@ export class TraitChoice {
   readonly options = input.required<TraitChoiceItem[]>();
   readonly selected = input<string | null>(null);
   readonly changed = output<string>();
+
+  protected readonly items = computed<ChoiceItem[]>(() =>
+    this.options().map((o) => ({ id: o.value, name: o.label, detail: briefText(o.text).short })),
+  );
+  protected readonly chosen = computed(() => {
+    const s = this.selected();
+    return s ? [s] : [];
+  });
+  /** Options whose text was cut on the card: their full text is shown below. */
+  protected readonly full = computed(() => this.options().filter((o) => briefText(o.text).cut));
+
+  protected onPick(id: string, on: boolean): void {
+    if (on) this.changed.emit(id);
+  }
 }

@@ -7,8 +7,8 @@ import {
   TOOL_GROUPS,
 } from '../core/creation/creation-rules';
 import { DataTextService } from '../core/i18n/data-text.service';
-import { TermPipe } from '../core/i18n/glossary';
-import { TranslatePipe } from '../core/i18n/i18n.service';
+import { TermDomain, term } from '../core/i18n/glossary';
+import { TranslatePipe, TranslationKey } from '../core/i18n/i18n.service';
 import { FeatChoice } from '../core/models/character';
 import { Spell } from '../core/models/compendium';
 import {
@@ -27,50 +27,50 @@ import {
 import { SKILL_ABILITY } from '../core/rules/tables';
 import { ENTRY_FACETS } from './picker/entry-facets';
 import { Picker } from './picker/picker';
+import { Choice, ChoiceItem } from './wizard/choice';
+import { useWizardTexts } from './wizard/wizard-texts';
+
+/** A tap on an app-choice card: the id and whether it is now chosen. */
+type Tap = { id: string; on: boolean };
 
 /**
  * What a feat asks the player to choose: the spellcasting ability, the spell list, the cantrips
  * and spell, skills and tools, a language, a damage type. Shows nothing for a feat without choices.
  * It only reports the new choice; the screen stores it (character.choices.featChoices).
+ *
+ * Short options are app-choice (N picks of the same kind are one multiple choice with max N);
+ * spell lists are app-picker (docs/creador-estandares.md).
  */
 @Component({
   selector: 'app-feat-choices',
-  imports: [TranslatePipe, TermPipe, Picker],
+  imports: [TranslatePipe, Picker, Choice],
   template: `
     @if (shown()) {
       <fieldset class="feat-choices" [attr.data-testid]="'feat-choices-' + source().key">
         <legend>{{ 'featchoice.title' | t: { feat: featName() } }}</legend>
 
         @if (abilityNeeded()) {
-          <label>
-            {{ 'featchoice.ability' | t }}
-            <select
-              [value]="cv().ability ?? ''"
-              (change)="set({ ability: abilityValue($event) })"
-              data-testid="feat-ability"
-            >
-              <option value="">—</option>
-              @for (a of abilities; track a) {
-                <option [value]="a">{{ 'ability.' + a | t }}</option>
-              }
-            </select>
-          </label>
+          <div class="slot" data-testid="feat-ability">
+            <h3>{{ 'featchoice.ability' | t }}</h3>
+            <app-choice
+              [items]="abilityItems()"
+              [selected]="abilitySelected()"
+              [label]="'featchoice.ability' | t"
+              (picked)="pickAbility($event)"
+            />
+          </div>
         }
 
         @if (picks().list && !source().fixedList) {
-          <label>
-            {{ 'featchoice.list' | t }}
-            <select
-              [value]="cv().list ?? ''"
-              (change)="setList(text($event))"
-              data-testid="feat-list"
-            >
-              <option value="">—</option>
-              @for (l of picks().list; track l) {
-                <option [value]="l">{{ listLabel(l) }}</option>
-              }
-            </select>
-          </label>
+          <div class="slot" data-testid="feat-list">
+            <h3>{{ 'featchoice.list' | t }}</h3>
+            <app-choice
+              [items]="listItems()"
+              [selected]="listSelected()"
+              [label]="'featchoice.list' | t"
+              (picked)="pickList($event)"
+            />
+          </div>
         } @else if (list(); as l) {
           <p class="hint">{{ 'featchoice.listFixed' | t: { list: listLabel(l) } }}</p>
         }
@@ -95,16 +95,16 @@ import { Picker } from './picker/picker';
           </div>
         }
 
-        @if (picks().school; as schools) {
-          <label data-testid="feat-school">
-            {{ 'featchoice.school' | t }}
-            <select [value]="cv().school ?? ''" (change)="setSchool(text($event))">
-              <option value="">—</option>
-              @for (sc of schools; track sc) {
-                <option [value]="sc">{{ sc | term: 'school' }}</option>
-              }
-            </select>
-          </label>
+        @if (picks().school) {
+          <div class="slot" data-testid="feat-school">
+            <h3>{{ 'featchoice.school' | t }}</h3>
+            <app-choice
+              [items]="schoolItems()"
+              [selected]="schoolSelected()"
+              [label]="'featchoice.school' | t"
+              (picked)="pickSchool($event)"
+            />
+          </div>
         }
 
         @if (picks().spell; as sp) {
@@ -150,98 +150,72 @@ import { Picker } from './picker/picker';
           </div>
         }
 
-        @for (n of skillOrToolSlots(); track n) {
-          <label>
-            {{ 'featchoice.skillOrTool' | t: { n: n + 1 } }}
-            <select [value]="mixed(n)" (change)="setMixed(n, text($event))">
-              <option value="">—</option>
-              <optgroup [label]="'featchoice.group.skills' | t">
-                @for (sk of skills; track sk) {
-                  <option [value]="'skill:' + sk" [disabled]="takenElsewhere('skill:' + sk, n)">
-                    {{ 'skill.' + sk | t }}
-                  </option>
-                }
-              </optgroup>
-              <optgroup [label]="'featchoice.group.tools' | t">
-                @for (tl of allTools; track tl) {
-                  <option [value]="'tool:' + tl" [disabled]="takenElsewhere('tool:' + tl, n)">
-                    {{ tl | term: 'tool' }}
-                  </option>
-                }
-              </optgroup>
-            </select>
-          </label>
+        @if (skillOrToolCount() > 0) {
+          <div class="slot" data-testid="feat-skill-or-tool">
+            <h3>{{ 'featchoice.skillOrToolN' | t: { n: skillOrToolCount() } }}</h3>
+            <app-choice
+              multiple
+              [max]="skillOrToolCount()"
+              [items]="skillOrToolItems()"
+              [selected]="skillOrToolSelected()"
+              [label]="'featchoice.skillOrToolN' | t: { n: skillOrToolCount() }"
+              (picked)="pickSkillOrTool($event)"
+            />
+          </div>
         }
 
-        @for (n of skillSlots(); track n) {
-          <label>
-            {{ 'featchoice.skill' | t: { n: n + 1 } }}
-            <select [value]="cv().skills?.[n] ?? ''" (change)="setList2('skills', n, text($event))">
-              <option value="">—</option>
-              @for (sk of skillOptions(); track sk) {
-                <option [value]="sk">{{ 'skill.' + sk | t }}</option>
-              }
-            </select>
-          </label>
+        @if (skillCount() > 0) {
+          <div class="slot" data-testid="feat-skill">
+            <h3>{{ 'featchoice.skillsN' | t: { n: skillCount() } }}</h3>
+            <app-choice
+              multiple
+              [max]="skillCount()"
+              [items]="skillItems()"
+              [selected]="cv().skills ?? []"
+              [label]="'featchoice.skillsN' | t: { n: skillCount() }"
+              (picked)="pickSkill($event)"
+            />
+          </div>
         }
 
-        @for (n of toolSlots(); track n) {
-          <label>
-            {{ 'featchoice.tool' | t: { n: n + 1 } }}
-            <select
-              [value]="cv().tools?.[n] ?? ''"
-              (change)="setList2('tools', n, text($event))"
-              data-testid="feat-tool"
-            >
-              <option value="">—</option>
-              @for (tl of toolOptions(); track tl) {
-                <option
-                  [value]="tl"
-                  [disabled]="(cv().tools ?? []).includes(tl) && cv().tools?.[n] !== tl"
-                >
-                  {{ tl | term: 'tool' }}
-                </option>
-              }
-            </select>
-          </label>
+        @if (toolCount() > 0) {
+          <div class="slot" data-testid="feat-tool">
+            <h3>{{ 'featchoice.toolsN' | t: { n: toolCount() } }}</h3>
+            <app-choice
+              multiple
+              [max]="toolCount()"
+              [items]="toolItems()"
+              [selected]="cv().tools ?? []"
+              [label]="'featchoice.toolsN' | t: { n: toolCount() }"
+              (picked)="pickTool($event)"
+            />
+          </div>
         }
 
         @if (picks().language; as lang) {
-          <label>
-            {{ 'featchoice.language' | t: { lang: (lang | term: 'language') } }}
-            <select
-              [value]="cv().languages?.[0] ?? ''"
-              (change)="setList2('languages', 0, text($event))"
-            >
-              <option value="">—</option>
-              @for (l of languages; track l) {
-                <option [value]="l">{{ l | term: 'language' }}</option>
-              }
-            </select>
-          </label>
+          <div class="slot" data-testid="feat-language">
+            <h3>{{ 'featchoice.language' | t: { lang: languageLabel(lang) } }}</h3>
+            <app-choice
+              [items]="languageItems()"
+              [selected]="languageSelected()"
+              [label]="'featchoice.language' | t: { lang: languageLabel(lang) }"
+              (picked)="pickLanguage($event)"
+            />
+          </div>
         }
 
         @if (picks().resistance; as rs) {
-          @for (n of resistanceSlots(); track n) {
-            <label>
-              {{
-                (rs.count > 1 ? 'featchoice.resistanceN' : 'featchoice.resistance')
-                  | t: { n: n + 1 }
-              }}
-              <select
-                [value]="resistanceValue(n)"
-                (change)="setResistance(n, text($event))"
-                data-testid="feat-resistance"
-              >
-                <option value="">—</option>
-                @for (k of rs.from; track k) {
-                  <option [value]="k" [disabled]="takenResistance(k, n)">
-                    {{ k | term: 'damage' }}
-                  </option>
-                }
-              </select>
-            </label>
-          }
+          <div class="slot" data-testid="feat-resistance">
+            <h3>{{ 'featchoice.resistance' | t }}</h3>
+            <app-choice
+              [multiple]="rs.count > 1"
+              [max]="rs.count > 1 ? rs.count : null"
+              [items]="resistanceItems()"
+              [selected]="resistanceSelected()"
+              [label]="'featchoice.resistance' | t"
+              (picked)="pickResistance($event)"
+            />
+          </div>
         }
       </fieldset>
     }
@@ -251,14 +225,12 @@ import { Picker } from './picker/picker';
       display: grid;
       gap: var(--space-2);
     }
-    label {
-      display: grid;
-      gap: 0.2rem;
-    }
+    .slot,
     .spell-pick {
       display: grid;
       gap: var(--space-2);
     }
+    .slot h3,
     .spell-pick h3 {
       margin: 0;
     }
@@ -275,6 +247,8 @@ export class FeatChoices {
   readonly changed = output<FeatChoice>();
 
   private readonly dataText = inject(DataTextService);
+  /** The wizard's texts (the "N elegidos" counter, the slot headings) join the translations. */
+  private readonly i18n = useWizardTexts();
 
   protected readonly abilities = SPELL_ABILITIES;
   protected readonly skills = Object.keys(SKILL_ABILITY);
@@ -313,44 +287,11 @@ export class FeatChoices {
     return this.dataText.shortName(id[0].toUpperCase() + id.slice(1));
   }
 
-  protected skillOrToolSlots(): number[] {
-    return range(this.picks().skillsOrTools ?? 0);
-  }
-  protected skillSlots(): number[] {
-    return range(this.picks().skills?.count ?? 0);
-  }
-  protected toolSlots(): number[] {
-    return range(this.picks().tools?.count ?? 0);
-  }
-  /** One selector per damage type the feat lets you resist ("two", never three). */
-  protected resistanceSlots(): number[] {
-    return range(this.picks().resistance?.count ?? 0);
-  }
-  protected resistanceValue(n: number): string {
-    const c = this.choice();
-    return (this.picks().resistance?.count ?? 1) > 1
-      ? (c?.resistances?.[n] ?? '')
-      : (c?.resistance ?? '');
-  }
-  protected takenResistance(value: string, n: number): boolean {
-    return this.resistanceSlots().some((i) => i !== n && this.resistanceValue(i) === value);
-  }
-  protected setResistance(n: number, value: string): void {
-    if ((this.picks().resistance?.count ?? 1) <= 1) {
-      this.set({ resistance: value || undefined });
-      return;
-    }
-    const list = [...(this.choice()?.resistances ?? [])];
-    list[n] = value;
-    this.set({ resistances: list.filter(Boolean) });
-  }
-  protected skillOptions(): string[] {
-    return this.picks().skills?.from ?? this.skills;
-  }
-  protected toolOptions(): string[] {
-    const group = this.picks().tools?.group;
-    return group ? (TOOL_GROUPS[group] ?? []) : [];
-  }
+  // -- counts and options -------------------------------------------------------------------
+
+  protected readonly skillOrToolCount = computed(() => this.picks().skillsOrTools ?? 0);
+  protected readonly skillCount = computed(() => this.picks().skills?.count ?? 0);
+  protected readonly toolCount = computed(() => this.picks().tools?.count ?? 0);
 
   protected readonly cantripsPicked = computed(() => this.choice()?.cantrips?.length ?? 0);
 
@@ -387,11 +328,6 @@ export class FeatChoices {
     return '';
   }
 
-  protected setSchool(school: string): void {
-    // the spells picked from the old school no longer apply
-    this.set({ school: school || undefined, spell: undefined, signature: undefined });
-  }
-
   /** What the spell rules are picked among: the list, the school, the casting classes' lists. */
   private pickContext(): PickContext {
     return {
@@ -402,39 +338,136 @@ export class FeatChoices {
     };
   }
 
+  // -- app-choice items and selections (computed: stable references for the child inputs) ---
+
+  /** Items named by a glossary domain (school, tool, language, damage type) in the current language. */
+  private termItems(domain: TermDomain, ids: readonly string[]): ChoiceItem[] {
+    const language = this.i18n.language();
+    return ids.map((id) => ({ id, name: term(language, domain, id) }));
+  }
+
+  /** The name of the language a feat asks for, in the current language ("Común", "Common"). */
+  protected languageLabel(language: string): string {
+    return term(this.i18n.language(), 'language', language);
+  }
+
+  private skillItemsOf(ids: readonly string[]): ChoiceItem[] {
+    return ids.map((id) => ({ id, name: this.i18n.t(`skill.${id}` as TranslationKey) }));
+  }
+
+  protected readonly abilityItems = computed<ChoiceItem[]>(() =>
+    this.abilities.map((a) => ({ id: a, name: this.i18n.t(`ability.${a}` as TranslationKey) })),
+  );
+  protected readonly abilitySelected = computed(() => {
+    const a = this.cv().ability;
+    return a ? [a] : [];
+  });
+
+  protected readonly listItems = computed<ChoiceItem[]>(() =>
+    (this.picks().list ?? []).map((l) => ({ id: l, name: this.listLabel(l) })),
+  );
+  protected readonly listSelected = computed(() => {
+    const l = this.cv().list;
+    return l ? [l] : [];
+  });
+
+  protected readonly schoolItems = computed(() =>
+    this.termItems('school', this.picks().school ?? []),
+  );
+  protected readonly schoolSelected = computed(() => {
+    const s = this.cv().school;
+    return s ? [s] : [];
+  });
+
+  /** Skilled: skills and tools in one list, as ids "skill:arcana" / "tool:Dice". */
+  protected readonly skillOrToolItems = computed<ChoiceItem[]>(() => [
+    ...this.skillItemsOf(this.skills).map((i) => ({ ...i, id: `skill:${i.id}` })),
+    ...this.termItems('tool', this.allTools).map((i) => ({ ...i, id: `tool:${i.id}` })),
+  ]);
+  protected readonly skillOrToolSelected = computed(() => [
+    ...(this.cv().skills ?? []).map((s) => `skill:${s}`),
+    ...(this.cv().tools ?? []).map((t) => `tool:${t}`),
+  ]);
+
+  protected readonly skillItems = computed(() =>
+    this.skillItemsOf(this.picks().skills?.from ?? this.skills),
+  );
+  protected readonly toolItems = computed(() => {
+    const group = this.picks().tools?.group;
+    return this.termItems('tool', group ? (TOOL_GROUPS[group] ?? []) : []);
+  });
+
+  protected readonly languageItems = computed(() => this.termItems('language', this.languages));
+  protected readonly languageSelected = computed(() => {
+    const l = this.cv().languages?.[0];
+    return l ? [l] : [];
+  });
+
+  protected readonly resistanceItems = computed(() =>
+    this.termItems('damage', this.picks().resistance?.from ?? []),
+  );
+  protected readonly resistanceSelected = computed(() => {
+    const c = this.cv();
+    if ((this.picks().resistance?.count ?? 1) > 1) return c.resistances ?? [];
+    return c.resistance ? [c.resistance] : [];
+  });
+
+  // -- changes ----------------------------------------------------------------------------
+
+  protected pickAbility(tap: Tap): void {
+    if (tap.on) this.set({ ability: tap.id as FeatChoice['ability'] });
+  }
+
+  protected pickSchool(tap: Tap): void {
+    // the spells picked from the old school no longer apply
+    if (tap.on) this.set({ school: tap.id || undefined, spell: undefined, signature: undefined });
+  }
+
+  protected pickList(tap: Tap): void {
+    // the spells picked from another list no longer apply
+    if (tap.on) this.set({ list: tap.id || undefined, cantrips: [], spell: undefined });
+  }
+
+  protected pickLanguage(tap: Tap): void {
+    if (!tap.on) return;
+    const list = [...(this.cv().languages ?? [])];
+    list[0] = tap.id;
+    this.set({ languages: list.filter(Boolean) });
+  }
+
+  protected pickResistance(tap: Tap): void {
+    const rs = this.picks().resistance;
+    if (!rs) return;
+    if (rs.count <= 1) {
+      if (tap.on) this.set({ resistance: tap.id });
+      return;
+    }
+    this.set({ resistances: togglePick(this.cv().resistances ?? [], tap.id, tap.on, rs.count) });
+  }
+
+  protected pickSkill(tap: Tap): void {
+    this.set({ skills: togglePick(this.cv().skills ?? [], tap.id, tap.on, this.skillCount()) });
+  }
+
+  protected pickTool(tap: Tap): void {
+    this.set({ tools: togglePick(this.cv().tools ?? [], tap.id, tap.on, this.toolCount()) });
+  }
+
+  /** Skilled: a tap adds or removes the skill or tool; the count caps the picks. */
+  protected pickSkillOrTool(tap: Tap): void {
+    const next = togglePick(this.skillOrToolSelected(), tap.id, tap.on, this.skillOrToolCount());
+    this.set({
+      skills: next.filter((v) => v.startsWith('skill:')).map((v) => v.slice(6)),
+      tools: next.filter((v) => v.startsWith('tool:')).map((v) => v.slice(5)),
+    });
+  }
+
   /** Ticks or unticks a cantrip; a pick beyond the feat's count is ignored. */
   protected pickCantrip(id: string, on: boolean): void {
     const rule = this.picks().cantrips;
     if (!rule) return;
     this.set({ cantrips: togglePick(this.choice()?.cantrips ?? [], id, on, rule.count) });
   }
-
-  // -- Skilled: skills and tools in one list ------------------------------------------------
-
-  /** The n-th pick of skills-or-tools, as "skill:arcana" / "tool:Dice" ('' = none). */
-  protected mixed(n: number): string {
-    const c = this.choice();
-    const all = [
-      ...(c?.skills ?? []).map((s) => `skill:${s}`),
-      ...(c?.tools ?? []).map((t) => `tool:${t}`),
-    ];
-    return all[n] ?? '';
-  }
-
-  protected takenElsewhere(value: string, n: number): boolean {
-    return this.skillOrToolSlots().some((i) => i !== n && this.mixed(i) === value);
-  }
-
-  protected setMixed(n: number, value: string): void {
-    const all = this.skillOrToolSlots().map((i) => (i === n ? value : this.mixed(i)));
-    const picked = all.filter(Boolean);
-    this.set({
-      skills: picked.filter((v) => v.startsWith('skill:')).map((v) => v.slice(6)),
-      tools: picked.filter((v) => v.startsWith('tool:')).map((v) => v.slice(5)),
-    });
-  }
-
-  // -- changes ----------------------------------------------------------------------------
 
   protected set(patch: Partial<FeatChoice>): void {
     const next = { ...(this.choice() ?? {}), ...patch };
@@ -443,25 +476,4 @@ export class FeatChoices {
         delete next[k];
     this.changed.emit(next);
   }
-
-  protected setList(list: string): void {
-    // the spells picked from another list no longer apply
-    this.set({ list: list || undefined, cantrips: [], spell: undefined });
-  }
-
-  protected setList2(field: 'skills' | 'tools' | 'languages', n: number, value: string): void {
-    const list = [...(this.choice()?.[field] ?? [])];
-    list[n] = value;
-    this.set({ [field]: list.filter(Boolean) });
-  }
-
-  protected abilityValue(e: Event): FeatChoice['ability'] {
-    return ((e.target as HTMLSelectElement).value || undefined) as FeatChoice['ability'];
-  }
-
-  protected text(e: Event): string {
-    return (e.target as HTMLSelectElement).value;
-  }
 }
-
-const range = (n: number) => Array.from({ length: n }, (_, i) => i);

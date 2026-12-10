@@ -120,14 +120,17 @@ export function attacksFor(sheet: Sheet, weapons: WeaponEntry[]): Attack[] {
     const combat = sheet.combat;
     const notes: Attack['notes'] = [];
     // Martial Arts: Monk weapons are Simple Melee weapons without Two-Handed or Heavy
-    const monkWeapon =
+    const monkBase =
       !!combat?.martialArts &&
       !w.ranged &&
       (w.kind === 'simple' || item.name === 'Shortsword') &&
       !prop(item, 'two-handed') &&
       !prop(item, 'heavy');
+    // Kensei Weapons: "Weapons of the chosen types are monk weapons for you"
+    const monkWeapon =
+      monkBase || (!!combat?.martialArts && !!combat.monkWeapons?.includes(item.name));
     let ability: Ability =
-      prop(item, 'finesse') || monkWeapon
+      prop(item, 'finesse') || monkBase || (monkWeapon && !w.ranged)
         ? mod('DEX') > mod('STR')
           ? 'DEX'
           : 'STR'
@@ -266,6 +269,38 @@ export function attacksFor(sheet: Sheet, weapons: WeaponEntry[]): Attack[] {
       upgrades: [],
       notes: [{ id: 'naturalWeapon' }],
     });
+  }
+  // Form of the Beast: "when you enter your rage ... you manifest a natural weapon. It counts as a
+  // simple melee weapon for you, and you add your Strength modifier to the attack and damage"
+  if (stateOn(combat?.states, 'rage')) {
+    const simple = sheet.proficiencies.weapons.some((w) => /simple weapons/i.test(w));
+    for (const w of combat?.beastWeapons ?? []) {
+      const notes: Attack['notes'] = [{ id: 'beastForm' }];
+      if (w.heals) notes.push({ id: 'beastBite', params: { n: pb } });
+      if (w.extraAttack) notes.push({ id: 'beastClaws' });
+      if (w.acReaction) notes.push({ id: 'beastTail' });
+      if (combat?.beastMagical) notes.push({ id: 'beastMagical' });
+      out.push({
+        entryId: '',
+        name: w.name,
+        nameKey: null,
+        ability: 'STR',
+        bonus: mod('STR') + (simple ? pb : 0),
+        proficient: simple,
+        damage: `${w.dice}${signed(mod('STR'))}`,
+        damageType: w.type,
+        versatile: null,
+        reach: w.reach ? 10 : 5,
+        range: null,
+        properties: w.reach ? ['Reach'] : [],
+        mastery: null,
+        equipped: true,
+        base: null,
+        magic: 0,
+        upgrades: [],
+        notes,
+      });
+    }
   }
   out.push(...psychicBladesFor(sheet, weapons));
   addRowNotes(sheet, out);

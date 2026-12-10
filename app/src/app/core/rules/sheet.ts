@@ -5,7 +5,7 @@ import type { HpLevelRow } from '../creation/hp-levels';
 import type { ActiveStateId, SheetActiveState } from './active-states';
 import { Ability } from '../models/compendium';
 import type { FeatureNote } from './feature-stats';
-import type { NaturalWeapon } from './natural-weapons';
+import type { BeastWeapon, NaturalWeapon } from './natural-weapons';
 
 /** Everything the character sheet shows, computed from a Character and the compendium. */
 export interface Sheet {
@@ -140,6 +140,8 @@ export interface CombatInfo {
   thrownDamage: number;
   /** Monk's Martial Arts die ("1d8") or null. */
   martialArts: string | null;
+  /** Names of weapons that are monk weapons for the character (Kensei Weapons). Absent: none. */
+  monkWeapons?: string[];
   /** Unarmed Fighting style. */
   unarmedFighting: boolean;
   /** Weapon Mastery: how many kinds the classes allow (0 = none). */
@@ -163,6 +165,10 @@ export interface CombatInfo {
   stats: FeatureNote[];
   /** Natural weapons of the species (claws, bite, horns...): extra lines in the attacks table. */
   naturalWeapons: NaturalWeapon[];
+  /** Form of the Beast (Path of the Beast): the natural weapons offered while Rage is on. */
+  beastWeapons?: BeastWeapon[];
+  /** Bestial Soul (level 6): the natural weapons count as magical. */
+  beastMagical?: boolean;
   /** The Unarmed Strike deals this type instead of bludgeoning (Lupin's Feral Pounce). */
   unarmedType: string | null;
   /** Pact of the Blade chosen: Charisma may replace the ability of the pact weapon's attacks. */

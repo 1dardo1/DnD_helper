@@ -2,6 +2,7 @@ import { statesEn } from './states.en';
 
 /** Textos de los estados activos y de Forma salvaje en español (mismas claves que states.en.ts). */
 export const statesEs: Record<keyof typeof statesEn, string> = {
+  'state.rageSwitch': 'Furia: suma el daño de furia a los ataques con Fuerza',
   'state.title': 'Estados activos',
   'state.on': 'Activo',
   'state.off': 'Inactivo',
@@ -40,6 +41,16 @@ export const statesEs: Record<keyof typeof statesEn, string> = {
   'state.ended.armor': 'Ha terminado: llevas armadura o escudo.',
   'state.whileOff': 'solo con el estado activo',
   'combat.note.rageOn': 'furia: +{n} al daño ya sumado',
+  'combat.note.beastForm':
+    'Forma de la bestia: arma natural mientras estás en furia (cuenta como arma simple cuerpo a cuerpo); eliges la forma cada vez que entras en furia',
+  'combat.note.beastBite':
+    'Una vez por turno, al dañar a una criatura con la mordedura teniendo menos de la mitad de tus PG, recuperas {n} PG',
+  'combat.note.beastClaws':
+    'Una vez por turno, al atacar con una garra con la acción Atacar, puedes hacer un ataque de garra adicional',
+  'combat.note.beastTail':
+    'Reacción: si una criatura que veas a 10 pies o menos te impacta, tira 1d8 y súmalo a tu CA',
+  'combat.note.beastMagical':
+    'Cuenta como mágica para superar resistencia e inmunidad al daño no mágico',
   'combat.note.lunarRadiance': 'Resplandor lunar: puedes hacer el daño radiante',
   'ws.title': 'Forma salvaje',
   'ws.rules':

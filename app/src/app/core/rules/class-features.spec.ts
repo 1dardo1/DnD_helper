@@ -1134,3 +1134,31 @@ describe('subclass choices read from their text: element, domain, patron, tattoo
     });
   });
 });
+
+describe('Fighting Style: the cantrips of Blessed Warrior / Druidic Warrior only with that option', () => {
+  const pending = (classId: string, featId: string) => {
+    const s = sheetOf(classId, 3, null, { featSlots: [{ slot: `${classId}:2`, featId }] });
+    const style = s.featureChoices?.find((v) => /fighting style/i.test(v.feature));
+    return { s, picks: style?.picks ?? [] };
+  };
+  const cantrips = (s: ReturnType<typeof sheetOf>) =>
+    s.featMissing.filter((m) => m.what === 'cantrips');
+  it('Paladin with a normal style: no cantrip pick on the feature, nothing pending', () => {
+    const { s, picks } = pending('paladin', 'defense');
+    expect(picks).toEqual([]);
+    expect(cantrips(s)).toEqual([]);
+  });
+  it("Paladin with Blessed Warrior: the two cantrips are the feat's, not the feature's", () => {
+    const { s, picks } = pending('paladin', 'blessed-warrior');
+    expect(picks).toEqual([]);
+    expect(cantrips(s)).toContainEqual(expect.objectContaining({ feat: 'Blessed Warrior' }));
+  });
+  it('Ranger: normal style asks nothing; Druidic Warrior asks cantrips', () => {
+    const a = pending('ranger', 'archery');
+    expect(a.picks).toEqual([]);
+    expect(cantrips(a.s)).toEqual([]);
+    const b = pending('ranger', 'druidic-warrior');
+    expect(b.picks).toEqual([]);
+    expect(cantrips(b.s)).toContainEqual(expect.objectContaining({ feat: 'Druidic Warrior' }));
+  });
+});

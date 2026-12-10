@@ -18,7 +18,8 @@ export function optionSummary(markdown: string, max = 110): string {
 }
 
 /**
- * A class option (invocation, maneuver, plan...) as a row: checkbox, name, a one-line summary and
+ * A class option (invocation, maneuver, plan...) as a row: a button that picks it (ring/seal mark),
+ * name, a one-line summary and
  * a "Ver más" toggle that unfolds the whole description. Shared by the wizard and the level-up.
  */
 @Component({
@@ -26,13 +27,14 @@ export function optionSummary(markdown: string, max = 110): string {
   imports: [DataNamePipe, DataTextPipe, MarkdownPipe, TranslatePipe],
   template: `
     <div class="row" [class.issue]="issue()" [class.open]="open()">
-      <label class="pick">
-        <input
-          type="checkbox"
-          [checked]="checked()"
-          [disabled]="disabled()"
-          (change)="toggled.emit($any($event.target).checked)"
-        />
+      <button
+        type="button"
+        class="pick"
+        [attr.aria-pressed]="checked()"
+        [disabled]="disabled()"
+        (click)="toggled.emit(!checked())"
+      >
+        <span class="check" aria-hidden="true">{{ checked() ? '✓' : '' }}</span>
         <span class="txt">
           <span class="nm">
             {{ option().name | dataName }}
@@ -49,7 +51,7 @@ export function optionSummary(markdown: string, max = 110): string {
             <small class="sum">{{ s }}</small>
           }
         </span>
-      </label>
+      </button>
       <button type="button" class="more" [attr.aria-expanded]="open()" (click)="open.set(!open())">
         {{ (open() ? 'optdesc.less' : 'optdesc.more') | t }}
       </button>
@@ -73,21 +75,57 @@ export function optionSummary(markdown: string, max = 110): string {
       padding: var(--space-1) 0;
       border-bottom: 1px dashed var(--line);
     }
+    /* the whole row (but "Ver más") picks: a plain block button */
     .pick {
       display: flex;
+      flex: 1;
       gap: var(--space-2);
       align-items: flex-start;
+      width: 100%;
       min-height: var(--tap, 44px);
       padding-block: 0.35rem;
       min-width: 0;
+      font-family: var(--font-body);
+      font-size: inherit;
+      text-align: left;
+      color: inherit;
+      background: transparent;
+      border: 0;
+      border-radius: var(--radius-sm);
+      box-shadow: none;
       cursor: pointer;
     }
-    .pick input {
+    .pick:hover:not(:disabled) {
+      background: var(--highlight);
+    }
+    /* an empty ring; a wax seal with a tick when picked (as the cards of app-picker) */
+    .check {
+      display: inline-grid;
+      place-items: center;
       flex: none;
-      margin-top: 0.2rem;
+      width: 1.5rem;
+      height: 1.5rem;
+      margin-top: 0.1rem;
+      font-size: 0.9rem;
+      line-height: 1;
+      color: #fff4dc;
+      border: 2px solid var(--line-strong);
+      border-radius: 48% 52% 45% 55% / 55% 45% 52% 48%;
+    }
+    .pick[aria-pressed='true'] .check {
+      border-color: transparent;
+      background: radial-gradient(
+        circle at 35% 30%,
+        color-mix(in srgb, var(--wax) 60%, white) 0,
+        var(--wax) 40%,
+        color-mix(in srgb, var(--wax) 70%, black) 100%
+      );
+      box-shadow:
+        inset 0 0 0 2px color-mix(in srgb, var(--wax) 80%, black),
+        0 1px 2px rgb(0 0 0 / 0.4);
     }
     /* the group is full: this one can't be picked until another is dropped */
-    .pick:has(input:disabled) {
+    .pick:disabled {
       cursor: not-allowed;
       opacity: 0.5;
     }

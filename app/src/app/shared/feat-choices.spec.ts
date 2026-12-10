@@ -8,6 +8,7 @@ import { FeatSource, siberysSpellIds } from '../core/rules/feat-effects';
 import { REAL, REAL_SPELLS } from '../core/rules/real-data.testing';
 import { FeatChoices } from './feat-choices';
 import { Picker } from './picker/picker';
+import { Choice } from './wizard/choice';
 
 // Real texts: data/feats.json. The selector only shows what the feat's text asks for.
 
@@ -47,19 +48,22 @@ function mount(featId: string): ComponentFixture<Host> {
   return fixture;
 }
 
-/** Picks a value in a <select>, as the player does, and lets the component react. */
-function pick(fixture: ComponentFixture<Host>, select: HTMLSelectElement, value: string): void {
-  select.value = value;
-  select.dispatchEvent(new Event('change'));
-  fixture.detectChanges();
+/** The app-choice of a question (by its data-testid). */
+function choiceOf(fixture: ComponentFixture<Host>, testId: string): Choice {
+  return fixture.debugElement.query(By.css(`[data-testid="${testId}"] app-choice`))
+    .componentInstance as Choice;
 }
 
-const selectsOf = (fixture: ComponentFixture<Host>, testId: string) =>
-  [...fixture.nativeElement.querySelectorAll(`[data-testid="${testId}"]`)] as HTMLSelectElement[];
-
-const schoolSelect = (fixture: ComponentFixture<Host>) =>
-  fixture.debugElement.query(By.css('[data-testid="feat-school"] select'))
-    .nativeElement as HTMLSelectElement;
+/** Taps a card of an app-choice, as the player does, and lets the component react. */
+function tap(fixture: ComponentFixture<Host>, testId: string, id: string): void {
+  const choice = choiceOf(fixture, testId);
+  const index = choice.items().findIndex((i) => i.id === id);
+  const cards = fixture.debugElement
+    .query(By.css(`[data-testid="${testId}"]`))
+    .nativeElement.querySelectorAll('button.pick-main') as NodeListOf<HTMLButtonElement>;
+  cards[index].click();
+  fixture.detectChanges();
+}
 
 /** The items the picker of a spell pick shows (the component passes them as its items). */
 function pickerItems(fixture: ComponentFixture<Host>, testId: string): Spell[] {
@@ -70,47 +74,54 @@ function pickerItems(fixture: ComponentFixture<Host>, testId: string): Spell[] {
 describe('FeatChoices: Boon of Energy Resistance (two damage types)', () => {
   beforeEach(() => TestBed.configureTestingModule({ imports: [Host] }));
 
-  it('shows two damage-type selectors; the type picked in one is disabled in the other', () => {
+  it('shows one two-pick control with the damage types and stops at two', () => {
     const fixture = mount('boon-of-energy-resistance');
-    const [first] = selectsOf(fixture, 'feat-resistance');
-    expect(selectsOf(fixture, 'feat-resistance')).toHaveLength(2);
+    const choice = choiceOf(fixture, 'feat-resistance');
+    expect(choice.multiple()).toBe(true);
+    expect(choice.max()).toBe(2);
 
-    pick(fixture, first, 'Acid');
-    const [, again] = selectsOf(fixture, 'feat-resistance');
-    expect(again.querySelector('option[value="Acid"]')!.hasAttribute('disabled')).toBe(true);
-    expect(again.querySelector('option[value="Cold"]')!.hasAttribute('disabled')).toBe(false);
+    tap(fixture, 'feat-resistance', 'Acid');
+    tap(fixture, 'feat-resistance', 'Cold');
+    const emitted = fixture.componentInstance.emitted.length;
+    tap(fixture, 'feat-resistance', 'Necrotic');
+    expect(fixture.componentInstance.emitted.length).toBe(emitted);
+    expect(choice.selected()).toEqual(['Acid', 'Cold']);
   });
 
   it('stores the picks in resistances (never more than two)', () => {
     const fixture = mount('boon-of-energy-resistance');
     const host = fixture.componentInstance;
-    const [first] = selectsOf(fixture, 'feat-resistance');
-    pick(fixture, first, 'Acid');
+    tap(fixture, 'feat-resistance', 'Acid');
     expect(host.emitted.at(-1)).toEqual({ resistances: ['Acid'] });
 
-    const [, second] = selectsOf(fixture, 'feat-resistance');
-    pick(fixture, second, 'Necrotic');
+    tap(fixture, 'feat-resistance', 'Necrotic');
     expect(host.emitted.at(-1)).toEqual({ resistances: ['Acid', 'Necrotic'] });
     expect(host.choice()!.resistances).toHaveLength(2);
     expect(host.choice()!.resistance).toBeUndefined();
+  });
+
+  it('an untick removes that damage type', () => {
+    const fixture = mount('boon-of-energy-resistance');
+    tap(fixture, 'feat-resistance', 'Acid');
+    tap(fixture, 'feat-resistance', 'Acid');
+    // an empty list is dropped from the choice, as every other pick of the component
+    expect(fixture.componentInstance.emitted.at(-1)).toEqual({});
   });
 });
 
 describe('FeatChoices: Planar Wanderer (one of acid, cold or fire)', () => {
   beforeEach(() => TestBed.configureTestingModule({ imports: [Host] }));
 
-  it('shows one selector with exactly acid, cold and fire', () => {
+  it('shows one single choice with exactly acid, cold and fire', () => {
     const fixture = mount('planar-wanderer');
-    const selects = selectsOf(fixture, 'feat-resistance');
-    expect(selects).toHaveLength(1);
-    const values = [...selects[0].options].map((o) => o.value).filter(Boolean);
-    expect(values).toEqual(['Acid', 'Cold', 'Fire']);
+    const choice = choiceOf(fixture, 'feat-resistance');
+    expect(choice.multiple()).toBe(false);
+    expect(choice.items().map((i) => i.id)).toEqual(['Acid', 'Cold', 'Fire']);
   });
 
   it('stores the single pick in resistance', () => {
     const fixture = mount('planar-wanderer');
-    const [select] = selectsOf(fixture, 'feat-resistance');
-    pick(fixture, select, 'Fire');
+    tap(fixture, 'feat-resistance', 'Fire');
     expect(fixture.componentInstance.emitted.at(-1)).toEqual({ resistance: 'Fire' });
   });
 });
@@ -121,7 +132,7 @@ describe('FeatChoices: Boon of Magic School Mastery (school, then spells of that
   it('after the school, offers the level 1 spells of that school on the casting class lists', () => {
     const fixture = mount('boon-of-magic-school-mastery');
     fixture.componentInstance.casterLists.set(['wizard']);
-    pick(fixture, schoolSelect(fixture), 'evocation');
+    tap(fixture, 'feat-school', 'evocation');
 
     const expected = REAL_SPELLS.filter(
       (s) => s.level === 1 && s.school === 'evocation' && s.classes.includes('wizard'),
@@ -136,7 +147,7 @@ describe('FeatChoices: Boon of Magic School Mastery (school, then spells of that
 
   it('without the casting lists shows a notice instead of an empty spell selector', () => {
     const fixture = mount('boon-of-magic-school-mastery');
-    pick(fixture, schoolSelect(fixture), 'evocation');
+    tap(fixture, 'feat-school', 'evocation');
 
     const spellPick = fixture.debugElement.query(By.css('[data-testid="feat-spell"]'));
     expect(spellPick.query(By.directive(Picker))).toBeNull();

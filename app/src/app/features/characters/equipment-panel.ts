@@ -34,7 +34,9 @@ import { DataNamePipe, DataTextService } from '../../core/i18n/data-text.service
 import { PhrasePipe, TermPipe, term } from '../../core/i18n/glossary';
 import { I18nService, TranslatePipe } from '../../core/i18n/i18n.service';
 import { STATES_TEXTS } from '../../core/i18n/states.es';
-import { ActiveStateId, stateOn } from '../../core/rules/active-states';
+import { ActiveStateId, SheetActiveState, stateOn } from '../../core/rules/active-states';
+import { switchState } from '../../core/play/active-play';
+import { playResources } from '../../core/play/play-state';
 import { Character, Coins, InventoryEntry } from '../../core/models/character';
 import { Item, Spell } from '../../core/models/compendium';
 import { attacksFor, proficientWith } from '../../core/rules/attacks';
@@ -378,6 +380,18 @@ export class EquipmentPanel {
   constructor() {
     this.i18n.extend(STATES_TEXTS);
     inject(DestroyRef).onDestroy(() => this.clearRemoved());
+  }
+
+  /** Rage as the sheet computes it (only Barbarians have it): the switch above the attacks. */
+  protected readonly rage = computed<SheetActiveState | null>(
+    () => this.sheet().combat.states?.find((x) => x.id === 'rage') ?? null,
+  );
+
+  /** Same state as the switch of the combat tab (character.state.active). */
+  protected setRage(on: boolean): void {
+    const ch = this.character();
+    const state = switchState(ch.state, this.sheet(), playResources(this.sheet()), 'rage', on);
+    if (state !== ch.state) this.changed.emit({ ...ch, state });
   }
 
   /** A note of a state that is off (Rage damage without Rage): shown dimmed. */

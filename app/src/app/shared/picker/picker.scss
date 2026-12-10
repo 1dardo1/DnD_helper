@@ -121,9 +121,36 @@
   margin: 0;
 }
 
-label.inline {
+// "Solo los elegidos": a chip, like the filter values; a ✓ and a tinted fill while it's on
+.chosen-only {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: var(--tap);
+  padding: 0 0.8rem;
   font-family: var(--font-title);
   font-size: var(--fs-sm);
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--line-strong);
+  border-radius: 1rem;
+  box-shadow: none;
+
+  &:hover {
+    border-color: var(--ink-soft);
+  }
+
+  &[aria-pressed='true'] {
+    color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 10%, transparent);
+    border-color: var(--accent);
+  }
+
+  .tick {
+    display: inline-block;
+    width: 0.9em;
+    text-align: center;
+  }
 }
 
 // phones (two columns): smaller text and padding so the cards fit

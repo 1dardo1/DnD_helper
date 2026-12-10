@@ -99,3 +99,22 @@ export function clearLevelUp(storage: MemoryStorage | null, id: string): void {
     // nothing to clear
   }
 }
+
+const SCREEN_PREFIX = 'dnd-helper.wizardScreen.';
+
+/** The screen (one decision) that was open in the creation wizard: its id (screens.ts). */
+export function readScreen(storage: MemoryStorage | null, scope: string): string | null {
+  try {
+    return storage?.getItem(SCREEN_PREFIX + scope) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export function writeScreen(storage: MemoryStorage | null, scope: string, id: string): void {
+  try {
+    storage?.setItem(SCREEN_PREFIX + scope, id);
+  } catch {
+    // nothing to remember it with
+  }
+}

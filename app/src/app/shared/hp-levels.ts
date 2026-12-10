@@ -14,6 +14,8 @@ import {
 import { withFirstLevelMax, withFixedAll } from '../core/creation/hp-actions';
 import { TranslatePipe } from '../core/i18n/i18n.service';
 import { useWizardTexts } from './wizard/wizard-texts';
+import { Choice, ChoiceItem } from './wizard/choice';
+import { Stepper } from './wizard/stepper';
 
 /**
  * Hit points of each level of one class: per level the player chooses how they are obtained (roll
@@ -24,75 +26,56 @@ import { useWizardTexts } from './wizard/wizard-texts';
  */
 @Component({
   selector: 'app-hp-levels',
-  imports: [TranslatePipe],
+  imports: [TranslatePipe, Choice, Stepper],
   template: `
     @for (i of shown(); track i) {
       @let lvlOne = first() && i === 0;
       @let m = method(i);
       <div class="lv" [class.rolling]="rolling() === i" [class.house]="lvlOne && m !== null">
         <span class="n">{{ 'compendium.level' | t: { level: i + 1 } }}</span>
-        <select
+        <app-choice
+          compact
           class="method"
-          [attr.aria-label]="'hp.method' | t"
-          [value]="m ?? ''"
-          (change)="setMethod(i, $any($event.target).value)"
-        >
-          @if (lvlOne) {
-            <option value="">{{ 'wizard.hp.firstMax' | t: { die: die() } }}</option>
-          } @else if (m === null) {
-            <option value="">{{ 'hp.methodNone' | t }}</option>
-          }
-          @for (x of methods; track x) {
-            <option [value]="x">
-              {{ 'hp.method.' + x | t: { avg: avg() }
-              }}{{ lvlOne ? ' (' + ('wizard.hp.houseRule' | t) + ')' : '' }}
-            </option>
-          }
-        </select>
+          [label]="'hp.method' | t"
+          [items]="methodItems(lvlOne, m)"
+          [selected]="[m ?? '']"
+          (picked)="setMethod(i, $event.id)"
+        />
         @switch (m) {
           @case ('roll') {
             <button type="button" (click)="roll(i)" [disabled]="rolling() !== null">
               {{ (entry().hp[i] === null ? 'hp.roll' : 'hp.reroll') | t: { die: die() } }}
             </button>
-            <input
-              type="number"
-              inputmode="numeric"
-              min="1"
+            <app-stepper
+              [label]="'hp.actual' | t: { die: die() }"
+              [min]="1"
               [max]="die()"
-              [attr.aria-label]="'hp.actual' | t: { die: die() }"
-              [placeholder]="'hp.actualShort' | t"
-              [value]="rolling() === i ? face() : (entry().hp[i] ?? '')"
-              (change)="setValue(i, $any($event.target).value)"
+              [value]="rolling() === i ? face() : (entry().hp[i] ?? avg())"
+              (valueChange)="setValue(i, '' + $event)"
             />
           }
           @case ('average') {
             <span class="val">{{ avg() }}</span>
           }
           @case ('fixed') {
-            <input
-              type="number"
-              inputmode="numeric"
-              min="1"
+            <app-stepper
+              [label]="'hp.fixedValue' | t: { die: die() }"
+              [min]="1"
               [max]="die()"
-              [attr.aria-label]="'hp.fixedValue' | t: { die: die() }"
-              [placeholder]="avg()"
-              [value]="entry().hp[i] ?? ''"
-              (change)="setValue(i, $any($event.target).value)"
+              [value]="entry().hp[i] ?? avg()"
+              (valueChange)="setValue(i, '' + $event)"
             />
           }
           @default {
             @if (lvlOne) {
               <span class="val">{{ die() }}</span>
             } @else {
-              <input
-                type="number"
-                inputmode="numeric"
-                min="1"
+              <app-stepper
+                [label]="'hp.fixedValue' | t: { die: die() }"
+                [min]="1"
                 [max]="die()"
-                [attr.aria-label]="'hp.fixedValue' | t: { die: die() }"
-                [placeholder]="avg()"
-                [value]="entry().hp[i] ?? ''"
-                (change)="setValue(i, $any($event.target).value)"
+                [value]="entry().hp[i] ?? avg()"
+                (valueChange)="setValue(i, '' + $event)"
               />
             }
           }
@@ -191,8 +174,23 @@ export class HpLevels {
 
   protected readonly methods = HP_METHODS;
 
-  constructor() {
-    useWizardTexts();
+  private readonly i18n = useWizardTexts();
+
+  /** The ways to get a level's hit points, as chips (level 1: the rule's maximum first). */
+  protected methodItems(lvlOne: boolean, m: HpMethod | null): ChoiceItem[] {
+    const t = (k: string, p?: Record<string, string | number>) => this.i18n.t(k as never, p);
+    const house = lvlOne ? ` (${t('wizard.hp.houseRule')})` : '';
+    return [
+      ...(lvlOne
+        ? [{ id: '', name: t('wizard.hp.firstMax', { die: this.die() }) }]
+        : m === null
+          ? [{ id: '', name: t('hp.methodNone'), locked: true }]
+          : []),
+      ...this.methods.map((x) => ({
+        id: x,
+        name: t('hp.method.' + x, { avg: this.avg() }) + house,
+      })),
+    ];
   }
   protected readonly rolling = signal<number | null>(null);
   protected readonly face = signal(1);
