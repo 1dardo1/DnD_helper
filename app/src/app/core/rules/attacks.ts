@@ -267,6 +267,38 @@ export function attacksFor(sheet: Sheet, weapons: WeaponEntry[]): Attack[] {
       notes: [{ id: 'naturalWeapon' }],
     });
   }
+  // Form of the Beast: "when you enter your rage ... you manifest a natural weapon. It counts as a
+  // simple melee weapon for you, and you add your Strength modifier to the attack and damage"
+  if (stateOn(combat?.states, 'rage')) {
+    const simple = sheet.proficiencies.weapons.some((w) => /simple weapons/i.test(w));
+    for (const w of combat?.beastWeapons ?? []) {
+      const notes: Attack['notes'] = [{ id: 'beastForm' }];
+      if (w.heals) notes.push({ id: 'beastBite', params: { n: pb } });
+      if (w.extraAttack) notes.push({ id: 'beastClaws' });
+      if (w.acReaction) notes.push({ id: 'beastTail' });
+      if (combat?.beastMagical) notes.push({ id: 'beastMagical' });
+      out.push({
+        entryId: '',
+        name: w.name,
+        nameKey: null,
+        ability: 'STR',
+        bonus: mod('STR') + (simple ? pb : 0),
+        proficient: simple,
+        damage: `${w.dice}${signed(mod('STR'))}`,
+        damageType: w.type,
+        versatile: null,
+        reach: w.reach ? 10 : 5,
+        range: null,
+        properties: w.reach ? ['Reach'] : [],
+        mastery: null,
+        equipped: true,
+        base: null,
+        magic: 0,
+        upgrades: [],
+        notes,
+      });
+    }
+  }
   out.push(...psychicBladesFor(sheet, weapons));
   addRowNotes(sheet, out);
   return out;

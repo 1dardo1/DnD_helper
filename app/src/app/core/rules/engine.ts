@@ -43,7 +43,7 @@ import {
   stateOn,
   tagNotes,
 } from './active-states';
-import { NaturalWeapon, naturalWeaponOf, unarmedTypeOf } from './natural-weapons';
+import { NaturalWeapon, beastFormsOf, naturalWeaponOf, unarmedTypeOf } from './natural-weapons';
 import { poolFor } from './pools';
 import { proficientWith } from './attacks';
 import {
@@ -1733,6 +1733,10 @@ function combatOf(
         .filter((x) => x.t.kind === 'species')
         .map((x) => unarmedTypeOf(x.t.text.description))
         .find((t) => !!t) ?? null,
+    beastWeapons: traits
+      .filter((x) => x.t.kind === 'subclass' && x.t.name === 'Form of the Beast')
+      .flatMap((x) => beastFormsOf(x.t.text.description)),
+    beastMagical: traits.some((x) => x.t.kind === 'subclass' && x.t.name === 'Bestial Soul'),
     pactBlade: options.some((o) => o.opt.id === 'eldritch-invocation/pact-of-the-blade'),
     notes: [],
     stats: [],
