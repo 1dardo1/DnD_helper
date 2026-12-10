@@ -4,6 +4,7 @@
  * of the first load of the app; states.es.ts has the same keys.
  */
 export const statesEn = {
+  'state.rageSwitch': 'Rage: add Rage Damage to Strength attacks',
   'state.title': 'Active states',
   'state.on': 'On',
   'state.off': 'Off',

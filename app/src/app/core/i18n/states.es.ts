@@ -2,6 +2,7 @@ import { statesEn } from './states.en';
 
 /** Textos de los estados activos y de Forma salvaje en español (mismas claves que states.en.ts). */
 export const statesEs: Record<keyof typeof statesEn, string> = {
+  'state.rageSwitch': 'Furia: suma el daño de furia a los ataques con Fuerza',
   'state.title': 'Estados activos',
   'state.on': 'Activo',
   'state.off': 'Inactivo',
