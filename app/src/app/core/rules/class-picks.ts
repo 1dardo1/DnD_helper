@@ -482,6 +482,8 @@ function linkedFeature(
   };
 }
 
+const STYLE_OPTION = /choose the option below/i;
+
 /**
  * The class and subclass features the character has, resolved against its picks: with the chosen
  * option only (none of them while nothing is chosen) and what each one asks to pick. `related`:
@@ -567,7 +569,12 @@ export function classFeatureViews(
             .join('\n\n'),
         );
       }
-      for (const pick of classPicks(trait.description)) picks.push(make(pick));
+      // Fighting Style: "Instead of choosing one of those feats, you can choose the option below.
+      // **Blessed Warrior.** You learn two Cleric cantrips" (Paladin; Ranger: Druidic Warrior). The
+      // option is a Fighting Style feat of the class (it asks for its own cantrips), not a pick of
+      // the feature: asking here would demand cantrips whatever style is chosen.
+      const styleOption = /fighting style/i.test(f.name) && STYLE_OPTION.test(f.description ?? '');
+      if (!styleOption) for (const pick of classPicks(trait.description)) picks.push(make(pick));
       const arcanum = arcanumPick(f.description ?? '', level);
       if (arcanum) picks.push(make(arcanum));
       const rest = split
