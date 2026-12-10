@@ -89,8 +89,7 @@ import { defaultOrder } from '../../shared/picker/entry-order';
 import { Picker } from '../../shared/picker/picker';
 import { LoadError } from '../compendium/load-error';
 import { ClassInfo } from '../../shared/wizard/class-info';
-import { WizardFooter } from '../../shared/wizard/wizard-footer';
-import { ProgressStep, WizardProgress } from '../../shared/wizard/wizard-progress';
+import { ProgressStep, WizardBar } from '../../shared/wizard/wizard-bar';
 import { WizardStepHead } from '../../shared/wizard/wizard-step-head';
 import { useWizardTexts } from '../../shared/wizard/wizard-texts';
 
@@ -118,8 +117,7 @@ type Step = 'class' | 'hp' | 'subclass' | 'feats' | 'choices' | 'summary';
     FeatChoices,
     HpLevels,
     ClassInfo,
-    WizardFooter,
-    WizardProgress,
+    WizardBar,
     WizardStepHead,
   ],
   templateUrl: './level-up.html',

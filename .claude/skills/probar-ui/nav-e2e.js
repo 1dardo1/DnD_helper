@@ -18,6 +18,17 @@ const hash = (p) => new URL(p.url()).hash;
 const back = (p) => p.locator('a.back-link').first();
 const settle = (p, ms = 700) => p.waitForTimeout(ms);
 const CH = 'kriug-1793958485566';
+// the wizards' one bar (app-wizard-bar): the step button opens the list of steps
+const gotoStep = async (p, n) => {
+  await p.click('app-wizard-bar .step-btn');
+  await p.click(`app-wizard-bar .steps li:nth-child(${n}) button`);
+};
+const curStep = async (p) => {
+  await p.click('app-wizard-bar .step-btn');
+  const t = await p.locator('app-wizard-bar .steps [aria-current=step]').textContent();
+  await p.keyboard.press('Escape');
+  return t;
+};
 
 async function scenario(browser, w, h) {
   const tag = `[${w}x${h}]`;
@@ -34,7 +45,7 @@ async function scenario(browser, w, h) {
   // ---------- A. wizard -> info -> back link / browser back ----------
   await p.goto(`${BASE}/characters/new`);
   await settle(p, 2500);
-  await p.click('app-wizard-progress .track li:nth-child(3) button');
+  await gotoStep(p, 3);
   await settle(p);
   await p.locator('.pick-main').nth(1).click(); // Elf
   await p.locator('.pick-more').first().click();
@@ -50,7 +61,7 @@ async function scenario(browser, w, h) {
   await back(p).click();
   await settle(p, 1500);
   ok(`${tag} A back link -> wizard`, hash(p) === '#/characters/new', hash(p));
-  const cur = await p.locator('app-wizard-progress [aria-current=step]').textContent();
+  const cur = await curStep(p);
   ok(`${tag} A step kept (3. Species)`, /3\./.test(cur), cur);
   const sp = await p.evaluate(() => JSON.parse(localStorage.getItem('dnd-helper.draft') || '{}').species?.id);
   ok(`${tag} A species kept`, sp === 'elf', String(sp));
@@ -63,7 +74,7 @@ async function scenario(browser, w, h) {
   await settle(p);
   await p.goBack();
   await settle(p, 1500);
-  ok(`${tag} A browser back -> wizard step 3`, hash(p) === '#/characters/new' && /3\./.test(await p.locator('app-wizard-progress [aria-current=step]').textContent()), hash(p));
+  ok(`${tag} A browser back -> wizard step 3`, hash(p) === '#/characters/new' && /3\./.test(await curStep(p)), hash(p));
   await p.screenshot({ path: `${SP}A-${w}.png` });
 
   // ---------- B. direct link: fallback ----------
@@ -143,13 +154,13 @@ async function scenario(browser, w, h) {
       found = true;
       break;
     }
-    const next = p.locator('app-wizard-footer button.go');
+    const next = p.locator('app-wizard-bar button.go');
     if (!(await next.count())) break;
     await next.click();
     await settle(p, 400);
   }
   if (found) {
-    const stepBefore = await p.locator('app-wizard-progress [aria-current=step]').textContent();
+    const stepBefore = await curStep(p);
     await p.locator('.pick-more').first().click();
     await settle(p, 200);
     await p.locator('.open a').first().click();
@@ -159,7 +170,7 @@ async function scenario(browser, w, h) {
     await back(p).click();
     await settle(p, 1500);
     ok(`${tag} G back -> level-up`, hash(p) === `#/characters/${SIB}/level-up`, hash(p));
-    const stepAfter = await p.locator('app-wizard-progress [aria-current=step]').textContent();
+    const stepAfter = await curStep(p);
     ok(`${tag} G step kept`, stepBefore === stepAfter, `${stepBefore} / ${stepAfter}`);
     ok(`${tag} G class kept`, (await p.locator('input[type=radio]:checked').count()) > 0 || stepAfter.indexOf('1.') < 0, stepAfter);
     await p.screenshot({ path: `${SP}G-${w}.png` });
@@ -169,7 +180,7 @@ async function scenario(browser, w, h) {
   // ---------- H. edit character: step kept ----------
   await p.goto(`${BASE}/characters/${SIB}/edit`);
   await settle(p, 2500);
-  await p.click('app-wizard-progress .track li:nth-child(3) button');
+  await gotoStep(p, 3);
   await settle(p, 500);
   await p.locator('.pick-more').first().click();
   await settle(p, 300);
@@ -179,7 +190,7 @@ async function scenario(browser, w, h) {
   ok(`${tag} H back names edit`, /Edit character/.test(await back(p).innerText()), await back(p).innerText());
   await back(p).click();
   await settle(p, 1500);
-  ok(`${tag} H back -> edit step 3`, hash(p) === `#/characters/${SIB}/edit` && /3\./.test(await p.locator('app-wizard-progress [aria-current=step]').textContent()), hash(p));
+  ok(`${tag} H back -> edit step 3`, hash(p) === `#/characters/${SIB}/edit` && /3\./.test(await curStep(p)), hash(p));
   await p.goto(`${BASE}/characters`);
   await p.evaluate(() => sessionStorage.clear());
 

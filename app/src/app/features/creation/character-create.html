@@ -1,10 +1,5 @@
 <header class="top" #top>
-  <h1>{{ (id() ? 'create.editTitle' : 'create.title') | t }}</h1>
-  @if (data.value()) {
-    <button type="button" class="btn-ghost reset" (click)="id() ? discard() : restart()">
-      ↺ {{ (id() ? 'create.discard' : 'create.restart') | t }}
-    </button>
-  }
+  <h1 class="visually-hidden">{{ (id() ? 'create.editTitle' : 'create.title') | t }}</h1>
 </header>
 
 @if (restored(); as r) {
@@ -46,8 +41,6 @@
   @let c = draft();
   @let st = current();
 
-  <app-wizard-progress [steps]="progress()" [current]="st" (go)="setStep($event)" />
-
   <ng-template #toolPicker let-tc>
     @let tp = toolPickers().get(tc.slot);
     @if (tp) {
@@ -71,7 +64,7 @@
   <div class="layout" [class.solo]="st === 'details'">
     @if (sheet(); as sh) {
       @if (summary(); as sm) {
-        @if (st !== 'details') {
+        @if (wide() && st !== 'details') {
           <aside class="side">
             <app-wizard-summary
               [sheet]="sh"
@@ -91,13 +84,23 @@
       @let sc = screen();
       @let r = screenRow();
       <app-wizard-step-head
-        [n]="screenAt() + 1"
-        [total]="screens().length"
         [title]="screenTitle(sc)"
         [lead]="screenLead(sc)"
         [why]="stepWhy(st)"
         headingId="wz-step-title"
-      />
+      >
+        <ng-container wzActions>
+          @if (sc?.kind !== 'review' && !(wide() && st !== 'details')) {
+            <button type="button" class="btn-ghost" (click)="summaryOpen.set(true)">
+              {{ 'wizard.summary.show' | t }}
+            </button>
+          }
+          <button type="button" class="btn-ghost reset" (click)="id() ? discard() : restart()">
+            <span aria-hidden="true">↺</span>
+            <span class="lbl">{{ (id() ? 'create.discard' : 'create.restart') | t }}</span>
+          </button>
+        </ng-container>
+      </app-wizard-step-head>
 
       @switch (sc?.kind) {
         <!-- ===== SPECIES ===================================================== -->
@@ -226,6 +229,7 @@
           <div data-anchor="languages">
             <app-choice
               multiple
+              [max]="languageMax()"
               [items]="languageItems()"
               [selected]="c.choices.languages"
               [label]="'create.languages' | t: { count: c.choices.languages.length }"
@@ -241,6 +245,7 @@
               [sheet]="sh"
               [character]="c"
               [choices]="speciesBlockChoices()"
+              [spellNames]="spellNames()"
             />
           }
         }
@@ -294,27 +299,6 @@
                 <p>{{ 'homebrew.approve.pendingNote' | t }}</p>
               }
             }
-            <section class="gives" [attr.aria-label]="'wizard.bg.youGet' | t">
-              <h3>{{ 'wizard.bg.youGet' | t }}</h3>
-              <dl>
-                <dt>{{ 'picker.feat' | t }}</dt>
-                <dd>{{ b.feat | dataName }}</dd>
-                <dt>{{ 'picker.skills' | t }}</dt>
-                <dd>{{ b.skills.map(skillLabel).join(', ') }}</dd>
-                @if (b.tools) {
-                  <dt>{{ 'picker.tool' | t }}</dt>
-                  <dd>{{ backgroundTools() }}</dd>
-                }
-                <dt>{{ 'create.backgroundIncreases' | t }}</dt>
-                <dd>{{ b.abilityScores.map(abilityLabel).join(', ') }}</dd>
-              </dl>
-              @if (b.featId ? d.rules.feats.get(b.featId) : undefined; as f) {
-                <details class="feat-text">
-                  <summary>{{ 'wizard.info.featText' | t: { feat: (f.name | dataName) } }}</summary>
-                  <div class="md" [innerHTML]="f.description | dataText | markdown"></div>
-                </details>
-              }
-            </section>
           }
         }
         @case ('bg-increases') {
@@ -363,6 +347,7 @@
               [sheet]="sh"
               [character]="c"
               [choices]="backgroundBlockChoices()"
+              [spellNames]="spellNames()"
             />
           }
         }
@@ -709,61 +694,16 @@
                 <strong>{{ 'wizard.ab.left' | t: { n: budget - pointsSpent() } }}</strong>
               </p>
             }
-            <ul class="ab-list">
-              @for (a of abilities; track a) {
-                @let prim = primaryOf(a);
-                <li class="ab-card" [class.primary]="prim.length">
-                  <div class="ab-head">
-                    <h3>{{ 'ability.' + a | t }}</h3>
-                    @for (p of prim; track p) {
-                      <small class="tag">★ {{ 'wizard.ab.primary' | t: { cls: p } }}</small>
-                    }
-                    @for (m of multiclassNeeds(a); track m.cls) {
-                      <small class="tag" [class.issue]="!m.met">
-                        {{ 'wizard.ab.multiclassNeed' | t: { cls: m.cls, min: m.min } }}
-                      </small>
-                    }
-                  </div>
-                  @if (scores.method === 'standard') {
-                    <app-choice
-                      [label]="'ability.' + a | t"
-                      [items]="standardRows()[a].items"
-                      [selected]="standardRows()[a].selected"
-                      (picked)="setScore(a, $event.id)"
-                    />
-                  } @else {
-                    <app-stepper
-                      [value]="scores.base[a]"
-                      [min]="scores.method === 'point-buy' ? 8 : 3"
-                      [max]="maxScore(a)"
-                      [label]="'ability.' + a | t"
-                      (valueChange)="stepScore(a, $event - scores.base[a])"
-                    />
-                  }
-                  <dl class="ab-sum">
-                    <div>
-                      <dt>{{ 'wizard.ab.bonus' | t }}</dt>
-                      <dd>
-                        @if (abilityBonus(a); as b) {
-                          {{ signed(b) }}
-                        } @else {
-                          —
-                        }
-                      </dd>
-                    </div>
-                    @if (sheet(); as sh) {
-                      <div>
-                        <dt>{{ 'wizard.ab.total' | t }}</dt>
-                        <dd>
-                          <strong>{{ sh.abilities[a].score }}</strong>
-                          <small>({{ signed(sh.abilities[a].modifier) }})</small>
-                        </dd>
-                      </div>
-                    }
-                  </dl>
-                </li>
-              }
-            </ul>
+            <app-score-rows
+              [rows]="scoreRows()"
+              [base]="scores.base"
+              [method]="scores.method"
+              (baseChange)="setBase($event)"
+              (step)="onStep($event)"
+            />
+            @for (n of scoreNotes(); track n) {
+              <p class="hint">{{ n }}</p>
+            }
           }
         }
 
@@ -774,6 +714,7 @@
               [sheet]="sh"
               [character]="c"
               [choices]="classBlockChoices()"
+              [spellNames]="spellNames()"
             />
           }
         }
@@ -1071,69 +1012,107 @@
 
         <!-- ===== DETAILS ===================================================== -->
         @case ('name') {
-          <section class="identity" data-anchor="name">
-            <label>
-              {{ 'conflict.field.name' | t }}
-              <input [value]="c.name" (input)="patch(withName(value($event)))" />
-            </label>
-          </section>
-        }
-        @case ('folder') {
-          <section class="identity">
-            <p class="hint">{{ 'wizard.review.folderHint' | t }}</p>
-            <app-choice
-              [label]="'wizard.review.folder' | t"
-              [items]="folderItems()"
-              [selected]="[c.folder ?? '']"
-              (picked)="patch(withFolder($event.id))"
-            />
-            <div class="new-folder">
+          <!-- SCREEN:name: name, folder, portrait and notes together -->
+          <div class="details-grid" data-anchor="name">
+            <section class="identity">
               <label>
-                {{ 'wizard.review.newFolder' | t }}
-                <input [value]="newFolder()" (input)="newFolder.set(value($event))" />
+                {{ 'conflict.field.name' | t }}
+                <input [value]="c.name" (input)="patch(withName(value($event)))" />
               </label>
-              <button type="button" [disabled]="!newFolder().trim()" (click)="addFolder()">
-                {{ 'wizard.review.addFolder' | t }}
-              </button>
-            </div>
-          </section>
-        }
-        @case ('notes') {
-          <section class="identity">
-            <label>
-              {{ 'sheet.notes' | t }}
-              <textarea
-                rows="4"
-                [value]="c.notes"
-                (change)="patch(withNotes(value($event)))"
-              ></textarea>
-            </label>
-            <label>
-              {{ 'create.equip.notes' | t }}
-              <textarea
-                rows="3"
-                [value]="c.equipment"
-                (change)="patch(withEquipment(value($event)))"
-              ></textarea>
-            </label>
-          </section>
-        }
-        @case ('portrait') {
-          <section class="identity">
-            <div
-              class="portrait-field"
-              role="group"
-              aria-labelledby="portrait-field-label"
-              data-anchor="portrait"
-            >
-              <span id="portrait-field-label">{{ 'portrait.label' | t }}</span>
-              <app-portrait-picker
-                [value]="c.portrait"
-                [name]="c.name"
-                (valueChange)="patch(withPortrait($event))"
+              <div class="portrait-field" role="group" aria-labelledby="portrait-field-label">
+                <span id="portrait-field-label">{{ 'portrait.label' | t }}</span>
+                <app-portrait-picker
+                  [value]="c.portrait"
+                  [name]="c.name"
+                  (valueChange)="patch(withPortrait($event))"
+                />
+              </div>
+            </section>
+            <section class="identity" data-anchor="portrait">
+              <h3>{{ 'wizard.folder.title' | t }}</h3>
+              <app-choice
+                compact
+                [label]="'wizard.folder.title' | t"
+                [items]="folderModeItems()"
+                [selected]="[folderMode()]"
+                (picked)="setFolderMode($event.id)"
               />
-            </div>
-          </section>
+              @if (folderMode() === 'new') {
+                <div class="new-folder">
+                  <label>
+                    {{ 'wizard.folder.new' | t }}
+                    <input [value]="newFolder()" (input)="newFolder.set(value($event))" />
+                  </label>
+                  <label>
+                    {{ 'wizard.folder.password' | t }}
+                    <input
+                      type="password"
+                      autocomplete="off"
+                      [placeholder]="'wizard.folder.passwordHint' | t: { n: minFolderPassword }"
+                      [value]="folderPassword()"
+                      (input)="folderPassword.set(value($event))"
+                    />
+                  </label>
+                  <button type="button" [disabled]="!newFolder().trim()" (click)="addFolder()">
+                    {{ 'wizard.review.addFolder' | t }}
+                  </button>
+                </div>
+              } @else if (folderMode() === 'existing') {
+                <div class="new-folder">
+                  <label>
+                    {{ 'wizard.folder.name' | t }}
+                    <input [value]="existingName()" (input)="setExistingName(value($event))" />
+                  </label>
+                  @switch (existingState()) {
+                    @case ('open') {
+                      <label>
+                        {{ 'wizard.folder.password' | t }}
+                        <input type="password" value="••••••••" readonly />
+                      </label>
+                      <p class="hint">{{ 'wizard.folder.openHere' | t }}</p>
+                    }
+                    @case ('locked') {
+                      <label>
+                        {{ 'wizard.folder.password' | t }}
+                        <input
+                          type="password"
+                          autocomplete="off"
+                          [value]="folderPassword()"
+                          (input)="folderPassword.set(value($event))"
+                        />
+                      </label>
+                      <button type="button" [disabled]="!folderPassword()" (click)="openFolder()">
+                        {{ 'wizard.folder.open' | t }}
+                      </button>
+                      <p class="hint">{{ 'wizard.folder.needsPassword' | t }}</p>
+                    }
+                    @case ('missing') {
+                      <p class="hint">{{ 'wizard.folder.missing' | t }}</p>
+                    }
+                  }
+                </div>
+              }
+              @if (folderNote()) {
+                <p class="hint" role="alert">{{ folderNote() }}</p>
+              }
+              <label>
+                {{ 'sheet.notes' | t }}
+                <textarea
+                  rows="3"
+                  [value]="c.notes"
+                  (change)="patch(withNotes(value($event)))"
+                ></textarea>
+              </label>
+              <label>
+                {{ 'create.equip.notes' | t }}
+                <textarea
+                  rows="2"
+                  [value]="c.equipment"
+                  (change)="patch(withEquipment(value($event)))"
+                ></textarea>
+              </label>
+            </section>
+          </div>
         }
         @case ('review') {
           <app-wizard-pending
@@ -1167,7 +1146,28 @@
     </section>
   </div>
 
-  <app-wizard-footer
+  <app-wizard-dialog [title]="'wizard.summary' | t" [(open)]="summaryOpen">
+    @if (summaryOpen() && sheet(); as sh) {
+      @if (summary(); as sm) {
+        <app-wizard-summary
+          full
+          [sheet]="sh"
+          [character]="c"
+          [summary]="sm"
+          [states]="stateMap()"
+          [stepLabels]="stepLabels()"
+          [attacks]="attacks()"
+          (go)="setStep($event)"
+        />
+      }
+    }
+  </app-wizard-dialog>
+
+  <app-wizard-bar
+    [steps]="progress()"
+    [current]="st"
+    [at]="screenAt() + 1"
+    [total]="screens().length"
     [canBack]="stepIndex() > 0"
     [state]="footerState()"
     [notes]="footerNotes()"
@@ -1178,6 +1178,7 @@
     (back)="go(-1)"
     (next)="go(1)"
     (finish)="save()"
+    (go)="setStep($event)"
     (note)="goTo($event.target)"
   />
 }

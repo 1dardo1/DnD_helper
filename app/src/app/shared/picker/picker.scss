@@ -27,6 +27,59 @@
   }
 }
 
+// Folded to the chosen card: it takes the whole row (the other half of the grid would be empty),
+// "Change" sits beside it, and on wide screens the reading width is capped.
+.cards.collapsed {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.pick.solo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'main change'
+    'mark mark'
+    'details details';
+  grid-column: 1 / -1;
+  max-width: 54rem;
+
+  > .pick-main {
+    grid-area: main;
+  }
+
+  > .mark {
+    grid-area: mark;
+  }
+
+  // the whole text of the entry, in as many columns as fit; on phones one column that scrolls
+  > .pick-details {
+    grid-area: details;
+    column-width: 19rem;
+    column-gap: var(--space-4);
+    max-height: 55dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+
+    @media (min-width: 45rem) {
+      max-height: none;
+    }
+
+    // a column break never cuts a line in two (a level badge from its feature name)
+    ::ng-deep :is(li, p, h3, h4, details, summary, .feature) {
+      break-inside: avoid;
+    }
+  }
+}
+
+.pick-change {
+  grid-area: change;
+  align-self: start;
+  min-height: var(--tap);
+  margin: var(--space-2) var(--space-2) 0 0;
+  padding: 0 var(--space-3);
+  font-size: var(--fs-sm);
+}
+
 // The whole card selects: a plain block button.
 .pick-main {
   display: flex;

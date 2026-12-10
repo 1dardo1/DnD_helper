@@ -31,10 +31,10 @@ import {
   Note,
   POINT_BUY_BUDGET,
   RARE_LANGUAGES,
-  STANDARD_ARRAY,
   STANDARD_LANGUAGES,
   SlotKind,
   Step,
+  chosenLanguageLimit,
   expertiseCount,
   featIssues,
   featSlots,
@@ -82,6 +82,7 @@ import {
 } from '../../core/creation/screens';
 import { Choice, ChoiceItem } from '../../shared/wizard/choice';
 import { BlockChoice, BlockSummary } from '../../shared/wizard/block-summary';
+import { ScoreRow, ScoreRows } from '../../shared/wizard/score-rows';
 import { Stepper } from '../../shared/wizard/stepper';
 import {
   NoteTarget,
@@ -151,12 +152,15 @@ import {
   shopPriceCp,
 } from '../../core/rules/starting-equipment';
 import { ABILITIES, SKILL_ABILITY } from '../../core/rules/tables';
+import { MIN_FOLDER_PASSWORD } from '../../core/organize/folder-lock';
+import { FolderLockService } from '../../core/organize/folder-lock.service';
 import { FolderPrefs } from '../../core/organize/folder-prefs';
 import { ClassInfo } from '../../shared/wizard/class-info';
-import { FooterNote, WizardFooter } from '../../shared/wizard/wizard-footer';
-import { ProgressStep, WizardProgress } from '../../shared/wizard/wizard-progress';
+import { FooterNote, ProgressStep, WizardBar } from '../../shared/wizard/wizard-bar';
+import { WizardDialog } from '../../shared/wizard/wizard-dialog';
 import { WizardStepHead } from '../../shared/wizard/wizard-step-head';
 import { WizardSummaryPanel } from '../../shared/wizard/wizard-summary';
+import { useWideScreen } from '../../shared/wizard/wide-screen';
 import { WizardHp } from '../../shared/wizard/wizard-hp';
 import { PendingGroup, WizardPending } from '../../shared/wizard/wizard-pending';
 import { useWizardTexts } from '../../shared/wizard/wizard-texts';
@@ -211,14 +215,15 @@ type ClassEntry = Character['classes'][number];
     HomebrewBadge,
     ClassInfo,
     EntryDetails,
-    WizardFooter,
-    WizardProgress,
+    WizardBar,
+    WizardDialog,
     WizardStepHead,
     WizardSummaryPanel,
     WizardHp,
     WizardPending,
     Choice,
     Stepper,
+    ScoreRows,
     BlockSummary,
   ],
   templateUrl: './character-create.html',
@@ -238,7 +243,6 @@ export class CharacterCreate implements LeaveCheck {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   protected readonly abilities = ABILITIES;
-  protected readonly standardArray = STANDARD_ARRAY;
   protected readonly budget = POINT_BUY_BUDGET;
   protected readonly languages = [...STANDARD_LANGUAGES, ...RARE_LANGUAGES];
   protected readonly rareLanguages = RARE_LANGUAGES;
@@ -760,6 +764,9 @@ export class CharacterCreate implements LeaveCheck {
   protected readonly view = computed(
     () => this.views().find((v) => v.id === this.current()) ?? this.views()[0],
   );
+  /** Wide screens keep the summary in a side column; the rest see it in a pop-up. */
+  protected readonly wide = useWideScreen();
+  protected readonly summaryOpen = signal(false);
   protected readonly progress = computed<ProgressStep[]>(() =>
     this.views().map((v) => ({
       id: v.id,
@@ -964,11 +971,6 @@ export class CharacterCreate implements LeaveCheck {
   }
 
   protected readonly skillLabel = (s: string) => this.i18n.t(`skill.${s}` as never);
-  /** "FUE" for Athletics...: the ability of a skill, shown next to it. */
-  protected skillAbility(s: string): string {
-    const a = SKILL_ABILITY[s];
-    return a ? this.i18n.t(`abbr.${a}` as never) : '';
-  }
   protected readonly abilityLabel = (a: string) => this.i18n.t(`ability.${a}` as never);
 
   /** "Sniper's Bracelet (Longbow)" / "Longbow": a carried weapon an upgrade can go on. */
@@ -1137,6 +1139,7 @@ export class CharacterCreate implements LeaveCheck {
 
   /** A step (progress bar, summary) or a note's target: the screen that solves it. */
   protected setStep(s: string, anchor?: string): void {
+    this.summaryOpen.set(false);
     if (!(this.steps() as string[]).includes(s)) return;
     const step = s as Step;
     const list = this.screens();
@@ -2014,6 +2017,7 @@ export class CharacterCreate implements LeaveCheck {
   /** Each species choice with what was picked and what was left, for the species summary. */
   protected readonly speciesBlockChoices = computed<BlockChoice[]>(() => {
     const c = this.draft();
+    const sp = this.species();
     const out: BlockChoice[] = [];
     const variants = this.variants();
     if (variants.length) {
@@ -2026,21 +2030,38 @@ export class CharacterCreate implements LeaveCheck {
           .map((v) => this.dataText.shortName(v.name)),
       });
     }
+    if (sp && sp.size.length > 1) {
+      const size = c.size ?? '';
+      out.push({
+        label: this.i18n.t('sheet.size' as never),
+        chosen: sp.size.filter((z) => z === size).map((z) => term(this.i18n.language(), 'size', z)),
+        notChosen: sp.size
+          .filter((z) => z !== size)
+          .map((z) => term(this.i18n.language(), 'size', z)),
+      });
+    }
+    // a lineage/option embedded in a trait is shown inside that trait
     for (const tc of this.speciesTraitChoices()) {
       const chosen = c.choices.traitChoices?.[tc.key] ?? null;
       out.push({
         label: this.dataText.shortName(tc.trait),
         chosen: tc.options.filter((o) => o.value === chosen).map((o) => o.label),
         notChosen: tc.options.filter((o) => o.value !== chosen).map((o) => o.label),
+        feature: tc.trait,
       });
     }
+    // the species' feat is shown with its text inside the trait that grants it (Versatile)
     const sf = this.slotFeatEntry('species');
-    if (sf)
+    if (sf) {
+      const granting = (sp?.traits ?? []).find((t) => /\bfeat\b/i.test(t.description ?? ''));
       out.push({
         label: this.i18n.t('create.speciesFeat' as never),
         chosen: [this.dataText.shortName(sf.name)],
         notChosen: [],
+        feature: granting?.name,
+        feat: sf.name,
       });
+    }
     return out;
   });
 
@@ -2054,12 +2075,29 @@ export class CharacterCreate implements LeaveCheck {
         label: this.i18n.t('create.backgroundIncreases' as never),
         chosen: b.abilityScores
           .filter((a) => inc[a])
-          .map((a) => `${this.abilityLabel(a)} +${inc[a]}`),
+          .map((a) => `+${inc[a]} ${this.abilityLabel(a)}`),
         notChosen: b.abilityScores.filter((a) => !inc[a]).map((a) => this.abilityLabel(a)),
       },
     ];
+    out.push(...this.toolBlockChoices((slot) => slot === 'background'));
     return out;
   });
+
+  /** The tools picked in the slots `keep` accepts, with the options left out. */
+  private toolBlockChoices(keep: (slot: string) => boolean, prefix = ''): BlockChoice[] {
+    const picked = new Map(this.draft().choices.toolChoices.map((t) => [t.slot, t.tools]));
+    return this.tools()
+      .filter((t) => keep(t.slot))
+      .map((t) => {
+        const on = picked.get(t.slot) ?? [];
+        const label = (x: string) => term(this.i18n.language(), 'tool', x);
+        return {
+          label: `${prefix}${this.i18n.t('picker.tool' as never)}: ${this.toolGroupLabel(t.groups)}`,
+          chosen: on.map(label),
+          notChosen: t.options.filter((o) => !on.includes(o)).map(label),
+        };
+      });
+  }
 
   /** Every class choice: subclass, the features with options, feats and option groups. */
   protected readonly classBlockChoices = computed<BlockChoice[]>(() => {
@@ -2082,16 +2120,26 @@ export class CharacterCreate implements LeaveCheck {
           label: `${cls} ${s.level}: ${this.i18n.t(`create.slot.${s.kind}` as never, { level: s.level })}`,
           chosen: feat ? [this.dataText.shortName(feat.name)] : [],
           notChosen: [],
+          feat: feat?.name,
         });
       }
-      for (const g of r.optionGroups) {
-        const on = new Set(c.choices.options);
-        out.push({
-          label: `${cls}: ${this.groupLabel(g.group)}`,
-          chosen: g.options.filter((o) => on.has(o.id)).map((o) => this.dataText.shortName(o.name)),
-          notChosen: [],
-        });
-      }
+      // (the chosen invocations, maneuvers... are listed as features of the class)
+      out.push(
+        ...this.toolBlockChoices(
+          (slot) => slot === `class:${r.entry.id}` || slot === `multiclass:${r.entry.id}`,
+          `${cls}: `,
+        ),
+      );
+    }
+    const sk = this.skillChoice();
+    if (sk.count > 0) {
+      const on = c.choices.skills;
+      const name = (id: string) => this.i18n.t(`skill.${id}` as never);
+      out.push({
+        label: this.i18n.t('sheet.skills' as never),
+        chosen: sk.from.filter((id) => on.includes(id)).map(name),
+        notChosen: sk.from.filter((id) => !on.includes(id)).map(name),
+      });
     }
     for (const fc of this.classFeatureChoices()) {
       if (!fc.options?.length) continue;
@@ -2103,6 +2151,7 @@ export class CharacterCreate implements LeaveCheck {
         notChosen: fc.options
           .filter((o) => o.name !== fc.chosen)
           .map((o) => this.dataText.shortName(o.name)),
+        feature: fc.feature,
       });
     }
     return out;
@@ -2110,15 +2159,87 @@ export class CharacterCreate implements LeaveCheck {
 
   /** The folders to file the character in: none, the known ones, or a new one written. */
   protected readonly newFolder = signal('');
-  protected readonly folderItems = computed<ChoiceItem[]>(() => [
-    { id: '', name: this.i18n.t('wizard.review.noFolder' as never) },
-    ...this.folders().map((f) => ({ id: f, name: f })),
+  private readonly folderLocks = inject(FolderLockService);
+  protected readonly minFolderPassword = MIN_FOLDER_PASSWORD;
+  /** none / a new folder / one that exists: what the person picked (null: follow the character). */
+  private readonly folderModePicked = signal<'none' | 'new' | 'existing' | null>(null);
+  protected readonly folderMode = computed(
+    () => this.folderModePicked() ?? (this.draft().folder ? 'existing' : 'none'),
+  );
+  protected readonly folderPassword = signal('');
+  protected readonly folderNote = signal('');
+  protected readonly folderModeItems = computed<ChoiceItem[]>(() => [
+    { id: 'none', name: this.i18n.t('wizard.folder.none' as never) },
+    { id: 'new', name: this.i18n.t('wizard.folder.new' as never) },
+    { id: 'existing', name: this.i18n.t('wizard.folder.existing' as never) },
   ]);
-  protected addFolder(): void {
+  /** Name typed for an existing folder (until typed: the character's own folder, if any). */
+  private readonly existingTyped = signal<string | null>(null);
+  protected readonly existingName = computed(
+    () => this.existingTyped() ?? this.draft().folder ?? '',
+  );
+  /**
+   * Where the typed name stands: empty, no such folder, free for anyone, protected and already
+   * open on this device (key remembered: nothing to type) or protected and still closed.
+   */
+  protected readonly existingState = computed<'empty' | 'missing' | 'free' | 'open' | 'locked'>(
+    () => {
+      const name = this.existingName().trim();
+      if (!name) return 'empty';
+      const known = this.folders().includes(name) || this.folderLocks.isProtected(name);
+      if (!known) return 'missing';
+      if (!this.folderLocks.isProtected(name)) return 'free';
+      return this.folderLocks.isLocked(name) ? 'locked' : 'open';
+    },
+  );
+  /** The character goes into the folder only while the person can open it. */
+  private syncExistingFolder(): void {
+    const state = this.existingState();
+    const usable = state === 'free' || state === 'open';
+    const wanted = usable ? this.existingName().trim() : '';
+    if ((this.draft().folder ?? '') !== wanted) this.patch(this.withFolder(wanted));
+  }
+  protected setExistingName(name: string): void {
+    this.existingTyped.set(name);
+    this.folderNote.set('');
+    this.syncExistingFolder();
+  }
+  protected setFolderMode(mode: string): void {
+    if (mode !== 'none' && mode !== 'new' && mode !== 'existing') return;
+    this.folderModePicked.set(mode);
+    this.existingTyped.set(null);
+    this.folderNote.set('');
+    this.folderPassword.set('');
+    if (mode === 'none') this.patch(this.withFolder(''));
+  }
+  protected async addFolder(): Promise<void> {
     const name = this.newFolder().trim();
     if (!name) return;
+    const password = this.folderPassword();
+    if (password && password.length < MIN_FOLDER_PASSWORD) {
+      this.folderNote.set(
+        this.i18n.t('wizard.folder.tooShort' as never, { n: MIN_FOLDER_PASSWORD }),
+      );
+      return;
+    }
+    if (password) await this.folderLocks.setPassword(name, password, true);
     this.patch(this.withFolder(name));
+    this.folderModePicked.set('existing');
     this.newFolder.set('');
+    this.folderPassword.set('');
+    this.folderNote.set('');
+  }
+  protected async openFolder(): Promise<void> {
+    const ok = await this.folderLocks.unlock(
+      this.existingName().trim(),
+      this.folderPassword(),
+      true,
+    );
+    this.folderNote.set(ok ? '' : this.i18n.t('wizard.folder.wrong' as never));
+    if (ok) {
+      this.folderPassword.set('');
+      this.syncExistingFolder();
+    }
   }
 
   // ==== ZONA A: especie (inicio) ====
@@ -2149,6 +2270,19 @@ export class CharacterCreate implements LeaveCheck {
     );
   });
 
+  /** Idiomas que se eligen además del Común: dos y los que dan las clases (Explorador hábil). */
+  protected readonly languageMax = computed(() =>
+    chosenLanguageLimit(
+      this.draft().classes,
+      this.rows().map((r) => r.cls),
+    ),
+  );
+
+  /** Nombres de los conjuros por id, para los trucos elegidos que enseña el resumen. */
+  protected readonly spellNames = computed(
+    () => new Map([...(this.data.value()?.spellsById ?? [])].map(([id, sp]) => [id, sp.name])),
+  );
+
   /** Idiomas del compendio; los raros con su aviso y los que da la especie marcados. */
   protected readonly languageItems = computed<ChoiceItem[]>(() => {
     const given = this.speciesGivenLanguages();
@@ -2175,7 +2309,6 @@ export class CharacterCreate implements LeaveCheck {
     const pickOf = (amount: 1 | 2) => {
       const other = this.backgroundPick(amount === 2 ? 1 : 2);
       const current = this.backgroundPick(amount);
-      const none: ChoiceItem = { id: '', name: '—' };
       const abilities: ChoiceItem[] = (this.background()?.abilityScores ?? []).map((a) => {
         const primary = this.primaryOf(a);
         return {
@@ -2187,7 +2320,7 @@ export class CharacterCreate implements LeaveCheck {
             : undefined,
         };
       });
-      return { items: [none, ...abilities], selected: current ? [current] : [] };
+      return { items: abilities, selected: current ? [current] : [] };
     };
     return { 2: pickOf(2), 1: pickOf(1) };
   });
@@ -2250,7 +2383,7 @@ export class CharacterCreate implements LeaveCheck {
       return {
         id: s,
         name: this.skillLabel(s),
-        detail: this.skillAbility(s),
+        group: SKILL_ABILITY[s],
         ...(fromBg ? { locked: true, mark: `(${this.i18n.t('create.background' as never)})` } : {}),
       };
     });
@@ -2268,7 +2401,7 @@ export class CharacterCreate implements LeaveCheck {
     this.proficientSkills().map((s) => ({
       id: s,
       name: this.skillLabel(s),
-      detail: this.skillAbility(s),
+      group: SKILL_ABILITY[s],
     })),
   );
   protected expertiseLabel(): string {
@@ -2329,31 +2462,50 @@ export class CharacterCreate implements LeaveCheck {
     },
   ]);
 
-  /**
-   * Standard array, one choice per ability: "—" clears it; a value another ability already has is
-   * marked with that ability, and choosing it swaps the two (setScore keeps each value used once).
-   */
-  protected readonly standardRows = computed(() => {
-    const base = this.draft().abilityScores?.base;
-    return Object.fromEntries(
-      ABILITIES.map((a) => {
-        const items: ChoiceItem[] = [
-          { id: '', name: '—' },
-          ...STANDARD_ARRAY.map((n) => {
-            const other = base ? ABILITIES.find((x) => x !== a && base[x] === n) : undefined;
-            return {
-              id: String(n),
-              name: String(n),
-              mark: other
-                ? this.i18n.t('wizard.ab.usedBy' as never, { ab: this.abilityLabel(other) })
-                : undefined,
-            };
-          }),
-        ];
-        return [a, { items, selected: [base?.[a] ? String(base[a]) : ''] }];
-      }),
-    ) as Record<Ability, { items: ChoiceItem[]; selected: string[] }>;
+  /** One row per ability for the scores screen (abbreviation, flags, bonus, total, limits). */
+  protected readonly scoreRows = computed<ScoreRow[]>(() => {
+    const sh = this.sheet();
+    const method = this.draft().abilityScores?.method;
+    return ABILITIES.map((a) => ({
+      ability: a,
+      abbr: this.i18n.t(`abbr.${a}` as never),
+      name: this.abilityLabel(a),
+      star: this.primaryOf(a).length > 0,
+      issue: this.multiclassNeeds(a).some((m) => !m.met),
+      bonus: this.abilityBonus(a) ? this.signed(this.abilityBonus(a)) : '',
+      total: sh?.abilities[a].score ?? 0,
+      mod: this.signed(sh?.abilities[a].modifier ?? 0),
+      min: method === 'point-buy' ? 8 : 3,
+      max: this.maxScore(a),
+    }));
   });
+
+  /** The lines under the scores: main abilities and multiclass requirements. */
+  protected readonly scoreNotes = computed(() =>
+    ABILITIES.flatMap((a) => [
+      ...this.primaryOf(a).map(
+        (cls) => `★ ${this.abilityLabel(a)}: ${this.i18n.t('wizard.ab.primary' as never, { cls })}`,
+      ),
+      ...this.multiclassNeeds(a).map(
+        (m) =>
+          `${m.met ? '' : '! '}${this.abilityLabel(a)}: ${this.i18n.t('wizard.ab.multiclassNeed' as never, { cls: m.cls, min: m.min })}`,
+      ),
+    ]),
+  );
+
+  protected onStep(e: { ability: string; value: number }): void {
+    const a = e.ability as Ability;
+    const s = this.draft().abilityScores;
+    if (s) this.stepScore(a, e.value - s.base[a]);
+  }
+
+  /** The array placed by the scores screen (standard array). */
+  protected setBase(base: Record<string, number>): void {
+    this.patch((c) => {
+      if (c.abilityScores) c.abilityScores.base = base as Record<Ability, number>;
+      return c;
+    });
+  }
 
   /** The highest score the + button can reach: in point buy, the budget stops it before 15. */
   protected maxScore(a: Ability): number {

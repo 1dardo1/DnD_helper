@@ -1585,7 +1585,7 @@ export const es: Record<keyof typeof en, string> = {
   'homebrew.inline.pending': '(personalizado, pendiente de aprobación del DM)',
   'homebrew.inline.approved': '(personalizado, aprobado por el DM)',
   'homebrew.create': 'Crear trasfondo propio',
-  'homebrew.createFromWizard': '¿No encuentras el tuyo? Crear uno propio',
+  'homebrew.createFromWizard': 'Crear personalizado',
   'homebrew.warn.title': 'Necesita el visto bueno de tu DM',
   'homebrew.warn.text':
     'Los trasfondos personalizados necesitan el visto bueno de tu DM antes de usarse en la partida: enséñale el trasfondo y confirma que lo acepta.',

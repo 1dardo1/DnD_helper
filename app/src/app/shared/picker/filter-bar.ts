@@ -86,21 +86,33 @@ export interface FacetView {
         </ul>
       </details>
     </ng-template>
-    <input
-      type="search"
-      [placeholder]="'common.search' | t"
-      [attr.aria-label]="'common.search' | t"
-      [value]="query()"
-      (input)="queryChange.emit($any($event.target).value)"
-    />
-    @if (facets().length) {
-      <details class="filters" [open]="open()" (toggle)="open.set($any($event.target).open)">
-        <summary>
+    <div class="top">
+      <input
+        type="search"
+        [placeholder]="'common.search' | t"
+        [attr.aria-label]="'common.search' | t"
+        [value]="query()"
+        (input)="queryChange.emit($any($event.target).value)"
+      />
+      @if (facets().length) {
+        <button
+          type="button"
+          class="filters-toggle"
+          [class.on]="active() > 0"
+          [attr.aria-expanded]="open()"
+          (click)="open.set(!open())"
+        >
+          <span aria-hidden="true">◆</span>
           {{ 'picker.filters' | t }}
           @if (active()) {
             <span class="chip">{{ active() }}</span>
           }
-        </summary>
+        </button>
+      }
+      <ng-content select="[slot=top]" />
+    </div>
+    @if (facets().length && open()) {
+      <div class="filters">
         <div class="facets">
           @for (f of primary(); track f.key) {
             <ng-container *ngTemplateOutlet="facet; context: { $implicit: f }" />
@@ -125,7 +137,7 @@ export interface FacetView {
             </div>
           </details>
         }
-      </details>
+      </div>
     }
     <p class="count" aria-live="polite">
       <small>{{ 'picker.count' | t: { shown: shown(), total: total() } }}</small>
@@ -140,12 +152,45 @@ export interface FacetView {
   styles: `
     :host {
       display: grid;
+      min-width: 0;
+      gap: var(--space-2);
+    }
+
+    // search box and the "Filtros" button share a row; the box takes the free space
+    .top {
+      display: flex;
+      align-items: center;
       gap: var(--space-2);
     }
 
     input[type='search'] {
-      width: 100%;
+      // width 0 + grow: the box never sets the row's minimum width (it would overflow on phones)
+      flex: 1 1 0;
+      width: 0;
+      min-width: 0;
       max-width: 28rem;
+    }
+
+    .filters-toggle {
+      display: inline-flex;
+      flex: none;
+      align-items: center;
+      gap: 0.35rem;
+      min-height: var(--tap);
+      padding: 0 0.8rem;
+      font-family: var(--font-title);
+      font-size: var(--fs-sm);
+      color: var(--ink);
+      background: transparent;
+      border: 1px solid var(--line-strong);
+      border-radius: 1rem;
+      box-shadow: none;
+
+      &.on,
+      &[aria-expanded='true'] {
+        color: var(--accent);
+        border-color: var(--accent);
+      }
     }
 
     .filters {
@@ -297,7 +342,7 @@ export interface FacetView {
       font-size: var(--fs-sm);
     }
 
-    summary .chip {
+    .chip {
       display: inline-block;
       min-width: 1.4em;
       padding: 0 0.35em;

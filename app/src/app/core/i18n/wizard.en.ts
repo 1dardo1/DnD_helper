@@ -8,6 +8,21 @@ export const wizardEn = {
   'wizard.stepOf': 'Step {n} of {total}',
   'wizard.review.noFolder': 'No folder',
   'wizard.review.newFolder': 'New folder',
+  'wizard.folder.title': 'Folder',
+  'wizard.folder.none': 'None',
+  'wizard.folder.new': 'New',
+  'wizard.folder.existing': 'Existing',
+  'wizard.folder.password': 'Password',
+  'wizard.folder.passwordHint': 'Optional · at least {n} characters',
+  'wizard.folder.noneYet': 'There are no folders yet: create a new one.',
+  'wizard.folder.name': 'Folder name',
+  'wizard.folder.openHere': 'Open on this device.',
+  'wizard.folder.needsPassword':
+    'This folder has a password: without it the character is not saved in it.',
+  'wizard.folder.missing': 'There is no folder with that name.',
+  'wizard.folder.open': 'Open',
+  'wizard.folder.tooShort': 'The password needs at least {n} characters.',
+  'wizard.folder.wrong': 'Wrong password.',
   'wizard.review.addFolder': 'Use this folder',
   'wizard.screen.shield': 'Shield',
   'wizard.screen.folder': 'Folder',
@@ -15,6 +30,19 @@ export const wizardEn = {
   'wizard.block.hp': 'Hit points',
   'wizard.block.spellcasting': 'Spellcasting',
   'wizard.block.choices': 'Your choices',
+  'wizard.block.pending': 'not chosen yet',
+  'wizard.block.langChosen': 'chosen',
+  'wizard.block.picked': 'Chosen',
+  'wizard.block.feat.ability': 'Spellcasting ability',
+  'wizard.block.feat.list': 'Spell list',
+  'wizard.block.feat.school': 'School',
+  'wizard.block.feat.cantrips': 'Cantrips',
+  'wizard.block.feat.spell': 'Level 1 spell',
+  'wizard.block.feat.signature': 'Signature spell',
+  'wizard.block.feat.skills': 'Skills',
+  'wizard.block.feat.tools': 'Tools',
+  'wizard.block.feat.languages': 'Languages',
+  'wizard.block.feat.resistance': 'Resistance',
   'wizard.block.notChosen': 'Not chosen',
   'wizard.screen.species-summary': 'Species summary',
   'wizard.screen.background-summary': 'Background summary',
@@ -158,9 +186,9 @@ export const wizardEn = {
   'wizard.hp.formula': '{dice} (dice) {con} (Constitution × {levels}){other} = {total}',
   'wizard.hp.other': ' + {n} (feats and traits)',
   'wizard.hp.all': 'For every level at once',
-  'wizard.hp.rollAll': '🎲 Roll every level',
-  'wizard.hp.averageAll': 'Average on every level',
-  'wizard.hp.writeTotal': 'Write the total by hand',
+  'wizard.hp.rollAll': 'Digital dice',
+  'wizard.hp.averageAll': 'Average',
+  'wizard.hp.writeTotal': 'Manual',
   'wizard.hp.totalLabel': 'The maximum you want',
   'wizard.hp.spread': 'Spread over the levels',
   'wizard.hp.spreadHint':
@@ -391,7 +419,7 @@ export const wizardEn = {
   'wizard.screen.tools': 'Tools',
   'wizard.screen.classes': 'Classes and levels',
   'wizard.screen.features': 'Class features',
-  'wizard.screen.subclass': '{cls}: {what}',
+  'wizard.screen.subclass': '{cls}: subclass',
   'wizard.screen.key-ability': '{cls}: key ability',
   'wizard.screen.sub-spell-ability': '{cls}: spellcasting',
   'wizard.screen.skills': 'Skills',
@@ -409,7 +437,7 @@ export const wizardEn = {
   'wizard.screen.equipment': 'Starting equipment',
   'wizard.screen.shop': 'Shop',
   'wizard.screen.armor': 'Armor',
-  'wizard.screen.name': 'Name',
+  'wizard.screen.name': 'Character',
   'wizard.screen.portrait': 'Portrait',
   'wizard.screen.review': 'Review',
   'wizard.screen.features.lead': 'Your class traits at these levels. Nothing to pick here.',
@@ -419,6 +447,8 @@ export const wizardEn = {
 
   // ==== ZONA A (fin) ====
   // ==== ZONA B (inicio) ====
+  'wizard.close': 'Close',
+  'wizard.summary.show': 'View summary',
 
   // ==== ZONA B (fin) ====
   // ==== ZONA C (inicio) ====
@@ -428,7 +458,15 @@ export const wizardEn = {
 
   // ==== ZONA D (fin) ====
   // ==== ZONA E (inicio) ====
-  'wizard.ab.usedBy': 'swap with {ab}',
+  'wizard.ab.drag': 'Drag each value onto an ability, or tap a value and then the ability.',
+  'wizard.ab.slotEmpty': '{ab}: empty. Place the chosen value here',
+  'wizard.ab.slotFull': '{ab}: {n}. Tap to pick it up, drag it to move it',
+  'wizard.ab.card': 'Value {n}',
+  'wizard.ab.cardPlaced': 'Value {n}, already placed',
+  'wizard.ab.pileLabel': 'Values to place',
+  'wizard.ab.pileDrop': 'Drop here to take it off',
+  'wizard.ab.mainMark': 'main ability',
+  'wizard.ab.needMark': 'needed to multiclass',
   // ==== ZONA E (fin) ====
   // ==== ZONA F (inicio) ====
   'featchoice.skillsN': 'Skills (choose {n})',

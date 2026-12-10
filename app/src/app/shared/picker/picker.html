@@ -1,7 +1,7 @@
-<ng-template #pick let-item>
+<ng-template #pick let-item let-solo="solo">
   @let chosen = isChosen(item);
   @let opened = isOpen(item);
-  <li class="pick" [class.chosen]="chosen" [class.open]="opened">
+  <li class="pick" [class.chosen]="chosen" [class.open]="opened" [class.solo]="solo">
     <button
       type="button"
       class="pick-main"
@@ -13,21 +13,28 @@
       @if (cardTpl(); as tpl) {
         <ng-container *ngTemplateOutlet="tpl; context: { $implicit: item }" />
       } @else {
-        <app-entry-card [entry]="asEntry(item)" />
+        <app-entry-card [entry]="asEntry(item)" [wide]="!!solo" />
       }
     </button>
+    @if (solo) {
+      <button type="button" class="pick-change" (click)="browsing.set(true)">
+        {{ 'picker.change' | t }}
+      </button>
+    }
     @if (marks()[item.id]; as mark) {
       <small class="mark">{{ mark }}</small>
     }
-    <button
-      type="button"
-      class="pick-more btn-ghost"
-      [attr.aria-expanded]="opened"
-      (click)="toggleOpen(item, $event)"
-    >
-      {{ (opened ? 'picker.less' : 'picker.more') | t }}
-    </button>
-    @if (opened) {
+    @if (!solo) {
+      <button
+        type="button"
+        class="pick-more btn-ghost"
+        [attr.aria-expanded]="opened"
+        (click)="toggleOpen(item, $event)"
+      >
+        {{ (opened ? 'picker.less' : 'picker.more') | t }}
+      </button>
+    }
+    @if (opened || solo) {
       <div class="pick-details">
         @if (detailsTpl(); as tpl) {
           <ng-container *ngTemplateOutlet="tpl; context: { $implicit: item }" />
@@ -40,14 +47,11 @@
 </ng-template>
 
 @if (collapsed()) {
-  <ul class="cards" [attr.aria-label]="label()">
+  <ul class="cards collapsed" [attr.aria-label]="label()">
     @for (item of chosenItems(); track item.id) {
-      <ng-container *ngTemplateOutlet="pick; context: { $implicit: item }" />
+      <ng-container *ngTemplateOutlet="pick; context: { $implicit: item, solo: true }" />
     }
   </ul>
-  <p class="actions">
-    <button type="button" (click)="browsing.set(true)">{{ 'picker.change' | t }}</button>
-  </p>
 } @else {
   @if (searchable()) {
     <app-filter-bar
@@ -62,6 +66,7 @@
       @if (multiple() && selected().length) {
         <button
           type="button"
+          slot="top"
           class="chosen-only"
           [attr.aria-pressed]="chosenOnly()"
           (click)="chosenOnly.set(!chosenOnly())"

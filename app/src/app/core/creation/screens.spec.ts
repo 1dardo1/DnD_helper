@@ -80,15 +80,12 @@ describe('buildScreens', () => {
       'slot-ability:0:wizard:4',
       'cantrips:0',
       'spells:0',
-      'class-summary:0',
       'hp',
+      'class-summary:0',
       'equipment',
       'shop',
       'armor',
       'name',
-      'folder',
-      'portrait',
-      'notes',
       'review',
     ]);
   });

@@ -5,6 +5,21 @@ export const wizardEs: Record<keyof typeof wizardEn, string> = {
   'wizard.stepOf': 'Paso {n} de {total}',
   'wizard.review.noFolder': 'Sin carpeta',
   'wizard.review.newFolder': 'Carpeta nueva',
+  'wizard.folder.title': 'Carpeta',
+  'wizard.folder.none': 'Ninguna',
+  'wizard.folder.new': 'Nueva',
+  'wizard.folder.existing': 'Existente',
+  'wizard.folder.password': 'Contraseña',
+  'wizard.folder.passwordHint': 'Opcional · mínimo {n} caracteres',
+  'wizard.folder.noneYet': 'Todavía no hay carpetas: crea una nueva.',
+  'wizard.folder.name': 'Nombre de la carpeta',
+  'wizard.folder.openHere': 'Abierta en este dispositivo.',
+  'wizard.folder.needsPassword':
+    'Esta carpeta tiene contraseña: sin ella el personaje no se guarda en ella.',
+  'wizard.folder.missing': 'No existe ninguna carpeta con ese nombre.',
+  'wizard.folder.open': 'Abrir',
+  'wizard.folder.tooShort': 'La contraseña necesita al menos {n} caracteres.',
+  'wizard.folder.wrong': 'Contraseña incorrecta.',
   'wizard.review.addFolder': 'Usar esta carpeta',
   'wizard.screen.shield': 'Escudo',
   'wizard.screen.folder': 'Carpeta',
@@ -12,6 +27,19 @@ export const wizardEs: Record<keyof typeof wizardEn, string> = {
   'wizard.block.hp': 'Puntos de golpe',
   'wizard.block.spellcasting': 'Lanzamiento de conjuros',
   'wizard.block.choices': 'Tus elecciones',
+  'wizard.block.pending': 'sin elegir',
+  'wizard.block.langChosen': 'elegidos',
+  'wizard.block.picked': 'Elegido',
+  'wizard.block.feat.ability': 'Característica de lanzamiento',
+  'wizard.block.feat.list': 'Lista de conjuros',
+  'wizard.block.feat.school': 'Escuela',
+  'wizard.block.feat.cantrips': 'Trucos',
+  'wizard.block.feat.spell': 'Conjuro de nivel 1',
+  'wizard.block.feat.signature': 'Conjuro de firma',
+  'wizard.block.feat.skills': 'Habilidades',
+  'wizard.block.feat.tools': 'Herramientas',
+  'wizard.block.feat.languages': 'Idiomas',
+  'wizard.block.feat.resistance': 'Resistencia',
   'wizard.block.notChosen': 'No elegidas',
   'wizard.screen.species-summary': 'Resumen de especie',
   'wizard.screen.background-summary': 'Resumen de trasfondo',
@@ -155,9 +183,9 @@ export const wizardEs: Record<keyof typeof wizardEn, string> = {
   'wizard.hp.formula': '{dice} (dados) {con} (Constitución × {levels}){other} = {total}',
   'wizard.hp.other': ' + {n} (dotes y rasgos)',
   'wizard.hp.all': 'Para todos los niveles a la vez',
-  'wizard.hp.rollAll': '🎲 Tirar todos los niveles',
-  'wizard.hp.averageAll': 'Media en todos',
-  'wizard.hp.writeTotal': 'Escribir el total a mano',
+  'wizard.hp.rollAll': 'Dado digital',
+  'wizard.hp.averageAll': 'Media',
+  'wizard.hp.writeTotal': 'Manual',
   'wizard.hp.totalLabel': 'El máximo que quieres',
   'wizard.hp.spread': 'Repartir entre los niveles',
   'wizard.hp.spreadHint':
@@ -393,7 +421,7 @@ export const wizardEs: Record<keyof typeof wizardEn, string> = {
   'wizard.screen.tools': 'Herramientas',
   'wizard.screen.classes': 'Clases y niveles',
   'wizard.screen.features': 'Rasgos de clase',
-  'wizard.screen.subclass': '{cls}: {what}',
+  'wizard.screen.subclass': '{cls}: subclase',
   'wizard.screen.key-ability': '{cls}: característica clave',
   'wizard.screen.sub-spell-ability': '{cls}: lanzamiento',
   'wizard.screen.skills': 'Habilidades',
@@ -411,7 +439,7 @@ export const wizardEs: Record<keyof typeof wizardEn, string> = {
   'wizard.screen.equipment': 'Equipo inicial',
   'wizard.screen.shop': 'Tienda',
   'wizard.screen.armor': 'Armadura',
-  'wizard.screen.name': 'Nombre',
+  'wizard.screen.name': 'Personaje',
   'wizard.screen.portrait': 'Retrato',
   'wizard.screen.review': 'Revisión',
   'wizard.screen.features.lead': 'Tus rasgos a estos niveles. Aquí no eliges nada.',
@@ -421,6 +449,8 @@ export const wizardEs: Record<keyof typeof wizardEn, string> = {
 
   // ==== ZONA A (fin) ====
   // ==== ZONA B (inicio) ====
+  'wizard.close': 'Cerrar',
+  'wizard.summary.show': 'Ver resumen',
 
   // ==== ZONA B (fin) ====
   // ==== ZONA C (inicio) ====
@@ -430,7 +460,16 @@ export const wizardEs: Record<keyof typeof wizardEn, string> = {
 
   // ==== ZONA D (fin) ====
   // ==== ZONA E (inicio) ====
-  'wizard.ab.usedBy': 'intercambiar con {ab}',
+  'wizard.ab.drag':
+    'Arrastra cada valor a una característica, o toca un valor y luego la característica.',
+  'wizard.ab.slotEmpty': '{ab}: vacío. Coloca aquí el valor elegido',
+  'wizard.ab.slotFull': '{ab}: {n}. Toca para cogerlo, arrástralo para moverlo',
+  'wizard.ab.card': 'Valor {n}',
+  'wizard.ab.cardPlaced': 'Valor {n}, ya colocado',
+  'wizard.ab.pileLabel': 'Valores por colocar',
+  'wizard.ab.pileDrop': 'Suelta aquí para quitarlo',
+  'wizard.ab.mainMark': 'característica principal',
+  'wizard.ab.needMark': 'requisito para multiclase',
   // ==== ZONA E (fin) ====
   // ==== ZONA F (inicio) ====
   'featchoice.skillsN': 'Habilidades (elige {n})',

@@ -1,4 +1,4 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, booleanAttribute, computed, inject, input } from '@angular/core';
 
 import { DataNamePipe } from '../../core/i18n/data-text.service';
 import { TranslatePipe } from '../../core/i18n/i18n.service';
@@ -14,6 +14,7 @@ import { EntryPortrait } from './entry-portrait';
  */
 @Component({
   selector: 'app-entry-card',
+  host: { '[class.wide]': 'wide()' },
   imports: [DataNamePipe, EntryPortrait, TranslatePipe],
   template: `
     @let s = summary();
@@ -58,7 +59,7 @@ import { EntryPortrait } from './entry-portrait';
         >
       }
     }
-    @if (s.preview) {
+    @if (s.preview && !wide()) {
       <span class="preview">{{ s.preview }}</span>
     }
   `,
@@ -67,6 +68,17 @@ import { EntryPortrait } from './entry-portrait';
 
     :host {
       @include cards.text;
+    }
+
+    // The chosen card of a folded picker: full row, facts in two columns, a longer extract
+    :host(.wide) {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--space-3);
+
+      > :not(.fact) {
+        grid-column: 1 / -1;
+      }
     }
 
     abbr {
@@ -87,6 +99,8 @@ import { EntryPortrait } from './entry-portrait';
 })
 export class EntryCard {
   readonly entry = input.required<Entry>();
+  /** The chosen card of a folded picker: facts in two columns. */
+  readonly wide = input(false, { transform: booleanAttribute });
 
   /** Species and monster cards: their picture on top, if there is one. */
   protected readonly pictureKind = computed((): PictureKind | null => {

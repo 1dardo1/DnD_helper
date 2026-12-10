@@ -157,6 +157,8 @@ type Tap = { id: string; on: boolean };
               multiple
               [max]="skillOrToolCount()"
               [items]="skillOrToolItems()"
+              [otherLabel]="'featchoice.group.tools' | t"
+              [otherLabel]="'featchoice.group.tools' | t"
               [selected]="skillOrToolSelected()"
               [label]="'featchoice.skillOrToolN' | t: { n: skillOrToolCount() }"
               (picked)="pickSkillOrTool($event)"
@@ -352,7 +354,11 @@ export class FeatChoices {
   }
 
   private skillItemsOf(ids: readonly string[]): ChoiceItem[] {
-    return ids.map((id) => ({ id, name: this.i18n.t(`skill.${id}` as TranslationKey) }));
+    return ids.map((id) => ({
+      id,
+      name: this.i18n.t(`skill.${id}` as TranslationKey),
+      group: SKILL_ABILITY[id],
+    }));
   }
 
   protected readonly abilityItems = computed<ChoiceItem[]>(() =>
