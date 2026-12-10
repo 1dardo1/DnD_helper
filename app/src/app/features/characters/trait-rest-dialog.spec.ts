@@ -8,6 +8,7 @@ import { computeSheet } from '../../core/rules/engine';
 import { featResistKey } from '../../core/rules/feat-effects';
 import { RulesDataService } from '../../core/rules/rules-data.service';
 import { Sheet } from '../../core/rules/sheet';
+import { SettingsService } from '../../core/settings/settings.service';
 import { REAL, hero } from '../../core/rules/real-data.testing';
 import { TraitRestDialog } from './trait-rest-dialog';
 
@@ -67,6 +68,8 @@ describe('TraitRestDialog: the feat damage types after a rest', () => {
         { provide: CompendiumService, useValue: { all: async () => [] } },
       ],
     });
+    // the card names are read in English, whatever language the machine running the tests has
+    TestBed.inject(SettingsService).update({ language: 'en' });
     // jsdom has no <dialog> modal support
     const proto = HTMLDialogElement.prototype as unknown as Record<string, unknown>;
     proto['showModal'] ??= function (this: HTMLDialogElement) {

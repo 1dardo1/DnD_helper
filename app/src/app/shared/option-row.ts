@@ -81,6 +81,7 @@ export function optionSummary(markdown: string, max = 110): string {
       flex: 1;
       gap: var(--space-2);
       align-items: flex-start;
+      justify-content: flex-start;
       width: 100%;
       min-height: var(--tap, 44px);
       padding-block: 0.35rem;
