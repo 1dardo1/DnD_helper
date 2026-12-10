@@ -430,7 +430,15 @@ export const wizardEn = {
 
   // ==== ZONA D (fin) ====
   // ==== ZONA E (inicio) ====
-  'wizard.ab.usedBy': 'swap with {ab}',
+  'wizard.ab.drag': 'Drag each value onto an ability, or tap a value and then the ability.',
+  'wizard.ab.slotEmpty': '{ab}: empty. Place the chosen value here',
+  'wizard.ab.slotFull': '{ab}: {n}. Tap to pick it up, drag it to move it',
+  'wizard.ab.card': 'Value {n}',
+  'wizard.ab.cardPlaced': 'Value {n}, already placed',
+  'wizard.ab.pileLabel': 'Values to place',
+  'wizard.ab.pileDrop': 'Drop here to take it off',
+  'wizard.ab.mainMark': 'main ability',
+  'wizard.ab.needMark': 'needed to multiclass',
   // ==== ZONA E (fin) ====
   // ==== ZONA F (inicio) ====
   'featchoice.skillsN': 'Skills (choose {n})',

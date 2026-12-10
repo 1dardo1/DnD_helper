@@ -712,61 +712,16 @@
                 <strong>{{ 'wizard.ab.left' | t: { n: budget - pointsSpent() } }}</strong>
               </p>
             }
-            <ul class="ab-list">
-              @for (a of abilities; track a) {
-                @let prim = primaryOf(a);
-                <li class="ab-card" [class.primary]="prim.length">
-                  <div class="ab-head">
-                    <h3>{{ 'ability.' + a | t }}</h3>
-                    @for (p of prim; track p) {
-                      <small class="tag">★ {{ 'wizard.ab.primary' | t: { cls: p } }}</small>
-                    }
-                    @for (m of multiclassNeeds(a); track m.cls) {
-                      <small class="tag" [class.issue]="!m.met">
-                        {{ 'wizard.ab.multiclassNeed' | t: { cls: m.cls, min: m.min } }}
-                      </small>
-                    }
-                  </div>
-                  @if (scores.method === 'standard') {
-                    <app-choice
-                      [label]="'ability.' + a | t"
-                      [items]="standardRows()[a].items"
-                      [selected]="standardRows()[a].selected"
-                      (picked)="setScore(a, $event.id)"
-                    />
-                  } @else {
-                    <app-stepper
-                      [value]="scores.base[a]"
-                      [min]="scores.method === 'point-buy' ? 8 : 3"
-                      [max]="maxScore(a)"
-                      [label]="'ability.' + a | t"
-                      (valueChange)="stepScore(a, $event - scores.base[a])"
-                    />
-                  }
-                  <dl class="ab-sum">
-                    <div>
-                      <dt>{{ 'wizard.ab.bonus' | t }}</dt>
-                      <dd>
-                        @if (abilityBonus(a); as b) {
-                          {{ signed(b) }}
-                        } @else {
-                          —
-                        }
-                      </dd>
-                    </div>
-                    @if (sheet(); as sh) {
-                      <div>
-                        <dt>{{ 'wizard.ab.total' | t }}</dt>
-                        <dd>
-                          <strong>{{ sh.abilities[a].score }}</strong>
-                          <small>({{ signed(sh.abilities[a].modifier) }})</small>
-                        </dd>
-                      </div>
-                    }
-                  </dl>
-                </li>
-              }
-            </ul>
+            <app-score-rows
+              [rows]="scoreRows()"
+              [base]="scores.base"
+              [method]="scores.method"
+              (baseChange)="setBase($event)"
+              (step)="onStep($event)"
+            />
+            @for (n of scoreNotes(); track n) {
+              <p class="hint">{{ n }}</p>
+            }
           }
         }
 

@@ -31,7 +31,6 @@ import {
   Note,
   POINT_BUY_BUDGET,
   RARE_LANGUAGES,
-  STANDARD_ARRAY,
   STANDARD_LANGUAGES,
   SlotKind,
   Step,
@@ -82,6 +81,7 @@ import {
 } from '../../core/creation/screens';
 import { Choice, ChoiceItem } from '../../shared/wizard/choice';
 import { BlockChoice, BlockSummary } from '../../shared/wizard/block-summary';
+import { ScoreRow, ScoreRows } from '../../shared/wizard/score-rows';
 import { Stepper } from '../../shared/wizard/stepper';
 import {
   NoteTarget,
@@ -220,6 +220,7 @@ type ClassEntry = Character['classes'][number];
     WizardPending,
     Choice,
     Stepper,
+    ScoreRows,
     BlockSummary,
   ],
   templateUrl: './character-create.html',
@@ -239,7 +240,6 @@ export class CharacterCreate implements LeaveCheck {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   protected readonly abilities = ABILITIES;
-  protected readonly standardArray = STANDARD_ARRAY;
   protected readonly budget = POINT_BUY_BUDGET;
   protected readonly languages = [...STANDARD_LANGUAGES, ...RARE_LANGUAGES];
   protected readonly rareLanguages = RARE_LANGUAGES;
@@ -2334,31 +2334,50 @@ export class CharacterCreate implements LeaveCheck {
     },
   ]);
 
-  /**
-   * Standard array, one choice per ability: "—" clears it; a value another ability already has is
-   * marked with that ability, and choosing it swaps the two (setScore keeps each value used once).
-   */
-  protected readonly standardRows = computed(() => {
-    const base = this.draft().abilityScores?.base;
-    return Object.fromEntries(
-      ABILITIES.map((a) => {
-        const items: ChoiceItem[] = [
-          { id: '', name: '—' },
-          ...STANDARD_ARRAY.map((n) => {
-            const other = base ? ABILITIES.find((x) => x !== a && base[x] === n) : undefined;
-            return {
-              id: String(n),
-              name: String(n),
-              mark: other
-                ? this.i18n.t('wizard.ab.usedBy' as never, { ab: this.abilityLabel(other) })
-                : undefined,
-            };
-          }),
-        ];
-        return [a, { items, selected: [base?.[a] ? String(base[a]) : ''] }];
-      }),
-    ) as Record<Ability, { items: ChoiceItem[]; selected: string[] }>;
+  /** One row per ability for the scores screen (abbreviation, flags, bonus, total, limits). */
+  protected readonly scoreRows = computed<ScoreRow[]>(() => {
+    const sh = this.sheet();
+    const method = this.draft().abilityScores?.method;
+    return ABILITIES.map((a) => ({
+      ability: a,
+      abbr: this.i18n.t(`abbr.${a}` as never),
+      name: this.abilityLabel(a),
+      star: this.primaryOf(a).length > 0,
+      issue: this.multiclassNeeds(a).some((m) => !m.met),
+      bonus: this.abilityBonus(a) ? this.signed(this.abilityBonus(a)) : '',
+      total: sh?.abilities[a].score ?? 0,
+      mod: this.signed(sh?.abilities[a].modifier ?? 0),
+      min: method === 'point-buy' ? 8 : 3,
+      max: this.maxScore(a),
+    }));
   });
+
+  /** The lines under the scores: main abilities and multiclass requirements. */
+  protected readonly scoreNotes = computed(() =>
+    ABILITIES.flatMap((a) => [
+      ...this.primaryOf(a).map(
+        (cls) => `★ ${this.abilityLabel(a)}: ${this.i18n.t('wizard.ab.primary' as never, { cls })}`,
+      ),
+      ...this.multiclassNeeds(a).map(
+        (m) =>
+          `${m.met ? '' : '! '}${this.abilityLabel(a)}: ${this.i18n.t('wizard.ab.multiclassNeed' as never, { cls: m.cls, min: m.min })}`,
+      ),
+    ]),
+  );
+
+  protected onStep(e: { ability: string; value: number }): void {
+    const a = e.ability as Ability;
+    const s = this.draft().abilityScores;
+    if (s) this.stepScore(a, e.value - s.base[a]);
+  }
+
+  /** The array placed by the scores screen (standard array). */
+  protected setBase(base: Record<string, number>): void {
+    this.patch((c) => {
+      if (c.abilityScores) c.abilityScores.base = base as Record<Ability, number>;
+      return c;
+    });
+  }
 
   /** The highest score the + button can reach: in point buy, the budget stops it before 15. */
   protected maxScore(a: Ability): number {

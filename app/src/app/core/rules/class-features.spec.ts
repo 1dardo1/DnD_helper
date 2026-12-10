@@ -1162,3 +1162,31 @@ describe('Fighting Style: the cantrips of Blessed Warrior / Druidic Warrior only
     expect(cantrips(b.s)).toContainEqual(expect.objectContaining({ feat: 'Druidic Warrior' }));
   });
 });
+
+describe('the class cantrips are not a feature choice (they have their own screen)', () => {
+  const casting = (id: string, level: number) =>
+    (sheetOf(id, level).featureChoices ?? []).filter((c) =>
+      /^(Spellcasting|Pact Magic)$/.test(c.feature),
+    );
+
+  it.each(['artificer', 'wizard', 'cleric', 'warlock', 'paladin', 'druid', 'bard'])(
+    '%s: Spellcasting / Pact Magic ask for nothing',
+    (id) => {
+      expect(casting(id, 3)).toEqual([]);
+    },
+  );
+
+  it('the feature choices that are real stay (Divine Order, Mystic Arcanum)', () => {
+    expect((sheetOf('cleric', 1).featureChoices ?? []).map((c) => c.feature)).toContain(
+      'Divine Order',
+    );
+    expect((sheetOf('warlock', 11).featureChoices ?? []).map((c) => c.feature)).toContain(
+      'Mystic Arcanum',
+    );
+  });
+
+  it("a subclass's own extra cantrip stays (Nature Domain's Acolyte of Nature)", () => {
+    const s = sheetOf('cleric', 3, 'cleric/nature-domain');
+    expect((s.featureChoices ?? []).map((c) => c.feature)).toContain('Acolyte of Nature');
+  });
+});
