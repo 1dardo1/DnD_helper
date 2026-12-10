@@ -109,6 +109,7 @@ export interface FacetView {
           }
         </button>
       }
+      <ng-content select="[slot=top]" />
     </div>
     @if (facets().length && open()) {
       <div class="filters">

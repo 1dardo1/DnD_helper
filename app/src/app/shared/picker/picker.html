@@ -63,6 +63,18 @@
       (facetChange)="setFacet($event.key, $event.value)"
       (clear)="clear()"
     >
+      @if (multiple() && selected().length) {
+        <button
+          type="button"
+          slot="top"
+          class="chosen-only"
+          [attr.aria-pressed]="chosenOnly()"
+          (click)="chosenOnly.set(!chosenOnly())"
+        >
+          <span class="tick" aria-hidden="true">{{ chosenOnly() ? '✓' : '' }}</span>
+          {{ chosenOnlyLabel() || ('picker.chosenOnly' | t) }}
+        </button>
+      }
     </app-filter-bar>
   }
   @if (swipeGroups(); as g) {

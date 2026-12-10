@@ -26,7 +26,7 @@ export function optionSummary(markdown: string, max = 110): string {
   selector: 'app-option-row',
   imports: [DataNamePipe, DataTextPipe, MarkdownPipe, TranslatePipe],
   template: `
-    <div class="row" [class.issue]="issue()" [class.open]="open()">
+    <div class="row" [class.chosen]="checked()" [class.issue]="issue()" [class.open]="open()">
       <button
         type="button"
         class="pick"
@@ -62,18 +62,22 @@ export function optionSummary(markdown: string, max = 110): string {
     </div>
   `,
   styles: `
+    @use './picker/cards';
+
     :host {
       display: block;
       flex: 1 1 100%;
       min-width: 0;
     }
+    /* a vellum card, as every other option of the app */
     .row {
+      @include cards.frame;
       display: grid;
       grid-template-columns: 1fr auto;
       align-items: start;
       gap: 0 var(--space-2);
-      padding: var(--space-1) 0;
-      border-bottom: 1px dashed var(--line);
+      margin-bottom: var(--space-2);
+      padding: var(--space-1) var(--space-2);
     }
     /* the whole row (but "Ver más") picks: a plain block button */
     .pick {
