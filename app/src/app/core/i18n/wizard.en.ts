@@ -6,6 +6,13 @@
  */
 export const wizardEn = {
   'wizard.stepOf': 'Step {n} of {total}',
+  'wizard.block.hp': 'Hit points',
+  'wizard.block.spellcasting': 'Spellcasting',
+  'wizard.block.choices': 'Your choices',
+  'wizard.block.notChosen': 'Not chosen',
+  'wizard.screen.species-summary': 'What your species gives you',
+  'wizard.screen.background-summary': 'What your background gives you',
+  'wizard.screen.class-summary': 'What your classes give you',
   'wizard.steps': 'Steps',
   'wizard.stepsAria': 'Steps of the creation',
   'wizard.progress': '{done} of {total} steps done',

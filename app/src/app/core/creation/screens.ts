@@ -2,9 +2,10 @@ import { Step } from './creation-rules';
 
 /**
  * The creation wizard as a sequence of screens, ONE decision per screen, in the order the
- * decisions are made when levelling up: species, background, how many levels in each class, what
- * those levels give, then every choice of each class one by one (subclass, skills, feats, spells...),
- * and last the scores, hit points, equipment and identity.
+ * decisions are made when levelling up: species (and lineage, each its own screen), background,
+ * ability scores, how many levels in each class, what those levels give, then every choice of each
+ * class one by one (subclass, skills, feats, spells...), and last hit points, equipment and
+ * identity. Each block (species, background, classes) ends with a summary of all it gave.
  *
  * The list is rebuilt from the character as it changes: a decision appears once what it depends on
  * is chosen (the variant after the species, the subclass once the class reaches its level...).
@@ -22,10 +23,12 @@ export type ScreenKind =
   | 'species-feat'
   | 'feat-choices'
   | 'languages'
+  | 'species-summary'
   // background
   | 'background'
   | 'bg-increases'
   | 'tools'
+  | 'background-summary'
   // classes
   | 'classes'
   | 'features'
@@ -42,6 +45,7 @@ export type ScreenKind =
   | 'options'
   | 'cantrips'
   | 'spells'
+  | 'class-summary'
   // the rest
   | 'ability-method'
   | 'ability-scores'
@@ -134,6 +138,7 @@ export function buildScreens(i: ScreenInput): Screen[] {
     if (i.speciesFeatChoices) add('feat-choices', 'species', { key: i.speciesFeatChoices });
   }
   add('languages', 'species');
+  if (i.species) add('species-summary', 'species');
 
   // 2. background
   add('background', 'background');
@@ -142,14 +147,19 @@ export function buildScreens(i: ScreenInput): Screen[] {
       add('feat-choices', 'background', { key: i.backgroundFeatChoices });
     add('bg-increases', 'background');
     if (i.backgroundTools) add('tools', 'background', { key: 'background' });
+    add('background-summary', 'background');
   }
 
-  // 3. classes and levels, then what those levels give
+  // 3. ability scores, just before the classes
+  add('ability-method', 'abilities');
+  if (i.abilityMethod) add('ability-scores', 'abilities');
+
+  // 4. classes and levels, then what those levels give
   add('classes', 'class');
   const classes = i.classes.map((c, index) => ({ c, index })).filter((x) => x.c.id);
   if (classes.length) add('features', 'class');
 
-  // 4. each class's choices, one by one
+  // 5. each class's choices, one by one
   if (i.skills && classes.length) add('skills', 'choices', { classIndex: classes[0].index });
   for (const { c, index } of classes) {
     const at = { classIndex: index };
@@ -170,10 +180,7 @@ export function buildScreens(i: ScreenInput): Screen[] {
   const first = classes.length ? { classIndex: classes[0].index } : {};
   if (i.expertise) add('expertise', 'choices', first);
   if (i.masteries) add('masteries', 'choices', first);
-
-  // 5. ability scores (after the classes: their main abilities and multiclass requirements show)
-  add('ability-method', 'abilities');
-  if (i.abilityMethod) add('ability-scores', 'abilities');
+  if (classes.length) add('class-summary', 'choices', first);
 
   // 6. hit points, equipment, identity
   if (i.hasClass) add('hp', 'hp');

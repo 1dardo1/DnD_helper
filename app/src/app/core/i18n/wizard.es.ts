@@ -3,6 +3,13 @@ import { wizardEn } from './wizard.en';
 /** Textos del asistente de creación y de la subida de nivel en español (mismas claves que wizard.en.ts). */
 export const wizardEs: Record<keyof typeof wizardEn, string> = {
   'wizard.stepOf': 'Paso {n} de {total}',
+  'wizard.block.hp': 'Puntos de golpe',
+  'wizard.block.spellcasting': 'Lanzamiento de conjuros',
+  'wizard.block.choices': 'Tus elecciones',
+  'wizard.block.notChosen': 'No elegidas',
+  'wizard.screen.species-summary': 'Lo que te da tu especie',
+  'wizard.screen.background-summary': 'Lo que te da tu trasfondo',
+  'wizard.screen.class-summary': 'Lo que te dan tus clases',
   'wizard.steps': 'Pasos',
   'wizard.stepsAria': 'Pasos de la creación',
   'wizard.progress': '{done} de {total} pasos hechos',

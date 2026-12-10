@@ -439,16 +439,16 @@ export type Step =
   | 'details';
 /**
  * The wizard's steps, in the order decisions are made when levelling up: species, background,
- * classes and their choices, then the scores (the classes' main abilities show), hit points
- * (Constitution counts), equipment and details; 'spells' only for casters (screens.ts).
+ * ability scores (just before the classes), classes and their choices, hit points (Constitution
+ * counts), equipment and details; 'spells' only for casters (screens.ts).
  */
 export const STEPS: Step[] = [
   'species',
   'background',
+  'abilities',
   'class',
   'choices',
   'spells',
-  'abilities',
   'hp',
   'equipment',
   'details',

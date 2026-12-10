@@ -42,9 +42,15 @@ const wizard: ClassScreenInput = {
 };
 
 describe('buildScreens', () => {
-  it('starts with species, then background, then classes', () => {
+  it('starts with species, then background, the scores, then classes', () => {
     const kinds = buildScreens(none).map((s) => s.kind);
-    expect(kinds.slice(0, 4)).toEqual(['species', 'languages', 'background', 'classes']);
+    expect(kinds.slice(0, 5)).toEqual([
+      'species',
+      'languages',
+      'background',
+      'ability-method',
+      'classes',
+    ]);
   });
 
   it('asks one decision per screen, in the level-up order', () => {
@@ -60,8 +66,12 @@ describe('buildScreens', () => {
     expect(list.map((s) => s.id)).toEqual([
       'species',
       'languages',
+      'species-summary',
       'background',
       'bg-increases',
+      'background-summary',
+      'ability-method',
+      'ability-scores',
       'classes',
       'features',
       'skills:0',
@@ -70,8 +80,7 @@ describe('buildScreens', () => {
       'slot-ability:0:wizard:4',
       'cantrips:0',
       'spells:0',
-      'ability-method',
-      'ability-scores',
+      'class-summary:0',
       'hp',
       'equipment',
       'shop',
