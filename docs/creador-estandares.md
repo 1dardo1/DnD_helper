@@ -53,12 +53,12 @@ Decisiones de la usuaria (válidas para el creador, la subida de nivel y cualqui
 
 ## Controles: solo tres
 
-| Qué se elige | Control | Nunca |
-| --- | --- | --- |
-| Una entrada del compendio (especie, trasfondo, clase, subclase, dote, conjuro, objeto) | `app-picker` (tarjetas con «Ver más», búsqueda y filtros si hay muchas) | `<select>` |
+| Qué se elige                                                                                                          | Control                                                                                                                                  | Nunca                                                                  |
+| --------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| Una entrada del compendio (especie, trasfondo, clase, subclase, dote, conjuro, objeto)                                | `app-picker` (tarjetas con «Ver más», búsqueda y filtros si hay muchas)                                                                  | `<select>`                                                             |
 | Una o varias opciones cortas (característica, tamaño, idioma, habilidad, herramienta, maestría, método, +2/+1, sí/no) | `app-choice` (`shared/wizard/choice.ts`): las mismas tarjetas; `multiple` + `max` muestra el contador «2 / 3 elegidos» y no deja pasarse | `<select>`, casillas `<input type="checkbox">`, `<input type="radio">` |
-| Un número (niveles, puntuaciones, PG) | `app-stepper` (`shared/wizard/stepper.ts`): − n + | `<input type="number">`, `<select>` de números |
-| La misma elección repetida muchas veces en una pantalla (método de PG de cada nivel) | `app-choice compact`: fila de chips | `<select>` |
+| Un número (niveles, puntuaciones, PG)                                                                                 | `app-stepper` (`shared/wizard/stepper.ts`): − n +                                                                                        | `<input type="number">`, `<select>` de números                         |
+| La misma elección repetida muchas veces en una pantalla (método de PG de cada nivel)                                  | `app-choice compact`: fila de chips                                                                                                      | `<select>`                                                             |
 
 Solo el texto libre (nombre, carpeta, notas) usa `<input>`/`<textarea>`.
 
@@ -68,7 +68,7 @@ Solo el texto libre (nombre, carpeta, notas) usa `<input>`/`<textarea>`.
 <app-choice
   multiple
   [max]="2"
-  [items]="skillItems()"          <!-- ChoiceItem[]: { id, name, detail?, locked?, mark? } -->
+  [items]="skillItems()"          <!-- ChoiceItem[]: { id, name, detail?, locked?, mark?, group? } -->
   [selected]="c.choices.skills"
   [label]="'create.skills' | t: { count: 2 }"
   (picked)="setSkill($event.id, $event.on)"
@@ -80,6 +80,18 @@ Solo el texto libre (nombre, carpeta, notas) usa `<input>`/`<textarea>`.
 - `locked: true` + `mark` para lo que viene dado y no se puede cambiar (habilidad del trasfondo).
 - Elección única: sin `multiple`; un toque elige; todas las opciones siguen a la vista.
 - Para «ninguna/automático» añade un `ChoiceItem` con `id: ''`.
+- **Alineación**: la opción lleva el círculo en una columna fija a la izquierda y el texto alineado
+  a la izquierda (nunca centrado), para que los círculos de una columna queden en vertical.
+- **Habilidades**: toda lista de habilidades pone `group: SKILL_ABILITY[id]` (`core/rules/tables.ts`,
+  no duplicar la relación): `app-choice` pinta un encabezado por característica (Fuerza, Destreza,
+  Inteligencia, Sabiduría, Carisma) en el orden FUE-DES-CON-INT-SAB-CAR, con buscador común si hay
+  8 o más. `group` también admite texto libre (sale tras las características); los items sin
+  grupo van al final, bajo `otherLabel` (p. ej. «Herramientas» en una lista mixta habilidad/herramienta).
+  No pongas la abreviatura de la característica en `detail`: ya la dice el encabezado.
+- **Pocas opciones (2 a 4)**: tarjetas grandes con el `detail` visible, todas en **una sola fila** con
+  columnas iguales (2 o 3 opciones, también en móvil de 390 px; 4 en fila si caben, si no 2x2) que
+  crecen en alto para llenar la pantalla. Se activa solo; no hace falta marcar nada. Si hay una
+  explicación útil en los datos o en i18n, pásala como `detail`; si no la hay, no la inventes.
 
 ### Contadores
 

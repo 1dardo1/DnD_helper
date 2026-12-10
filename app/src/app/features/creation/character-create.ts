@@ -968,11 +968,6 @@ export class CharacterCreate implements LeaveCheck {
   }
 
   protected readonly skillLabel = (s: string) => this.i18n.t(`skill.${s}` as never);
-  /** "FUE" for Athletics...: the ability of a skill, shown next to it. */
-  protected skillAbility(s: string): string {
-    const a = SKILL_ABILITY[s];
-    return a ? this.i18n.t(`abbr.${a}` as never) : '';
-  }
   protected readonly abilityLabel = (a: string) => this.i18n.t(`ability.${a}` as never);
 
   /** "Sniper's Bracelet (Longbow)" / "Longbow": a carried weapon an upgrade can go on. */
@@ -2254,7 +2249,7 @@ export class CharacterCreate implements LeaveCheck {
       return {
         id: s,
         name: this.skillLabel(s),
-        detail: this.skillAbility(s),
+        group: SKILL_ABILITY[s],
         ...(fromBg ? { locked: true, mark: `(${this.i18n.t('create.background' as never)})` } : {}),
       };
     });
@@ -2272,7 +2267,7 @@ export class CharacterCreate implements LeaveCheck {
     this.proficientSkills().map((s) => ({
       id: s,
       name: this.skillLabel(s),
-      detail: this.skillAbility(s),
+      group: SKILL_ABILITY[s],
     })),
   );
   protected expertiseLabel(): string {
