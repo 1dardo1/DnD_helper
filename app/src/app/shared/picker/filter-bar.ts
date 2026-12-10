@@ -59,14 +59,15 @@ export interface FacetView {
         <ul>
           @for (o of f.options; track o.value) {
             <li [class.excluded]="isOff(f, o.value)">
-              <label>
-                <input
-                  type="checkbox"
-                  [checked]="isOn(f, o.value)"
-                  (change)="facetChange.emit({ key: f.key, value: toggled(f, o.value) })"
-                />
+              <button
+                type="button"
+                class="facet-opt"
+                [attr.aria-pressed]="isOn(f, o.value)"
+                (click)="facetChange.emit({ key: f.key, value: toggled(f, o.value) })"
+              >
+                <span class="tick" aria-hidden="true">{{ isOn(f, o.value) ? '✓' : '' }}</span>
                 {{ o.label }}
-              </label>
+              </button>
               <!-- an old link with "!yes" on a binary facet still shows its ✕, to undo it -->
               @if (f.canExclude || isOff(f, o.value)) {
                 <button
@@ -183,7 +184,45 @@ export interface FacetView {
         gap: 0.25rem;
       }
 
-      li.excluded label {
+      // a value as a chip: a ✓ and a tinted fill while it's ticked
+      .facet-opt {
+        display: flex;
+        flex: 1;
+        align-items: center;
+        gap: 0.4rem;
+        min-width: 0;
+        min-height: var(--tap);
+        padding: 0 0.6rem;
+        font-family: var(--font-body);
+        font-size: var(--fs-sm);
+        text-align: left;
+        color: var(--ink);
+        background: transparent;
+        border: 1px solid var(--line);
+        border-radius: 1rem;
+        box-shadow: none;
+        overflow-wrap: anywhere;
+
+        &:hover {
+          border-color: var(--ink-soft);
+        }
+
+        &[aria-pressed='true'] {
+          color: var(--accent);
+          background: color-mix(in srgb, var(--accent) 10%, transparent);
+          border-color: var(--accent);
+        }
+      }
+
+      .tick {
+        display: inline-block;
+        flex: none;
+        width: 0.9em;
+        font-size: 0.85em;
+        text-align: center;
+      }
+
+      li.excluded .facet-opt {
         text-decoration: line-through;
         color: var(--ink-soft);
       }
@@ -218,17 +257,6 @@ export interface FacetView {
           background: var(--danger, var(--accent));
           border-color: var(--danger, var(--accent));
         }
-      }
-
-      li label {
-        display: flex;
-        align-items: center;
-        flex: 1;
-        min-width: 0;
-        gap: 0.45rem;
-        min-height: 2rem;
-        font-size: var(--fs-sm);
-        cursor: pointer;
       }
     }
 
@@ -311,22 +339,14 @@ export interface FacetView {
         min-height: 2.6rem;
       }
 
-      .col li label {
-        flex: 1;
-        min-width: 0;
+      .col .facet-opt {
         min-height: 2.75rem;
         font-size: var(--fs-md);
-        overflow-wrap: break-word;
       }
 
       // wider columns so names fit beside the bigger ✕
       .facets {
         grid-template-columns: repeat(auto-fill, minmax(min(100%, 13.5rem), 1fr));
-      }
-
-      .col li input[type='checkbox'] {
-        width: 1.3rem;
-        height: 1.3rem;
       }
 
       .col .exclude {
