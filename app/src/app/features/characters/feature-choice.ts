@@ -1,8 +1,11 @@
-import { Component, computed, inject, input, output } from '@angular/core';
+import { Component, computed, inject, input, output, resource } from '@angular/core';
 
 import { DataTextService } from '../../core/i18n/data-text.service';
 import { TranslatePipe } from '../../core/i18n/i18n.service';
 import { Spell } from '../../core/models/compendium';
+import { eligibleWeapons } from '../../core/rules/class-picks';
+import { RulesDataService } from '../../core/rules/rules-data.service';
+import { SpeciesPick } from '../../core/rules/species-picks';
 import { SheetFeatureChoice } from '../../core/rules/sheet';
 import { MarkdownPipe } from '../../shared/markdown.pipe';
 import { TraitPicks } from '../../shared/trait-picks';
@@ -52,6 +55,7 @@ import { Choice, ChoiceItem } from '../../shared/wizard/choice';
       <app-trait-picks
         [pick]="p"
         [spells]="spells()"
+        [weapons]="weaponsFor(p)"
         [level]="level()"
         [compact]="true"
         (changed)="picked.emit({ key: p.key, values: $event })"
@@ -92,6 +96,8 @@ import { Choice, ChoiceItem } from '../../shared/wizard/choice';
 })
 export class FeatureChoice {
   private readonly dataText = inject(DataTextService);
+  private readonly rules = inject(RulesDataService);
+  private readonly data = resource({ loader: () => this.rules.load() });
 
   readonly choice = input.required<SheetFeatureChoice>();
   readonly spells = input<readonly Spell[]>([]);
@@ -119,6 +125,22 @@ export class FeatureChoice {
     const chosen = this.choice().chosen;
     return chosen ? [chosen] : [];
   });
+
+  /**
+   * The weapons a Kensei Weapons pick may take, without the ones picked in the feature's other
+   * slots (each one is "another type of weapon"). Other picks: none needed.
+   */
+  protected weaponsFor(p: SpeciesPick): string[] {
+    if (!p.pick.weapons) return [];
+    const taken = new Set(
+      this.choice()
+        .picks.filter((o) => o !== p && o.pick.weapons)
+        .flatMap((o) => o.picked),
+    );
+    return eligibleWeapons(p.pick, this.data.value()?.items.values() ?? []).filter(
+      (w) => !taken.has(w),
+    );
+  }
 
   protected onOption(option: string, on: boolean): void {
     if (on) this.chose.emit({ key: this.choice().key, option });

@@ -242,6 +242,8 @@ export interface SpeciesGains {
   resistances: string[];
   tools: string[];
   weapons: string[];
+  /** Weapons that count as monk weapons (the Kensei's weapons). */
+  monkWeapons: string[];
   /** Cantrips picked, with the trait they come from and its own fixed ability, if any. */
   cantrips: { trait: string; id: string; own: Ability | null }[];
   /** Spells a pick takes the place of (Khoravar's Friends, once another cantrip is picked). */
@@ -258,6 +260,7 @@ export function speciesGains(views: SpeciesTraitView[]): SpeciesGains {
     resistances: [],
     tools: [],
     weapons: [],
+    monkWeapons: [],
     cantrips: [],
     replaced: [],
     missing: [],
@@ -286,6 +289,14 @@ export function speciesGains(views: SpeciesTraitView[]): SpeciesGains {
           case 'weapon-or-tool':
             if (value.startsWith(WEAPON_PREFIX)) g.weapons.push(value.slice(WEAPON_PREFIX.length));
             else g.tools.push(value);
+            break;
+          case 'weapon-melee':
+          case 'weapon-ranged':
+          case 'weapon-any':
+            if (value.startsWith(WEAPON_PREFIX)) {
+              g.weapons.push(value.slice(WEAPON_PREFIX.length));
+              g.monkWeapons.push(value.slice(WEAPON_PREFIX.length));
+            }
             break;
           case 'cantrip': {
             const rules = featRules({ name: v.trait.name, description: v.text });

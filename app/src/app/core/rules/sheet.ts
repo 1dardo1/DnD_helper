@@ -140,6 +140,8 @@ export interface CombatInfo {
   thrownDamage: number;
   /** Monk's Martial Arts die ("1d8") or null. */
   martialArts: string | null;
+  /** Names of weapons that are monk weapons for the character (Kensei Weapons). Absent: none. */
+  monkWeapons?: string[];
   /** Unarmed Fighting style. */
   unarmedFighting: boolean;
   /** Weapon Mastery: how many kinds the classes allow (0 = none). */

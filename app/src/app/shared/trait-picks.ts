@@ -169,7 +169,10 @@ export class TraitPicks {
   readonly pick = input.required<SpeciesPick>();
   /** Every spell (for a cantrip pick). */
   readonly spells = input<readonly Spell[]>([]);
-  /** Names of the weapons that can be picked (simple and martial, not magic). */
+  /**
+   * Names of the weapons that can be picked (simple and martial, not magic); for the 'weapon-*'
+   * picks, the allowed ones as "weapon:<name>" values (class-picks.ts' `eligibleWeapons`).
+   */
   readonly weapons = input<readonly string[]>([]);
   /** Values the character already has from elsewhere (species-picks.ts' `hadValues`). */
   readonly had = input<ReadonlySet<string>>(new Set());
@@ -270,6 +273,9 @@ export class TraitPicks {
   protected readonly groups = computed(() => {
     const kind = this.pick().pick.kind;
     const out: { label: string; values: string[] }[] = [];
+    // Kensei Weapons: only weapons, the list already filtered ("weapon:<name>" values)
+    if (kind === 'weapon-melee' || kind === 'weapon-ranged' || kind === 'weapon-any')
+      return [{ label: 'traitpick.group.weapons', values: [...this.weapons()] }];
     if (kind === 'skill-or-tool')
       out.push({ label: 'featchoice.group.skills', values: [...SKILL_IDS] });
     if (kind === 'weapon-or-tool')
