@@ -16,15 +16,8 @@ import {
 import { Router, RouterLink } from '@angular/router';
 
 import { CharacterStore } from '../../core/characters/character-store.service';
-import { wearArmor, wearShield } from '../../core/characters/inventory';
 import { Host, enhancementHosts } from '../../core/characters/enhancement';
-import {
-  BonusOption,
-  armorSlot,
-  enhancementOf,
-  gearChoices,
-  gearOf,
-} from '../../core/characters/magic-base';
+import { BonusOption, enhancementOf, gearChoices } from '../../core/characters/magic-base';
 import { SyncService } from '../../core/characters/sync.service';
 import { CompendiumService } from '../../core/compendium/compendium.service';
 import {
@@ -162,6 +155,9 @@ import { WizardStepHead } from '../../shared/wizard/wizard-step-head';
 import { WizardSummaryPanel } from '../../shared/wizard/wizard-summary';
 import { useWideScreen } from '../../shared/wizard/wide-screen';
 import { WizardHp } from '../../shared/wizard/wizard-hp';
+import { ItemBrowser } from '../../shared/item-browser';
+import { WizardEquip } from '../../shared/wizard/wizard-equip';
+import { itemTree } from '../../core/compendium/item-tree';
 import { PendingGroup, WizardPending } from '../../shared/wizard/wizard-pending';
 import { useWizardTexts } from '../../shared/wizard/wizard-texts';
 import { EntryDetails } from '../../shared/picker/entry-details';
@@ -220,6 +216,8 @@ type ClassEntry = Character['classes'][number];
     WizardStepHead,
     WizardSummaryPanel,
     WizardHp,
+    ItemBrowser,
+    WizardEquip,
     WizardPending,
     Choice,
     Stepper,
@@ -537,6 +535,7 @@ export class CharacterCreate implements LeaveCheck {
   private get items(): Map<string, Item> {
     return this.data.value()?.rules.items ?? new Map();
   }
+  protected readonly itemMap = computed(() => this.items);
   /** The book's packages (A, B, C) of the starting class and of the background. */
   protected readonly packages = computed(() => ({
     class: parseStartingEquipment(this.classList()[0]?.startingEquipment, this.itemIdx()),
@@ -575,20 +574,9 @@ export class CharacterCreate implements LeaveCheck {
     const max = mode === 'start' ? this.startGold() : this.goldLeft();
     return this.shopItems().filter((i) => (shopPriceCp(i) ?? Infinity) <= max);
   });
-  /** The armors (not shields) the character carries, magic ones with their base: the ones to wear. */
-  protected readonly carriedArmor = computed(() =>
-    this.draft()
-      .inventory.map((e) => ({ entry: e, item: e.itemId ? this.items.get(e.itemId) : undefined }))
-      .filter((x) => armorSlot(x.item) === 'armor')
-      .map((x) => {
-        const gear = gearOf(x.entry, x.item, this.items)!;
-        return { id: x.entry.id, item: x.item!, base: gear.base, equipped: x.entry.equipped };
-      }),
-  );
-  protected readonly carriesShield = computed(() =>
-    this.draft().inventory.some(
-      (e) => e.itemId && armorSlot(this.items.get(e.itemId)) === 'shield',
-    ),
+  /** The shop by categories (weapons → melee → martial...), of what the filter above shows. */
+  protected readonly shopTree = computed(() =>
+    itemTree(this.shopVisible(), [...this.items.values()], { key: 'create.equip.shop' }),
   );
   /** How many of each item the character carries (packages, purchases and hand-added). */
   protected readonly owned = computed(() => {
@@ -688,7 +676,6 @@ export class CharacterCreate implements LeaveCheck {
       masteries: this.masterySlots() > 0,
       abilityMethod: !!c.abilityScores,
       hasClass: this.classList().length > 0,
-      shield: this.carriesShield(),
     });
   });
   protected readonly screenAt = computed(() =>
@@ -1962,15 +1949,6 @@ export class CharacterCreate implements LeaveCheck {
     return (c: Character) => ({ ...c, equipment });
   }
 
-  protected withArmor(armorId: string) {
-    return (c: Character) =>
-      wearArmor(c, armorId || null, this.data.value()?.rules.items ?? new Map());
-  }
-
-  protected withShield(shield: boolean) {
-    return (c: Character) => wearShield(c, shield, this.data.value()?.rules.items ?? new Map());
-  }
-
   // -- save ------------------------------------------------------------------------------
   protected async save(): Promise<void> {
     const d = this.data.value();
@@ -2532,28 +2510,6 @@ export class CharacterCreate implements LeaveCheck {
       if (pointBuyCost({ ...s.base, [a]: n }) <= POINT_BUY_BUDGET) return n;
     return s.base[a];
   }
-
-  /** Armor the character carries: "" is no armor. */
-  protected readonly armorItems = computed<ChoiceItem[]>(() => [
-    { id: '', name: this.i18n.t('create.noArmor' as never) },
-    ...this.carriedArmor().map((a) => ({
-      id: a.id,
-      name: this.dataText.name(a.item.name),
-      detail:
-        a.item.magic && a.base
-          ? this.dataText.name(a.base.name)
-          : a.item.armor
-            ? term(this.i18n.language(), 'armor', a.item.armor.kind)
-            : undefined,
-    })),
-  ]);
-  protected readonly wornArmor = computed(() => [
-    this.carriedArmor().find((a) => a.equipped)?.id ?? '',
-  ]);
-  protected readonly shieldItems = computed<ChoiceItem[]>(() => [
-    { id: 'on', name: this.i18n.t('compendium.yes' as never) },
-    { id: 'off', name: this.i18n.t('compendium.no' as never) },
-  ]);
 
   /** The upgrade being bought: the weapon or armor it goes on, its base and its bonus. */
   protected readonly buyHostItems = computed<ChoiceItem[]>(() =>
