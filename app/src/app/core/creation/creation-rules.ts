@@ -216,6 +216,19 @@ export function extraLanguages(cls: DndClass, level: number): number {
     }, 0);
 }
 
+/**
+ * How many languages the player chooses besides Common: two for every character, plus those a class
+ * feature lets you choose (Deft Explorer). `classes` pairs by position with the character's classes.
+ */
+export function chosenLanguageLimit(
+  entries: readonly { level: number }[],
+  classes: readonly (DndClass | undefined)[],
+): number {
+  return (
+    2 + entries.reduce((n, c, i) => n + (classes[i] ? extraLanguages(classes[i]!, c.level) : 0), 0)
+  );
+}
+
 export function subclassesFor(classId: string, subclasses: Subclass[]): Subclass[] {
   return subclasses
     .filter((s) => s.classId === classId)
@@ -745,13 +758,7 @@ export function review(ch: Character, ctx: ReviewContext): StepNotes {
   if (ctx.species && ctx.species.size.length > 1 && !ch.size)
     miss('species', 'create.missing.size');
   const chosen = ch.choices.languages;
-  // two of every character, plus those a class feature lets you choose (Deft Explorer)
-  const langs =
-    2 +
-    ch.classes.reduce(
-      (n, c, i) => n + (ctx.classes[i] ? extraLanguages(ctx.classes[i]!, c.level) : 0),
-      0,
-    );
+  const langs = chosenLanguageLimit(ch.classes, ctx.classes);
   if (chosen.length < langs)
     miss('species', 'create.missing.languages', { count: langs - chosen.length });
   if (chosen.length > langs)
