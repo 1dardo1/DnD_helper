@@ -420,7 +420,9 @@ export const wizardEn = {
 
   // ==== ZONA E (fin) ====
   // ==== ZONA F (inicio) ====
-
+  'featchoice.skillsN': 'Skills (choose {n})',
+  'featchoice.toolsN': 'Tools (choose {n})',
+  'featchoice.skillOrToolN': 'Skills or tools (choose {n})',
   // ==== ZONA F (fin) ====
   // ==== ZONA G (inicio) ====
 
