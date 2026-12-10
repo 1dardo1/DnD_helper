@@ -483,6 +483,7 @@ function linkedFeature(
 }
 
 const STYLE_OPTION = /choose the option below/i;
+const CASTING_FEATURE = /^(?:Spellcasting|Pact Magic)$/i;
 
 /**
  * The class and subclass features the character has, resolved against its picks: with the chosen
@@ -574,7 +575,12 @@ export function classFeatureViews(
       // option is a Fighting Style feat of the class (it asks for its own cantrips), not a pick of
       // the feature: asking here would demand cantrips whatever style is chosen.
       const styleOption = /fighting style/i.test(f.name) && STYLE_OPTION.test(f.description ?? '');
-      if (!styleOption) for (const pick of classPicks(trait.description)) picks.push(make(pick));
+      // The class's own Spellcasting / Pact Magic ("You know two Artificer cantrips of your
+      // choice") is chosen on the cantrips screen (spells.cantrips), not as a feature pick.
+      const casting = CASTING_FEATURE.test(f.name);
+      if (!styleOption)
+        for (const pick of classPicks(trait.description))
+          if (!(casting && pick.kind === 'cantrip')) picks.push(make(pick));
       for (const pick of weaponTypePicks(f.description ?? '', level)) picks.push(make(pick));
       const arcanum = arcanumPick(f.description ?? '', level);
       if (arcanum) picks.push(make(arcanum));

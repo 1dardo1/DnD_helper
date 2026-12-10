@@ -432,7 +432,16 @@ export const wizardEs: Record<keyof typeof wizardEn, string> = {
 
   // ==== ZONA D (fin) ====
   // ==== ZONA E (inicio) ====
-  'wizard.ab.usedBy': 'intercambiar con {ab}',
+  'wizard.ab.drag':
+    'Arrastra cada valor a una característica, o toca un valor y luego la característica.',
+  'wizard.ab.slotEmpty': '{ab}: vacío. Coloca aquí el valor elegido',
+  'wizard.ab.slotFull': '{ab}: {n}. Toca para cogerlo, arrástralo para moverlo',
+  'wizard.ab.card': 'Valor {n}',
+  'wizard.ab.cardPlaced': 'Valor {n}, ya colocado',
+  'wizard.ab.pileLabel': 'Valores por colocar',
+  'wizard.ab.pileDrop': 'Suelta aquí para quitarlo',
+  'wizard.ab.mainMark': 'característica principal',
+  'wizard.ab.needMark': 'requisito para multiclase',
   // ==== ZONA E (fin) ====
   // ==== ZONA F (inicio) ====
   'featchoice.skillsN': 'Habilidades (elige {n})',
