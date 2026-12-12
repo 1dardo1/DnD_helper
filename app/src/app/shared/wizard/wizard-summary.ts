@@ -10,6 +10,7 @@ import { Character } from '../../core/models/character';
 import { Attack } from '../../core/rules/attacks';
 import { Sheet } from '../../core/rules/sheet';
 import { ABILITIES } from '../../core/rules/tables';
+import { SpellRef } from '../spell-links/spell-links.pipe';
 import { ClassThemeDirective } from '../theme/class-theme.directive';
 import { useWizardTexts } from './wizard-texts';
 
@@ -24,7 +25,7 @@ type Section = keyof typeof SUMMARY_STEPS;
  */
 @Component({
   selector: 'app-wizard-summary',
-  imports: [NgTemplateOutlet, TranslatePipe, DataNamePipe, TermPipe, ClassThemeDirective],
+  imports: [NgTemplateOutlet, TranslatePipe, DataNamePipe, TermPipe, ClassThemeDirective, SpellRef],
   templateUrl: './wizard-summary.html',
   styleUrl: './wizard-summary.scss',
 })

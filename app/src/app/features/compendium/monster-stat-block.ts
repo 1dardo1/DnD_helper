@@ -6,6 +6,7 @@ import { term } from '../../core/i18n/glossary';
 import { I18nService, TranslatePipe } from '../../core/i18n/i18n.service';
 import { Ability, Monster, MonsterFeature } from '../../core/models/compendium';
 import { MarkdownPipe } from '../../shared/markdown.pipe';
+import { SpellLinksPipe } from '../../shared/spell-links/spell-links.pipe';
 import { abilityModifier, crText, signed } from '../../shared/picker/entry-facets';
 import { EntryLabels } from '../../shared/picker/entry-labels.service';
 
@@ -19,7 +20,7 @@ const capitalise = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
  */
 @Component({
   selector: 'app-monster-stat-block',
-  imports: [RouterLink, TranslatePipe, DataTextPipe, MarkdownPipe],
+  imports: [RouterLink, TranslatePipe, DataTextPipe, MarkdownPipe, SpellLinksPipe],
   template: `
     @let m = monster();
     <section class="stat-block" [attr.aria-label]="'monster.statBlock' | t">
@@ -111,7 +112,7 @@ const capitalise = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
           <p class="intro">{{ u }}</p>
         }
         @for (f of part.items; track $index) {
-          <div class="feature md" [innerHTML]="text(f) | markdown"></div>
+          <div class="feature md" [innerHTML]="text(f) | markdown | spellLinks"></div>
         }
       }
     </section>

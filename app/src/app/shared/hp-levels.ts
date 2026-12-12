@@ -51,16 +51,7 @@ import { Stepper } from './wizard/stepper';
         <div class="right">
           @switch (m) {
             @case ('roll') {
-              <button type="button" (click)="roll(i)" [disabled]="rolling() !== null">
-                {{ (entry().hp[i] === null ? 'hp.roll' : 'hp.reroll') | t: { die: die() } }}
-              </button>
-              <app-stepper
-                [label]="'hp.actual' | t: { die: die() }"
-                [min]="1"
-                [max]="die()"
-                [value]="rolling() === i ? face() : (entry().hp[i] ?? avg())"
-                (valueChange)="setValue(i, '' + $event)"
-              />
+              <span class="val">{{ rolling() === i ? face() : (entry().hp[i] ?? avg()) }}</span>
             }
             @case ('average') {
               <span class="val">{{ avg() }}</span>
@@ -75,26 +66,11 @@ import { Stepper } from './wizard/stepper';
               />
             }
             @default {
-              @if (lvlOne) {
-                <span class="val">{{ die() }}</span>
-              } @else {
-                <app-stepper
-                  [label]="'hp.fixedValue' | t: { die: die() }"
-                  [min]="1"
-                  [max]="die()"
-                  [value]="entry().hp[i] ?? avg()"
-                  (valueChange)="setValue(i, '' + $event)"
-                />
-              }
+              <span class="val">{{ lvlOne ? die() : avg() }}</span>
             }
           }
           @if (m === 'fixed' && shown().length > 1 && i === firstFixed()) {
             <button type="button" class="all" (click)="applyAll(i)">{{ 'hp.applyAll' | t }}</button>
-          }
-          @if (m === 'roll' && entry().hp[i] === null && rolling() !== i) {
-            <small class="hint">{{
-              (lvlOne ? 'wizard.hp.firstNotRolled' : 'hp.notRolled') | t: { avg: avg(), die: die() }
-            }}</small>
           }
           @if (lvlOne && m !== null) {
             <small class="hint rule">{{ 'wizard.hp.firstRule' | t }}</small>
@@ -167,7 +143,7 @@ import { Stepper } from './wizard/stepper';
       content: ' *';
       color: var(--warn);
     }
-    .rolling input {
+    .rolling .val {
       animation: hp-shake 0.12s linear infinite;
     }
     @keyframes hp-shake {
@@ -182,7 +158,7 @@ import { Stepper } from './wizard/stepper';
       }
     }
     @media (prefers-reduced-motion: reduce) {
-      .rolling input {
+      .rolling .val {
         animation: none;
       }
     }
@@ -209,15 +185,14 @@ export class HpLevels {
     const t = (k: string, p?: Record<string, string | number>) => this.i18n.t(k as never, p);
     const house = lvlOne ? ` (${t('wizard.hp.houseRule')})` : '';
     return [
-      ...(lvlOne
-        ? [{ id: '', name: t('wizard.hp.firstMax', { die: this.die() }) }]
-        : m === null
-          ? [{ id: '', name: t('hp.methodNone'), locked: true }]
-          : []),
-      ...this.methods.map((x) => ({
-        id: x,
-        name: t('hp.method.' + x, { avg: this.avg() }) + house,
-      })),
+      ...(lvlOne ? [{ id: '', name: t('wizard.hp.firstMax', { die: this.die() }) }] : []),
+      // only the die or the average; a fixed value from an old character stays visible
+      ...this.methods
+        .filter((x) => x !== 'fixed' || m === 'fixed')
+        .map((x) => ({
+          id: x,
+          name: t('hp.method.' + x, { avg: this.avg() }) + house,
+        })),
     ];
   }
   protected readonly rolling = signal<number | null>(null);
@@ -253,8 +228,12 @@ export class HpLevels {
       return;
     }
     if (raw !== 'roll' && raw !== 'average' && raw !== 'fixed') return;
+    if (raw === 'roll') {
+      this.roll(i);
+      return;
+    }
     const old = this.entry().hp[i];
-    const value = raw === 'fixed' ? (old ?? this.avg()) : raw === 'roll' ? old : null;
+    const value = raw === 'fixed' ? (old ?? this.avg()) : null;
     this.entryChange.emit(withHpMethod(this.entry(), i, this.die(), raw, value));
   }
 

@@ -164,6 +164,7 @@ import { EntryDetails } from '../../shared/picker/entry-details';
 import { SettingsService } from '../../core/settings/settings.service';
 import { PLAN_GROUP, isPickId, plansTaken } from '../../core/artificer/plans';
 import { MarkdownPipe } from '../../shared/markdown.pipe';
+import { SpellLinksPipe } from '../../shared/spell-links/spell-links.pipe';
 import { OptionRow } from '../../shared/option-row';
 import { PlanChooser } from '../../shared/plan-chooser';
 import { ENTRY_FACETS } from '../../shared/picker/entry-facets';
@@ -199,6 +200,7 @@ type ClassEntry = Character['classes'][number];
     DataNamePipe,
     DataTextPipe,
     MarkdownPipe,
+    SpellLinksPipe,
     OptionRow,
     PlanChooser,
     LoadError,

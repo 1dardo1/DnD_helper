@@ -82,6 +82,7 @@ import {
 } from '../../core/creation/wizard-memory';
 import { BackLink } from '../../shared/back-link';
 import { MarkdownPipe } from '../../shared/markdown.pipe';
+import { SpellLinksPipe } from '../../shared/spell-links/spell-links.pipe';
 import { OptionRow } from '../../shared/option-row';
 import { PlanChooser } from '../../shared/plan-chooser';
 import { ENTRY_FACETS } from '../../shared/picker/entry-facets';
@@ -110,6 +111,7 @@ type Step = 'class' | 'hp' | 'subclass' | 'feats' | 'choices' | 'summary';
     DataNamePipe,
     DataTextPipe,
     MarkdownPipe,
+    SpellLinksPipe,
     OptionRow,
     PlanChooser,
     LoadError,

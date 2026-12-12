@@ -158,7 +158,9 @@
         <div
           class="md feature"
           [innerHTML]="
-            '**' + (f.name | dataName: true) + '.** ' + (f.description | dataText) | markdown
+            '**' + (f.name | dataName: true) + '.** ' + (f.description | dataText)
+              | markdown
+              | spellLinks
           "
         ></div>
       }

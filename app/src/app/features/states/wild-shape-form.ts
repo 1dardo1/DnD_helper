@@ -9,6 +9,7 @@ import { PlayState, currentHp } from '../../core/play/play-state';
 import { Sheet } from '../../core/rules/sheet';
 import { FormAttack, FormView } from '../../core/rules/wild-shape';
 import { MarkdownPipe } from '../../shared/markdown.pipe';
+import { SpellLinksPipe } from '../../shared/spell-links/spell-links.pipe';
 import { crText } from '../../shared/picker/entry-facets';
 
 const ABILITIES: Ability[] = ['STR', 'DEX', 'CON', 'INT', 'WIS', 'CHA'];
@@ -20,7 +21,7 @@ const ABILITIES: Ability[] = ['STR', 'DEX', 'CON', 'INT', 'WIS', 'CHA'];
  */
 @Component({
   selector: 'app-wild-shape-form',
-  imports: [TranslatePipe, TermPipe, DataNamePipe, DataTextPipe, MarkdownPipe],
+  imports: [TranslatePipe, TermPipe, DataNamePipe, DataTextPipe, MarkdownPipe, SpellLinksPipe],
   templateUrl: './wild-shape-form.html',
   styleUrl: './wild-shape-form.scss',
 })

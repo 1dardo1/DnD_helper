@@ -369,6 +369,12 @@ a {
   }
 }
 
+// A spell named in a text or a list (shared/spell-links): opens it in a pop-up.
+a.spell-link {
+  text-decoration-style: dotted;
+  text-decoration-color: currentColor;
+}
+
 // "← Characters" at the top of a page: a bigger touch area without moving the text.
 .back-link {
   display: inline-block;

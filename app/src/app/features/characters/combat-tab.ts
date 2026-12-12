@@ -64,6 +64,7 @@ import type { CombatMonster } from '../../core/dm/combat';
 import { MonsterStatBlock } from '../compendium/monster-stat-block';
 import { MonsterCard } from '../dm/combat/monster-card';
 import { MarkdownPipe } from '../../shared/markdown.pipe';
+import { SpellLinksPipe } from '../../shared/spell-links/spell-links.pipe';
 import { SwipeDirective, stepOf } from '../../shared/swipe.directive';
 import { ActiveStatesBar } from '../states/active-states-bar';
 import { WildShapeForm } from '../states/wild-shape-form';
@@ -121,6 +122,7 @@ export function writeColumn(
     DataNamePipe,
     DataTextPipe,
     MarkdownPipe,
+    SpellLinksPipe,
     SwipeDirective,
     ActiveStatesBar,
     WildShapeForm,

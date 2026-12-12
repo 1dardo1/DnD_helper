@@ -5,6 +5,7 @@ import { TranslatePipe } from '../core/i18n/i18n.service';
 import { ClassOption } from '../core/models/compendium';
 import { InfoDialog } from './info-dialog';
 import { MarkdownPipe } from './markdown.pipe';
+import { SpellLinksPipe } from './spell-links/spell-links.pipe';
 
 /** First sentence of a markdown text, without the markup, cut to `max` characters. */
 export function optionSummary(markdown: string, max = 110): string {
@@ -25,7 +26,7 @@ export function optionSummary(markdown: string, max = 110): string {
  */
 @Component({
   selector: 'app-option-row',
-  imports: [DataNamePipe, DataTextPipe, InfoDialog, MarkdownPipe, TranslatePipe],
+  imports: [DataNamePipe, DataTextPipe, InfoDialog, MarkdownPipe, SpellLinksPipe, TranslatePipe],
   template: `
     <div class="row" [class.chosen]="checked()" [class.issue]="issue()" [class.open]="open()">
       <button
@@ -58,7 +59,10 @@ export function optionSummary(markdown: string, max = 110): string {
       </button>
     </div>
     <app-info-dialog [(open)]="open" [title]="option().name | dataName" [link]="link()">
-      <div class="md full" [innerHTML]="option().description | dataText | markdown"></div>
+      <div
+        class="md full"
+        [innerHTML]="option().description | dataText | markdown | spellLinks"
+      ></div>
       <ng-content />
     </app-info-dialog>
   `,

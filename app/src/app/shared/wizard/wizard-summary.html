@@ -219,7 +219,7 @@
             <li>
               {{ 'sheet.featSpells' | t }}:
               @for (f of s.featSpells; track $index; let last = $last) {
-                {{ f.name | dataName: true }}{{ last ? '' : ', ' }}
+                <app-spell-ref [name]="f.name" [spellId]="f.id" />{{ last ? '' : ', ' }}
               }
             </li>
           }

@@ -2,6 +2,7 @@ import { Component, computed, input, output, signal } from '@angular/core';
 
 import { InfoDialog } from './info-dialog';
 import { MarkdownPipe } from './markdown.pipe';
+import { SpellLinksPipe } from './spell-links/spell-links.pipe';
 import { Choice, ChoiceItem } from './wizard/choice';
 import { TranslatePipe } from '../core/i18n/i18n.service';
 
@@ -47,7 +48,7 @@ export function briefText(md: string | null | undefined): { short: string; cut: 
  */
 @Component({
   selector: 'app-trait-choice',
-  imports: [Choice, InfoDialog, MarkdownPipe, TranslatePipe],
+  imports: [Choice, InfoDialog, MarkdownPipe, SpellLinksPipe, TranslatePipe],
   template: `
     <div class="trait-choice" [attr.data-testid]="'trait-choice-' + key()">
       <app-choice
@@ -63,7 +64,7 @@ export function briefText(md: string | null | undefined): { short: string; cut: 
         <app-info-dialog [(open)]="moreOpen" [title]="legend()">
           @for (o of full(); track o.value) {
             <h4>{{ o.label }}</h4>
-            <div class="md" [innerHTML]="o.text | markdown"></div>
+            <div class="md" [innerHTML]="o.text | markdown | spellLinks"></div>
           }
         </app-info-dialog>
       }

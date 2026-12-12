@@ -5,12 +5,21 @@ import { PhrasePipe } from '../../core/i18n/glossary';
 import { TranslatePipe } from '../../core/i18n/i18n.service';
 import { Background, Entry, Spell, Species } from '../../core/models/compendium';
 import { MarkdownPipe } from '../markdown.pipe';
+import { SpellLinksPipe } from '../spell-links/spell-links.pipe';
 import { EntryPortrait } from './entry-portrait';
 
 /** The full text of an entry, shown when a picker card is expanded ("Ver más"). */
 @Component({
   selector: 'app-entry-details',
-  imports: [TranslatePipe, DataNamePipe, DataTextPipe, PhrasePipe, MarkdownPipe, EntryPortrait],
+  imports: [
+    TranslatePipe,
+    DataNamePipe,
+    DataTextPipe,
+    PhrasePipe,
+    MarkdownPipe,
+    SpellLinksPipe,
+    EntryPortrait,
+  ],
   template: `
     @let e = entry();
     @if (spell(); as s) {
@@ -36,16 +45,22 @@ import { EntryPortrait } from './entry-portrait';
       <app-entry-portrait class="full" kind="species" [entryId]="e.id" [alt]="e.name | dataName" />
     }
     @if (!lore()) {
-      <div class="md" [innerHTML]="e.description | dataText | markdown"></div>
+      <div
+        class="md"
+        [innerHTML]="e.description | dataText | markdown | spellLinks: 'html' : spell()?.id"
+      ></div>
     }
     @if (spell()?.higherLevels; as h) {
       <h4>{{ 'spell.higherLevels' | t }}</h4>
-      <div class="md" [innerHTML]="h | dataText | markdown"></div>
+      <div
+        class="md"
+        [innerHTML]="h | dataText | markdown | spellLinks: 'html' : spell()?.id"
+      ></div>
     }
     @if (species(); as sp) {
       @for (t of sp.traits; track t.name) {
         <h4>{{ t.name | dataName }}</h4>
-        <div class="md" [innerHTML]="t.description | dataText | markdown"></div>
+        <div class="md" [innerHTML]="t.description | dataText | markdown | spellLinks"></div>
       }
     }
     @if (background()?.equipment; as eq) {
