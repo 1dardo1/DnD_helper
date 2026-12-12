@@ -42,30 +42,24 @@ const ALL_AS_CARD_UP_TO = 3;
   imports: [NgTemplateOutlet, TranslatePipe, Picker, Choice, EntryCard],
   template: `
     <nav class="trail" [attr.aria-label]="'itemBrowser.trail' | t">
-      <button type="button" class="back" (click)="up()">
-        ← {{ atTop() ? exitLabel() : ('itemBrowser.back' | t) }}
-      </button>
-      <ol>
-        @for (n of trail(); track $index; let last = $last) {
-          <li>
-            @if (last) {
-              <span aria-current="location">{{ n.name }}</span>
-            } @else {
-              <button type="button" class="crumb" (click)="goTo($index)">{{ n.name }}</button>
-            }
-          </li>
-        }
-      </ol>
+      @if (!atTop()) {
+        <button type="button" class="back" (click)="up()">← {{ 'itemBrowser.back' | t }}</button>
+      }
+      @if (trail().length > 1) {
+        <ol>
+          @for (n of trail(); track $index; let last = $last) {
+            <li>
+              @if (last) {
+                <span aria-current="location">{{ n.name }}</span>
+              } @else {
+                <button type="button" class="crumb" (click)="goTo($index)">{{ n.name }}</button>
+              }
+            </li>
+          }
+        </ol>
+      }
     </nav>
     @if (options(); as opts) {
-      <div class="ask">
-        <h3 class="question">{{ question() }}</h3>
-        @if (allAside(); as all) {
-          <button type="button" class="see-all" (click)="go(allId)">
-            {{ all.name }} ({{ all.n }})
-          </button>
-        }
-      </div>
       <app-choice [items]="opts" [label]="question()" (picked)="go($event.id)" />
     } @else {
       <app-picker
@@ -87,6 +81,26 @@ const ALL_AS_CARD_UP_TO = 3;
         </ng-template>
       </app-picker>
     }
+    @if (atTop()) {
+      <button
+        type="button"
+        class="exit"
+        (click)="exit.emit()"
+        [attr.aria-label]="exitLabel()"
+        [attr.title]="exitLabel()"
+      >
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+          <path
+            d="M9 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4M16 8l4 4-4 4M20 12H9"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </button>
+    }
   `,
   styles: `
     :host {
@@ -99,6 +113,25 @@ const ALL_AS_CARD_UP_TO = 3;
       flex-wrap: wrap;
       align-items: center;
       gap: var(--space-2) var(--space-3);
+    }
+    /* leaving the shop: a small icon at the bottom right */
+    .exit {
+      position: fixed;
+      right: var(--space-4);
+      bottom: 4.6rem;
+      z-index: 5;
+      display: inline-grid;
+      place-items: center;
+      width: var(--tap);
+      min-height: var(--tap);
+      padding: 0;
+      border-radius: 50%;
+      background: var(--card);
+      box-shadow: var(--shadow, 0 2px 6px #0004);
+
+      @media (max-width: 44.99rem) {
+        bottom: calc(8.8rem + env(safe-area-inset-bottom));
+      }
     }
     .back {
       min-height: var(--tap);
@@ -134,21 +167,6 @@ const ALL_AS_CARD_UP_TO = 3;
       color: var(--ink);
       font-weight: 600;
     }
-    .ask {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--space-2);
-    }
-    .question {
-      margin: 0;
-      font-size: var(--fs-lg);
-    }
-    .see-all {
-      min-height: var(--tap);
-      font-family: var(--font-note);
-    }
     /* the levels: compact cards that end where their text ends, never a screen-high card */
     :host app-choice ::ng-deep .few[data-n] .cards {
       min-height: 0;
@@ -169,6 +187,19 @@ const ALL_AS_CARD_UP_TO = 3;
     /* more than 4: two columns on phones too, so a level fits without scrolling */
     :host app-choice ::ng-deep .plain:not(.few) .cards {
       grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr));
+      /* big cards that use the room: on phones four rows share what the screen leaves */
+      grid-auto-rows: minmax(clamp(5rem, calc((100dvh - 28rem) / 4), 8rem), auto);
+    }
+    :host app-choice ::ng-deep .plain:not(.few) .pick {
+      height: 100%;
+    }
+    :host app-choice ::ng-deep .plain:not(.few) .choice-card .name {
+      font-size: var(--fs-lg);
+    }
+    @media (min-width: 45rem) {
+      :host app-choice ::ng-deep .plain:not(.few) .cards {
+        grid-auto-rows: minmax(7.5rem, auto);
+      }
     }
   `,
 })
@@ -236,15 +267,14 @@ export class ItemBrowser<T extends Entry = Entry> {
   });
 
   /**
-   * "Ver todo" beside the question instead of as one more card when the level has many options
-   * (the cards stay a short grid without a search box); with 2 or 3 it is a card ("Ambas").
+   * With many options there is no "Ver todo" card (the level stays a short grid); with 2 or 3 it
+   * is one more card ("Ambas").
    */
   protected readonly allAside = computed(() => {
     const { node, all } = this.here();
     if (all || !node.children || node.children.length <= ALL_AS_CARD_UP_TO) return null;
     return { name: this.allName(node), n: node.ids.length };
   });
-  protected readonly allId = ALL;
 
   protected readonly list = computed(() => {
     const byId = new Map(this.entries().map((e) => [e.id, e]));
