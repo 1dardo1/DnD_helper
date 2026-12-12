@@ -55,8 +55,10 @@ describe('ItemBrowser (shop, real items)', () => {
 
   it('goes down Armas › Cuerpo a cuerpo › Armas marciales to the list, and back up', () => {
     const f = mount();
-    expect(el(f).querySelector('.question')?.textContent).toContain('¿Qué clase de objeto?');
     expect(text(f, 'app-choice .name')).toContain('Objetos mágicos');
+    // no heading and no root breadcrumb at the top: just the categories
+    expect(el(f).querySelector('.question')).toBeNull();
+    expect(el(f).querySelector('.trail li')).toBeNull();
     expect(el(f).querySelector('.back')?.textContent).toContain('Salir');
 
     tap(f, 'Armas');
@@ -74,23 +76,18 @@ describe('ItemBrowser (shop, real items)', () => {
     expect(el(f).querySelector('app-picker')).toBeTruthy();
 
     back(f);
-    expect(el(f).querySelector('.question')?.textContent).toContain('¿Sencillas o marciales?');
+    expect(text(f, 'app-choice .name')).toEqual(['Armas sencillas', 'Armas marciales', 'Ambas']);
     // the breadcrumb jumps to the top
     (el(f).querySelector('.crumb') as HTMLButtonElement).click();
     f.detectChanges();
-    expect(el(f).querySelector('.question')?.textContent).toContain('¿Qué clase de objeto?');
+    expect(text(f, 'app-choice .name')).toContain('Objetos mágicos');
     back(f);
     expect(f.componentInstance.exits).toBe(1);
   });
 
-  it('offers "see all" beside the question when a level has many options', () => {
+  it('has no "see all" button over a level with many options', () => {
     const f = mount();
-    const all = el(f).querySelector('.see-all') as HTMLButtonElement;
-    expect(all.textContent).toContain(`Ver todo (${shop.length})`);
-    all.click();
-    f.detectChanges();
-    expect(el(f).querySelector('app-picker')).toBeTruthy();
-    back(f);
-    expect(el(f).querySelector('.question')).toBeTruthy();
+    expect(el(f).querySelector('.see-all')).toBeNull();
+    expect(text(f, 'app-choice .name')).not.toContain('Ver todo');
   });
 });
