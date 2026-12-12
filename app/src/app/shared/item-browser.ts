@@ -187,6 +187,19 @@ const ALL_AS_CARD_UP_TO = 3;
     /* more than 4: two columns on phones too, so a level fits without scrolling */
     :host app-choice ::ng-deep .plain:not(.few) .cards {
       grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr));
+      /* big cards that use the room: on phones four rows share what the screen leaves */
+      grid-auto-rows: minmax(clamp(5rem, calc((100dvh - 28rem) / 4), 8rem), auto);
+    }
+    :host app-choice ::ng-deep .plain:not(.few) .pick {
+      height: 100%;
+    }
+    :host app-choice ::ng-deep .plain:not(.few) .choice-card .name {
+      font-size: var(--fs-lg);
+    }
+    @media (min-width: 45rem) {
+      :host app-choice ::ng-deep .plain:not(.few) .cards {
+        grid-auto-rows: minmax(7.5rem, auto);
+      }
     }
   `,
 })
