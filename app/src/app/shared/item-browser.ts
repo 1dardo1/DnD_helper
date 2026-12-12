@@ -42,9 +42,9 @@ const ALL_AS_CARD_UP_TO = 3;
   imports: [NgTemplateOutlet, TranslatePipe, Picker, Choice, EntryCard],
   template: `
     <nav class="trail" [attr.aria-label]="'itemBrowser.trail' | t">
-      <button type="button" class="back" (click)="up()">
-        ← {{ atTop() ? exitLabel() : ('itemBrowser.back' | t) }}
-      </button>
+      @if (!atTop()) {
+        <button type="button" class="back" (click)="up()">← {{ 'itemBrowser.back' | t }}</button>
+      }
       @if (trail().length > 1) {
         <ol>
           @for (n of trail(); track $index; let last = $last) {
@@ -81,6 +81,26 @@ const ALL_AS_CARD_UP_TO = 3;
         </ng-template>
       </app-picker>
     }
+    @if (atTop()) {
+      <button
+        type="button"
+        class="exit"
+        (click)="exit.emit()"
+        [attr.aria-label]="exitLabel()"
+        [attr.title]="exitLabel()"
+      >
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+          <path
+            d="M9 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4M16 8l4 4-4 4M20 12H9"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </button>
+    }
   `,
   styles: `
     :host {
@@ -93,6 +113,25 @@ const ALL_AS_CARD_UP_TO = 3;
       flex-wrap: wrap;
       align-items: center;
       gap: var(--space-2) var(--space-3);
+    }
+    /* leaving the shop: a small icon at the bottom right */
+    .exit {
+      position: fixed;
+      right: var(--space-4);
+      bottom: 4.6rem;
+      z-index: 5;
+      display: inline-grid;
+      place-items: center;
+      width: var(--tap);
+      min-height: var(--tap);
+      padding: 0;
+      border-radius: 50%;
+      background: var(--card);
+      box-shadow: var(--shadow, 0 2px 6px #0004);
+
+      @media (max-width: 44.99rem) {
+        bottom: calc(8.8rem + env(safe-area-inset-bottom));
+      }
     }
     .back {
       min-height: var(--tap);

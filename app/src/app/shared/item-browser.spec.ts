@@ -59,7 +59,8 @@ describe('ItemBrowser (shop, real items)', () => {
     // no heading and no root breadcrumb at the top: just the categories
     expect(el(f).querySelector('.question')).toBeNull();
     expect(el(f).querySelector('.trail li')).toBeNull();
-    expect(el(f).querySelector('.back')?.textContent).toContain('Salir');
+    expect(el(f).querySelector('.back')).toBeNull();
+    expect(el(f).querySelector('.exit')?.getAttribute('aria-label')).toBe('Salir');
 
     tap(f, 'Armas');
     // two or three options: "see all" is one more card
@@ -81,7 +82,7 @@ describe('ItemBrowser (shop, real items)', () => {
     (el(f).querySelector('.crumb') as HTMLButtonElement).click();
     f.detectChanges();
     expect(text(f, 'app-choice .name')).toContain('Objetos mágicos');
-    back(f);
+    (el(f).querySelector('.exit') as HTMLButtonElement).click();
     expect(f.componentInstance.exits).toBe(1);
   });
 
