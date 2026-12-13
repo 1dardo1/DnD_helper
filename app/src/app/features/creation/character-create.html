@@ -836,13 +836,29 @@
                 {{ 'create.equip.goldLeft' | t }}
                 <strong>{{ coins(goldLeft()) }}</strong>
               </p>
-              <button
-                type="button"
-                (click)="shopOpen.set(!shopOpen())"
-                [attr.aria-expanded]="shopOpen()"
-              >
-                {{ (shopOpen() ? 'create.equip.closeShop' : 'create.equip.openShop') | t }}
-              </button>
+              @if (shopOpen()) {
+                <div class="afford" role="group" [attr.aria-label]="'create.equip.afford' | t">
+                  @for (a of affordModes; track a) {
+                    @if (a !== 'all') {
+                      <button
+                        type="button"
+                        [class.on]="shopAfford() === a"
+                        [attr.aria-pressed]="shopAfford() === a"
+                        (click)="shopAfford.set(shopAfford() === a ? 'all' : a)"
+                      >
+                        {{
+                          'create.equip.afford.' + a
+                            | t: { gold: coins(a === 'start' ? startGold() : goldLeft()) }
+                        }}
+                      </button>
+                    }
+                  }
+                </div>
+              } @else {
+                <button type="button" (click)="shopOpen.set(true)">
+                  {{ 'create.equip.openShop' | t }}
+                </button>
+              }
             </section>
             @if (bought().length) {
               <ul class="basket" [attr.aria-label]="'create.equip.bought' | t">
@@ -891,23 +907,6 @@
             }
             @if (shopOpen()) {
               <section class="shop">
-                <p class="hint">{{ 'create.equip.shopHint' | t }}</p>
-                <div class="afford" role="radiogroup" [attr.aria-label]="'create.equip.afford' | t">
-                  @for (a of affordModes; track a) {
-                    <button
-                      type="button"
-                      role="radio"
-                      [class.on]="shopAfford() === a"
-                      [attr.aria-checked]="shopAfford() === a"
-                      (click)="shopAfford.set(a)"
-                    >
-                      {{
-                        'create.equip.afford.' + a
-                          | t: { gold: coins(a === 'start' ? startGold() : goldLeft()) }
-                      }}
-                    </button>
-                  }
-                </div>
                 @if (buying(); as p) {
                   <div
                     class="buying"
