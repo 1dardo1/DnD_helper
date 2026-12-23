@@ -3,7 +3,7 @@
   "id": "trk-a0-a0-tuercas-1798028929061",
   "name": "TRK-A0 \"A0\" /\"Tuercas\"",
   "dataVersion": "2026-11-16T10:37:19+00:00",
-  "updatedAt": "2026-12-23T17:15:37.251Z",
+  "updatedAt": "2026-12-23T17:30:31.415Z",
   "updatedBy": "Tablet Diego ",
   "species": {
     "id": "warforged",
@@ -280,6 +280,15 @@
       "source": "replicate",
       "planId": "common:armor-of-gleaming",
       "baseId": "plate-armor"
+    },
+    {
+      "id": "replicated-goggles-of-night",
+      "itemId": "goggles-of-night",
+      "name": "Goggles of Night",
+      "qty": 1,
+      "equipped": false,
+      "source": "replicate",
+      "planId": "magic-item-plan/goggles-of-night"
     }
   ],
   "state": {
@@ -322,6 +331,12 @@
         "itemId": "armor-of-gleaming",
         "inventoryId": "replicated-armor-of-gleaming",
         "createdAt": "2026-12-23T15:01:06.823Z"
+      },
+      {
+        "planId": "magic-item-plan/goggles-of-night",
+        "itemId": "goggles-of-night",
+        "inventoryId": "replicated-goggles-of-night",
+        "createdAt": "2026-12-23T17:30:31.406Z"
       }
     ]
   },
