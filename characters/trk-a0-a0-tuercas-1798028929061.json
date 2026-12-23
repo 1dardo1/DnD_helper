@@ -3,7 +3,7 @@
   "id": "trk-a0-a0-tuercas-1798028929061",
   "name": "TRK-A0 \"A0\" /\"Tuercas\"",
   "dataVersion": "2026-11-16T10:37:19+00:00",
-  "updatedAt": "2026-12-23T18:17:25.459Z",
+  "updatedAt": "2026-12-23T18:18:36.627Z",
   "updatedBy": "Tablet Diego ",
   "species": {
     "id": "warforged",
@@ -59,7 +59,7 @@
     "options": [
       "common:armor-of-gleaming",
       "magic-item-plan/goggles-of-night",
-      "magic-item-plan/returning-weapon",
+      "common:orb-of-gonging",
       "magic-item-plan/wand-of-magic-detection"
     ],
     "spells": [
