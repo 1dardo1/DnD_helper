@@ -1,0 +1,45 @@
+{
+  "id": "custom-constructo-gm-vknkh7",
+  "type": "background",
+  "name": "Constructo GM",
+  "edition": "2024",
+  "source": null,
+  "description": "Para criaturas",
+  "url": "",
+  "abilityScores": [
+    "STR",
+    "CON",
+    "INT"
+  ],
+  "feat": "Arcane Safeguard",
+  "featId": "arcane-safeguard",
+  "skills": [
+    "arcana",
+    "investigation"
+  ],
+  "tools": "Tinker's Tools",
+  "equipment": "Choose A or B: (A) Tinker's Tools, Crowbar, Bullseye Lantern, Burglar's Pack, 10 GP; or (B) 50 GP",
+  "custom": true,
+  "dmApproved": false,
+  "createdAt": "2026-12-23T13:30:06.295Z",
+  "updatedAt": "2026-12-23T13:30:06.295Z",
+  "updatedBy": "MacIntel",
+  "equipmentDraft": {
+    "items": [
+      {
+        "itemId": "crowbar",
+        "qty": 1
+      },
+      {
+        "itemId": "lantern-bullseye",
+        "qty": 1
+      },
+      {
+        "itemId": "burglars-pack",
+        "qty": 1
+      }
+    ],
+    "gold": 10,
+    "includeTool": true
+  }
+}
