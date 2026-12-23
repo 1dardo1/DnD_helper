@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "id": "kassasdin-1793879600138",
   "name": "Kassasdin",
-  "dataVersion": "2026-10-30T17:28:19+00:00",
-  "updatedAt": "2026-12-23T17:03:47.347Z",
+  "dataVersion": "2026-11-16T10:37:19+00:00",
+  "updatedAt": "2026-12-23T17:09:23.159Z",
   "updatedBy": "Linux x86_64",
   "species": {
     "id": "human",
@@ -26,6 +26,11 @@
         null,
         null,
         null
+      ],
+      "hpMethod": [
+        null,
+        "average",
+        "average"
       ]
     }
   ],
@@ -46,17 +51,19 @@
       "survival",
       "animal-handling"
     ],
-    "expertise": [],
+    "expertise": [
+      "survival"
+    ],
     "saves": [],
     "feats": [],
     "featSlots": [
       {
-        "slot": "ranger:2",
-        "featId": "blessed-warrior"
-      },
-      {
         "slot": "species",
         "featId": "portal-jumper"
+      },
+      {
+        "slot": "ranger:2",
+        "featId": "arcane-warrior"
       }
     ],
     "abilityIncreases": [],
@@ -117,8 +124,24 @@
     "featChoices": {
       "species": {
         "resistance": "Psychic"
+      },
+      "ranger:2": {
+        "ability": "WIS",
+        "cantrips": [
+          "frostbite",
+          "fire-bolt"
+        ]
       }
-    }
+    },
+    "traitPicks": {
+      "human:skillful#skill": [
+        "athletics"
+      ]
+    },
+    "weaponMasteries": [
+      "longsword",
+      "shotgun"
+    ]
   },
   "equipped": {
     "armorId": null,
