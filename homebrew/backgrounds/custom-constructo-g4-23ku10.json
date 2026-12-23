@@ -1,0 +1,45 @@
+{
+  "id": "custom-constructo-g4-23ku10",
+  "type": "background",
+  "name": "Constructo G4",
+  "edition": "2024",
+  "source": null,
+  "description": "Máquina absorbe magia",
+  "url": "",
+  "abilityScores": [
+    "STR",
+    "CON",
+    "INT"
+  ],
+  "feat": "Arcane Safeguard",
+  "featId": "arcane-safeguard",
+  "skills": [
+    "history",
+    "investigation"
+  ],
+  "tools": "Smith's Tools",
+  "equipment": "Choose A or B: (A) Smith's Tools, Tinker's Tools, Dungeoneer's Pack, Thieves' Tools, 10 GP; or (B) 50 GP",
+  "custom": true,
+  "dmApproved": false,
+  "createdAt": "2026-12-23T14:17:30.350Z",
+  "updatedAt": "2026-12-23T14:17:30.350Z",
+  "updatedBy": "MacIntel",
+  "equipmentDraft": {
+    "items": [
+      {
+        "itemId": "tinkers-tools",
+        "qty": 1
+      },
+      {
+        "itemId": "dungeoneers-pack",
+        "qty": 1
+      },
+      {
+        "itemId": "thieves-tools",
+        "qty": 1
+      }
+    ],
+    "gold": 10,
+    "includeTool": true
+  }
+}
