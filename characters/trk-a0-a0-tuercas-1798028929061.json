@@ -3,7 +3,7 @@
   "id": "trk-a0-a0-tuercas-1798028929061",
   "name": "TRK-A0 \"A0\" /\"Tuercas\"",
   "dataVersion": "2026-11-16T10:37:19+00:00",
-  "updatedAt": "2026-12-23T17:04:41.374Z",
+  "updatedAt": "2026-12-23T17:15:37.251Z",
   "updatedBy": "Tablet Diego ",
   "species": {
     "id": "warforged",
@@ -58,7 +58,9 @@
     "abilityIncreases": [],
     "options": [
       "common:armor-of-gleaming",
-      "magic-item-plan/goggles-of-night"
+      "magic-item-plan/goggles-of-night",
+      "magic-item-plan/returning-weapon",
+      "magic-item-plan/wand-of-magic-detection"
     ],
     "spells": [
       "booming-blade",
@@ -270,15 +272,6 @@
       "equipped": true
     },
     {
-      "id": "replicated-goggles-of-night",
-      "itemId": "goggles-of-night",
-      "name": "Goggles of Night",
-      "qty": 1,
-      "equipped": false,
-      "source": "replicate",
-      "planId": "magic-item-plan/goggles-of-night"
-    },
-    {
       "id": "replicated-armor-of-gleaming",
       "itemId": "armor-of-gleaming",
       "name": "Armor of Gleaming",
@@ -319,23 +312,17 @@
     "conditions": [],
     "exhaustion": 0,
     "spellSwap": {},
+    "combatFavorites": [
+      "feature:subclass:artificer/armorer-ua:arcane-armor/second-skin@bonus",
+      "feature:subclass:artificer/armorer-ua:armor-model/giant-stature@bonus"
+    ],
     "replicated": [
-      {
-        "planId": "magic-item-plan/goggles-of-night",
-        "itemId": "goggles-of-night",
-        "inventoryId": "replicated-goggles-of-night",
-        "createdAt": "2026-12-23T15:00:40.894Z"
-      },
       {
         "planId": "common:armor-of-gleaming",
         "itemId": "armor-of-gleaming",
         "inventoryId": "replicated-armor-of-gleaming",
         "createdAt": "2026-12-23T15:01:06.823Z"
       }
-    ],
-    "combatFavorites": [
-      "feature:subclass:artificer/armorer-ua:arcane-armor/second-skin@bonus",
-      "feature:subclass:artificer/armorer-ua:armor-model/giant-stature@bonus"
     ]
   },
   "notes": "",
