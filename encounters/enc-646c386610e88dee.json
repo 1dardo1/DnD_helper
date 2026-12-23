@@ -1,0 +1,13 @@
+{
+  "app": "dnd-helper",
+  "kind": "encounter",
+  "version": 1,
+  "id": "enc-646c386610e88dee",
+  "updatedAt": "2026-12-02T07:25:32.051Z",
+  "enc": {
+    "iterations": 600000,
+    "salt": "btu+N68NZNjmQbIG3lsVTA==",
+    "iv": "TaD98fGk8SN2MUeg",
+    "data": "BhVVYf+WvVR6uvGgAa4NMJmxo2nTDW30tPKFNByR5af68A+IcZvvv2HmQzkw3eY1Epo1Kwdm2gbYG2ow+iwVvRSrDC+df4H5Pju4JzrhN3PJdW5FEIH5d148a/+v6MIa05UlfSOpQff1GurtV1k5qqefnladeR7Rf7+AHfSz+WgB0BVtB7bb9avV4jCnngTPuuN3qaVC7eS7NfdGsFx54SB28kTvxvfqINM5M9ip3hoNu8sygYukz4LqiAGbWchfMTFp6dw1K1P1SQjrN49Doq72Dtv5n5KB6pT2ARSZWoSOLob1XKEBa71iSMSAFAPNUYsWpdvpjvbO98G1FuO9+Eqy27Q1r759hGUxZ66JoBcuyujh9v2apaRW1vJ9yuqb1hS4drR8AfvFd5Htg7JQMvWX67o="
+  }
+}
