@@ -3,7 +3,7 @@
   "id": "trk-a0-a0-tuercas-1798028929061",
   "name": "TRK-A0 \"A0\" /\"Tuercas\"",
   "dataVersion": "2026-11-16T10:37:19+00:00",
-  "updatedAt": "2026-12-23T18:11:20.207Z",
+  "updatedAt": "2026-12-23T18:17:25.459Z",
   "updatedBy": "Tablet Diego ",
   "species": {
     "id": "warforged",
@@ -354,7 +354,7 @@
       }
     ]
   },
-  "notes": "",
+  "notes": "Sala acristalada. Hay una tablet en un cajón. No tiene energía.",
   "money": {
     "pp": 0,
     "gp": 0,
