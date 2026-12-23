@@ -3,7 +3,7 @@
   "id": "trk-a0-a0-tuercas-1798028929061",
   "name": "TRK-A0 \"A0\" /\"Tuercas\"",
   "dataVersion": "2026-11-16T10:37:19+00:00",
-  "updatedAt": "2026-12-23T18:08:10.352Z",
+  "updatedAt": "2026-12-23T18:11:20.207Z",
   "updatedBy": "Tablet Diego ",
   "species": {
     "id": "warforged",
@@ -293,6 +293,13 @@
     {
       "id": "lantern-hooded",
       "itemId": "lantern-hooded",
+      "name": "",
+      "qty": 1,
+      "equipped": false
+    },
+    {
+      "id": "crowbar",
+      "itemId": "crowbar",
       "name": "",
       "qty": 1,
       "equipped": false
