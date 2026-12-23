@@ -1,0 +1,32 @@
+{
+  "id": "custom-tirador-de-kyudo-1z80i4",
+  "type": "background",
+  "name": "Tirador de kyudo",
+  "edition": "2024",
+  "source": null,
+  "description": "Has dedicado tu vida al entrenamiento de kyudo en un templo",
+  "url": "",
+  "abilityScores": [
+    "DEX",
+    "INT",
+    "WIS"
+  ],
+  "feat": "Familiar Friend",
+  "featId": "familiar-friend",
+  "skills": [
+    "perception",
+    "stealth"
+  ],
+  "tools": "Carpenter's Tools",
+  "equipment": "Choose A or B: (A) Carpenter's Tools; or (B) 50 GP",
+  "custom": true,
+  "dmApproved": false,
+  "createdAt": "2026-12-02T11:53:12.939Z",
+  "updatedAt": "2026-12-02T11:53:12.939Z",
+  "updatedBy": "Linux armv81",
+  "equipmentDraft": {
+    "items": [],
+    "gold": 0,
+    "includeTool": true
+  }
+}
