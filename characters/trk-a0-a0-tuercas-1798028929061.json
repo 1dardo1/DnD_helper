@@ -3,7 +3,7 @@
   "id": "trk-a0-a0-tuercas-1798028929061",
   "name": "TRK-A0 \"A0\" /\"Tuercas\"",
   "dataVersion": "2026-11-16T10:37:19+00:00",
-  "updatedAt": "2026-12-23T18:57:53.493Z",
+  "updatedAt": "2026-12-23T19:35:25.556Z",
   "updatedBy": "Tablet Diego ",
   "species": {
     "id": "warforged",
@@ -155,7 +155,7 @@
       "id": "candle",
       "itemId": "candle",
       "name": "",
-      "qty": 10,
+      "qty": 9,
       "equipped": false
     },
     {
