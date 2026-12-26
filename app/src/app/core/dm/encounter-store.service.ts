@@ -302,7 +302,7 @@ export class EncounterStore {
   async push(source: DataSource): Promise<Omit<EncounterSyncResult, 'downloaded'>> {
     await this.load();
     const result = { uploaded: 0, deleted: 0, waiting: 0 };
-    if (!source.canWrite) return result;
+    if (!source.canWrite || this.records().every((r) => r.status === 'synced')) return result;
     const inRepo = new Map(
       (await source.listJson(ENCOUNTERS_DIR)).map((f) => [encounterIdOf(f.path), f.sha]),
     );

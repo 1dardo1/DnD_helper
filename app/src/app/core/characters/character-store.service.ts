@@ -1,10 +1,22 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 
-import { ConflictError, DataSource, DataSourceError } from '../data/data-source';
+import {
+  ConflictError,
+  DataSource,
+  DataSourceError,
+  RateLimitError,
+  RepoFile,
+  toJsonText,
+} from '../data/data-source';
+import { gitBlobSha } from '../data/git-sha';
 import { Character, CharacterRecord, normalizeCharacter } from '../models/character';
+import { isSealedCharacterFile } from '../organize/folder-lock';
 import { FolderLockService } from '../organize/folder-lock.service';
 import { SettingsService } from '../settings/settings.service';
 import { LocalDb } from '../storage/local-db';
+
+const READS_AT_ONCE = 8;
+const UNREADABLE_KEY = 'dnd-helper.unreadableCharacters';
 
 export interface SyncResult {
   added: number;
@@ -19,7 +31,7 @@ export interface SyncResult {
  *
  * Every save goes to the device first (works offline) as 'local'. pull() brings repo changes here,
  * push() sends local changes to the repo, one commit per character:
- *   local → (commit) → sent → (read back, same sha) → synced
+ *   local → (commit accepted by GitHub) → synced
  * If the repo changed meanwhile, the commit is refused and the character becomes 'conflict',
  * keeping both versions until the user picks one. Nothing is ever overwritten silently.
  *
@@ -81,7 +93,8 @@ export class CharacterStore {
       // a conflict stays a conflict until the user resolves it
       status: previous?.status === 'conflict' ? 'conflict' : 'local',
       baseSha: previous?.baseSha ?? null,
-      sentSha: null,
+      // a commit whose answer never came may still be found in the repo
+      sentSha: previous?.sentSha ?? null,
       remote: previous?.remote ?? null,
     };
     await this.write(record);
@@ -158,156 +171,213 @@ export class CharacterStore {
 
   // -- sync -------------------------------------------------------------------------
 
-  /** Download: new and changed repo characters, confirmations, and conflicts. Never deletes. */
+  /**
+   * Download: new and changed repo characters, confirmations, and conflicts. Never deletes.
+   * Several files at a time; one that can't be read doesn't stop the others (the first error is
+   * thrown at the end).
+   */
   async pull(source: DataSource): Promise<SyncResult> {
     await this.load();
+    await this.locks.ready();
     const result = emptyResult();
-    for (const file of await source.listJson('characters')) {
+    const files = await source.listJson('characters');
+    const unreadable = loadUnreadable();
+    const toRead: RepoFile[] = [];
+    for (const file of files) {
       const id = idOf(file.path);
-      const local = this.records().find((r) => r.character.id === id);
-      if (local && (local.baseSha === file.sha || local.status === 'conflict')) continue;
-      if (local?.status === 'pending-delete') continue;
-      if (local?.status === 'sent' && local.sentSha === file.sha) {
-        await this.confirm(local, file.sha);
+      const local = this.find(id);
+      if (!needsRead(local, file.sha)) continue;
+      if (local?.sentSha === file.sha) {
+        await this.confirm(id, file.sha);
         continue;
       }
-      const remoteFile = await source.readJsonWithSha<unknown>(file.path);
-      const remote = remoteFile ? await this.decode(remoteFile.content) : null;
-      // an encrypted character whose folder isn't open here: read it once it is
-      if (!remoteFile || !remote || remote === 'locked') continue;
-      if (!local) {
-        result.added++;
-        await this.write({
-          character: remote,
-          status: 'synced',
-          baseSha: remoteFile.sha,
-          sentSha: null,
-          remote: null,
-        });
-      } else if (local.status === 'synced') {
-        result.updated++;
-        await this.write({ ...local, character: remote, baseSha: remoteFile.sha });
-      } else {
-        result.conflicts++;
-        await this.write({
-          ...local,
-          status: 'conflict',
-          remote,
-          baseSha: remoteFile.sha,
-          sentSha: null,
-        });
-      }
+      // encrypted with a key this device doesn't have: read it again only if that changes
+      const seen = unreadable.get(id);
+      if (seen?.sha === file.sha && !this.locks.hasKey(seen.lock)) continue;
+      toRead.push(file);
     }
+
+    let failed: unknown;
+    await inParallel(toRead, READS_AT_ONCE, async (file) => {
+      if (failed instanceof RateLimitError) return;
+      const id = idOf(file.path);
+      try {
+        const remoteFile = await source.readJsonWithSha<unknown>(file.path);
+        const remote = remoteFile ? await this.decode(remoteFile.content) : null;
+        if (remoteFile && remote === 'locked' && isSealedCharacterFile(remoteFile.content))
+          unreadable.set(id, { sha: remoteFile.sha, lock: remoteFile.content.lock });
+        else unreadable.delete(id);
+        if (!remoteFile || !remote || remote === 'locked') return;
+        await this.merge(id, remote, remoteFile.sha, result);
+      } catch (e) {
+        // SyntaxError: a file that isn't JSON; the rest must still arrive
+        if (!(e instanceof SyntaxError)) failed ??= e;
+      }
+    });
+    const inRepo = new Set(files.map((f) => idOf(f.path)));
+    for (const id of unreadable.keys()) if (!inRepo.has(id)) unreadable.delete(id);
+    if (toRead.length) saveUnreadable(unreadable);
+    if (failed) throw failed;
     return result;
   }
 
+  /** A repo version just read, against what is here now (it may have changed while reading). */
+  private async merge(
+    id: string,
+    remote: Character,
+    sha: string,
+    result: SyncResult,
+  ): Promise<void> {
+    const local = this.find(id);
+    if (!needsRead(local, sha)) return;
+    if (!local) {
+      result.added++;
+    } else if (local.status === 'synced') {
+      result.updated++;
+    } else {
+      result.conflicts++;
+      await this.write({ ...local, status: 'conflict', remote, baseSha: sha, sentSha: null });
+      return;
+    }
+    await this.write({
+      character: remote,
+      status: 'synced',
+      baseSha: sha,
+      sentSha: null,
+      remote: null,
+    });
+  }
+
   /**
-   * Upload: one commit per character with local changes, then reads it back to confirm.
-   * Network problems leave the character as it was, to retry on the next sync.
+   * Upload: one commit per character with local changes. GitHub's answer to the commit confirms it.
+   * Problems leave the character as it was, to retry on the next sync: the rest are still sent and
+   * the first error is thrown at the end.
    */
   async push(source: DataSource): Promise<SyncResult> {
     await this.load();
     const result = emptyResult();
     if (!source.canWrite) return result;
+    const changed = this.records().filter((r) => r.status !== 'synced' && r.status !== 'conflict');
+    if (!changed.length) return result;
     const inRepo = new Map((await source.listJson('characters')).map((f) => [idOf(f.path), f]));
-    for (const r of [...this.records()]) {
-      const path = pathOf(r.character.id);
-      const repoSha = inRepo.get(r.character.id)?.sha ?? null;
+    let failed: unknown;
+    for (const { character } of changed) {
+      const id = character.id;
+      const repoSha = inRepo.get(id)?.sha ?? null;
       try {
-        if (r.status === 'sent') {
-          // A commit sent earlier and never confirmed (e.g. the app was closed).
-          if (repoSha && repoSha === r.sentSha) {
-            await this.confirm(r, repoSha);
-            continue;
-          }
-          if (repoSha !== r.baseSha) {
-            result.conflicts += await this.markConflict(source, r);
-            continue;
-          }
-          // the commit never made it: send it again below
-        }
-        if (r.status === 'local' || r.status === 'sent') {
-          const content = await this.locks.encode(r.character);
-          // in a protected folder that isn't open now: it waits until it is
-          if (content === null) continue;
-          const message = this.locks.isProtected(r.character.folder)
-            ? `Personaje: guardar personaje protegido desde ${r.character.updatedBy}`
-            : `Personaje: guardar "${r.character.name}" desde ${r.character.updatedBy}`;
-          const written = await source.writeJson(path, content, r.baseSha, message);
-          const edited = this.editedSince(r);
-          if (edited) {
-            // saved again while the commit was on its way: that edit goes in the next commit
-            await this.write({ ...edited, baseSha: written.sha, sentSha: null });
-            result.uploaded++;
-            continue;
-          }
-          const sent: CharacterRecord = { ...r, status: 'sent', sentSha: written.sha };
-          await this.write(sent);
-          await this.verify(source, sent);
-          result.uploaded++;
-        } else if (r.status === 'pending-delete') {
-          if (!repoSha) {
-            await this.forget(r.character.id);
-          } else if (repoSha !== r.baseSha) {
-            // Changed elsewhere after this device deleted it: keep the other version, don't lose it.
-            await this.restoreFromRepo(source, r);
-          } else {
-            const message = this.locks.isProtected(r.character.folder)
-              ? 'Personaje: borrar personaje protegido'
-              : `Personaje: borrar "${r.character.name}"`;
-            await source.deleteFile(path, repoSha, message);
-            await this.forget(r.character.id);
-            result.deleted++;
-          }
-        }
+        await this.pushOne(source, id, repoSha, result);
       } catch (e) {
-        if (e instanceof ConflictError) {
-          if (r.status === 'pending-delete') await this.restoreFromRepo(source, r);
-          else result.conflicts += await this.markConflict(source, r);
-        } else if (!(e instanceof DataSourceError)) {
-          throw e;
-        }
-        // DataSourceError (offline, GitHub down...): try again next time
+        if (!(e instanceof DataSourceError)) throw e;
+        failed ??= e;
+        if (e instanceof RateLimitError) break;
       }
     }
+    if (failed) throw failed;
     return result;
+  }
+
+  private async pushOne(
+    source: DataSource,
+    id: string,
+    repoSha: string | null,
+    result: SyncResult,
+  ): Promise<void> {
+    const r = this.find(id);
+    if (!r) return;
+    const path = pathOf(id);
+    if (r.status === 'pending-delete') {
+      if (!repoSha) {
+        await this.forget(id);
+      } else if (repoSha !== r.baseSha) {
+        // Changed elsewhere after this device deleted it: keep the other version, don't lose it.
+        await this.restoreFromRepo(source, r);
+      } else {
+        const message = this.locks.isProtected(r.character.folder)
+          ? 'Personaje: borrar personaje protegido'
+          : `Personaje: borrar "${r.character.name}"`;
+        try {
+          await source.deleteFile(path, repoSha, message);
+          await this.forget(id);
+          result.deleted++;
+        } catch (e) {
+          if (!(e instanceof ConflictError)) throw e;
+          await this.restoreFromRepo(source, r);
+        }
+      }
+      return;
+    }
+    if (r.status !== 'local' && r.status !== 'sent') return;
+    if (repoSha && repoSha === r.sentSha) {
+      // it did arrive, although this device never got the answer
+      await this.confirm(id, repoSha);
+      if (this.find(id)?.status !== 'local') return;
+    }
+    const content = await this.locks.encode(r.character);
+    // in a protected folder that isn't open now: it waits until it is
+    if (content === null) return;
+    const message = this.locks.isProtected(r.character.folder)
+      ? `Personaje: guardar personaje protegido desde ${r.character.updatedBy}`
+      : `Personaje: guardar "${r.character.name}" desde ${r.character.updatedBy}`;
+    // Noted before sending: if the answer gets lost, the repo's version is recognised as this one.
+    const sentSha = await gitBlobSha(toJsonText(content));
+    const current = this.find(id);
+    // changed while it was being encrypted: that change asks for its own sync
+    if (!current || current.character !== r.character || current.status === 'pending-delete')
+      return;
+    const { baseSha } = current;
+    await this.write({ ...current, sentSha });
+    try {
+      const written = await source.writeJson(path, content, baseSha, message);
+      result.uploaded++;
+      const after = this.find(id);
+      if (!after) return;
+      // saved again (or deleted) while the commit was on its way: that goes in the next commit
+      const edited = after.character !== r.character || after.status === 'pending-delete';
+      await this.write({
+        ...after,
+        status: edited ? after.status : 'synced',
+        baseSha: written.sha,
+        sentSha: null,
+        remote: null,
+      });
+    } catch (e) {
+      if (!(e instanceof ConflictError)) throw e;
+      result.conflicts += await this.markConflict(source, id);
+    }
   }
 
   // -- internals ----------------------------------------------------------------------
 
-  /** After a commit: read the file back; 'synced' only when the repo has exactly what was sent. */
-  private async verify(source: DataSource, r: CharacterRecord): Promise<void> {
-    const file = await source
-      .listJson('characters')
-      .then((fs) => fs.find((f) => idOf(f.path) === r.character.id));
-    if (file && file.sha === r.sentSha) await this.confirm(r, file.sha);
+  private find(id: string): CharacterRecord | undefined {
+    return this.records().find((r) => r.character.id === id);
   }
 
-  private async confirm(r: CharacterRecord, sha: string): Promise<void> {
-    const edited = this.editedSince(r);
-    if (edited) {
-      await this.write({ ...edited, baseSha: sha, sentSha: null });
-      return;
-    }
-    await this.write({ ...r, status: 'synced', baseSha: sha, sentSha: null, remote: null });
+  /** The repo has what this device sent: it's synced, unless it was edited again since then. */
+  private async confirm(id: string, sha: string): Promise<void> {
+    const sent = this.find(id);
+    if (!sent) return;
+    const same = sent.status === 'sent' || (await gitBlobSha(toJsonText(sent.character))) === sha;
+    const r = this.find(id);
+    if (!r || r.status === 'conflict') return;
+    const synced = same && r.character === sent.character && r.status !== 'pending-delete';
+    const status = synced ? 'synced' : r.status === 'pending-delete' ? r.status : 'local';
+    await this.write({ ...r, status, baseSha: sha, sentSha: null });
   }
 
-  /** The current record, if the character was saved again after `r` was read (sync is async). */
-  private editedSince(r: CharacterRecord): CharacterRecord | null {
-    const current = this.records().find((x) => x.character.id === r.character.id);
-    return current && current.character !== r.character ? current : null;
-  }
-
-  private async markConflict(source: DataSource, r: CharacterRecord): Promise<number> {
-    const file = await source.readJsonWithSha<unknown>(pathOf(r.character.id));
+  private async markConflict(source: DataSource, id: string): Promise<number> {
+    const file = await source.readJsonWithSha<unknown>(pathOf(id));
     const remote = file ? await this.decode(file.content) : null;
     // the repo copy can't be opened here (its folder's password): leave it for later
     if (remote === 'locked') return 0;
+    const r = this.find(id);
+    if (!r || r.status === 'pending-delete') return 0;
     if (!file || !remote) {
       // the repo copy is gone: what's here is the only version, upload it as new
       await this.write({ ...r, status: 'local', baseSha: null, sentSha: null });
       return 0;
     }
+    // the same version this one starts from: there's nothing to choose, the next sync sends it
+    if (file.sha === r.baseSha) return 0;
     await this.write({ ...r, status: 'conflict', remote, baseSha: file.sha, sentSha: null });
     return 1;
   }
@@ -365,6 +435,43 @@ export class CharacterStore {
       ...rs.filter((r) => r.character.id !== record.character.id),
       record,
     ]);
+  }
+}
+
+/** The repo version isn't the one known here, and it matters. */
+function needsRead(local: CharacterRecord | undefined, sha: string): boolean {
+  if (!local) return true;
+  return local.baseSha !== sha && local.status !== 'conflict' && local.status !== 'pending-delete';
+}
+
+async function inParallel<T>(
+  items: readonly T[],
+  atOnce: number,
+  work: (item: T) => Promise<void>,
+): Promise<void> {
+  let next = 0;
+  const worker = async () => {
+    while (next < items.length) await work(items[next++]);
+  };
+  await Promise.all(Array.from({ length: Math.min(atOnce, items.length) }, worker));
+}
+
+/** Encrypted characters of folders that aren't open here, by id: their version and their lock. */
+type Unreadable = Map<string, { sha: string; lock: string }>;
+
+function loadUnreadable(): Unreadable {
+  try {
+    return new Map(JSON.parse(localStorage.getItem(UNREADABLE_KEY) ?? '[]'));
+  } catch {
+    return new Map();
+  }
+}
+
+function saveUnreadable(u: Unreadable): void {
+  try {
+    localStorage.setItem(UNREADABLE_KEY, JSON.stringify([...u]));
+  } catch {
+    // private mode or full: they'll be read again next time
   }
 }
 

@@ -1,5 +1,6 @@
 import { DestroyRef, Injectable, inject, signal } from '@angular/core';
 
+import { DataSourceError, RateLimitError } from '../data/data-source';
 import { RepositoryService } from '../data/repository.service';
 import { EncounterStore } from '../dm/encounter-store.service';
 import { HomebrewStore } from '../homebrew/homebrew-store.service';
@@ -10,8 +11,10 @@ import { CharacterStore, SyncResult } from './character-store.service';
 const EVERY_MS = 5 * 60 * 1000;
 /** Quiet period after in-game changes before uploading them (one commit per burst of taps). */
 const SOON_MS = 5 * 1000;
+/** After a passing problem (GitHub busy, a dropped connection), try again by itself. */
+const RETRY_MS = 20 * 1000;
 
-export type SyncState = 'idle' | 'syncing' | 'offline' | 'error';
+export type SyncState = 'idle' | 'syncing' | 'offline' | 'limited' | 'error';
 
 /**
  * Decides when characters are synchronised with the repo: when the app opens, when the
@@ -36,6 +39,7 @@ export class SyncService {
   private again = false;
   private started = false;
   private soon: ReturnType<typeof setTimeout> | null = null;
+  private retry: ReturnType<typeof setTimeout> | null = null;
 
   /** Call once (the app shell does). */
   start(destroyRef: DestroyRef): void {
@@ -49,6 +53,7 @@ export class SyncService {
       clearInterval(timer);
       if (this.soon) clearTimeout(this.soon);
       this.soon = null;
+      this.clearRetry();
       this.started = false;
     });
     void this.sync();
@@ -107,6 +112,7 @@ export class SyncService {
   }
 
   private async run(): Promise<void> {
+    this.clearRetry();
     const source = this.repo.source();
     if (!source) return;
     if (!navigator.onLine) {
@@ -117,8 +123,15 @@ export class SyncService {
     try {
       // which folders have a password, before reading their (encrypted) characters
       await this.folderLocks.sync(source);
-      const pulled = await this.store.pull(source);
+      // a file that couldn't be downloaded doesn't keep this device's changes from being sent
+      let pullError: unknown;
+      const pulled = await this.store.pull(source).catch((e: unknown) => {
+        if (!(e instanceof DataSourceError) || e instanceof RateLimitError) throw e;
+        pullError = e;
+        return null;
+      });
       const pushed = await this.store.push(source);
+      if (!pulled) throw pullError;
       this.lastResult.set({
         added: pulled.added,
         updated: pulled.updated,
@@ -131,7 +144,11 @@ export class SyncService {
       this.state.set('idle');
     } catch (e) {
       this.lastError.set((e as Error).message);
-      this.state.set(navigator.onLine ? 'error' : 'offline');
+      if (!navigator.onLine) this.state.set('offline');
+      else this.state.set(e instanceof RateLimitError ? 'limited' : 'error');
+      this.retryLater(e);
+      // GitHub asked to wait: the rest would fail too
+      if (e instanceof RateLimitError) return;
     }
     // Only to GitHub: the files served in development can't be written. Problems stay in
     // EncounterStore.syncError and don't change the characters' state.
@@ -147,5 +164,19 @@ export class SyncService {
         // custom backgrounds stay on the device and are sent on the next round
       }
     }
+  }
+
+  /** At the time GitHub gives, or shortly (not all devices at once). A bad token won't fix itself. */
+  private retryLater(e: unknown): void {
+    if (!this.started || !(e instanceof DataSourceError)) return;
+    let ms = RETRY_MS;
+    if (e instanceof RateLimitError) ms = Math.max(0, e.retryAt - Date.now());
+    else if (e.status && [401, 403, 404].includes(e.status)) return;
+    this.retry = setTimeout(() => void this.sync(), ms + Math.random() * RETRY_MS);
+  }
+
+  private clearRetry(): void {
+    if (this.retry) clearTimeout(this.retry);
+    this.retry = null;
   }
 }

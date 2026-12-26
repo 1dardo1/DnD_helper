@@ -314,6 +314,7 @@ export const en = {
   'conflict.field.notes': 'Notes',
   'sync.syncing': 'Syncing…',
   'sync.offline': 'Offline: changes stay on this device',
+  'sync.limited': 'GitHub asks to wait: it will retry by itself',
   'sync.error': 'Could not sync',
   'sync.pending': '{count} not saved to the cloud',
   'sync.ok': 'Everything saved to the cloud',

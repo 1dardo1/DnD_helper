@@ -1,4 +1,5 @@
-import { ConflictError, DataSourceError } from './data-source';
+import { ConflictError, DataSourceError, RateLimitError, toJsonText } from './data-source';
+import { gitBlobSha } from './git-sha';
 import { GitHubDataSource } from './github-data-source';
 
 const cfg = { token: 'tok', owner: 'me', repo: 'DnD_helper', branch: 'main' };
@@ -51,6 +52,7 @@ describe('GitHubDataSource', () => {
     const bodies: Record<string, string>[] = [];
     let status = 200;
     const ds = new GitHubDataSource(cfg, async (_url, init) => {
+      if (!init!.body) return reply(200, { sha: 'theirs' });
       bodies.push(JSON.parse(String(init!.body)));
       return status === 200
         ? reply(200, { content: { sha: 'new' } })
@@ -68,7 +70,7 @@ describe('GitHubDataSource', () => {
 
     status = 409;
     await expect(
-      ds.writeJson('characters/a.json', { a: 2 }, 'old', 'Save a'),
+      ds.writeJson('characters/a.json', { a: 2 }, 'new', 'Save a'),
     ).rejects.toBeInstanceOf(ConflictError);
   });
 
@@ -78,5 +80,91 @@ describe('GitHubDataSource', () => {
     expect(err).toBeInstanceOf(DataSourceError);
     expect(err.status).toBe(401);
     expect(err.message).toContain('Bad credentials');
+  });
+
+  it('tries again when another device commits another file at the same moment', async () => {
+    let puts = 0;
+    const waits: number[] = [];
+    const ds = new GitHubDataSource(
+      cfg,
+      async (_url, init) => {
+        if (init!.method !== 'PUT') return reply(200, { sha: 'old' }); // our file didn't change
+        return ++puts < 3
+          ? reply(409, { message: 'is at X but expected Y' })
+          : reply(200, { content: { sha: 'new' } });
+      },
+      async (ms) => void waits.push(ms),
+    );
+    expect((await ds.writeJson('characters/a.json', { a: 1 }, 'old', 'm')).sha).toBe('new');
+    expect(puts).toBe(3);
+    expect(waits).toHaveLength(2);
+  });
+
+  it('gives up without calling it a conflict if the branch stays busy', async () => {
+    const ds = new GitHubDataSource(
+      cfg,
+      async (_url, init) =>
+        init!.method ? reply(409, { message: 'busy' }) : reply(200, { sha: 'old' }),
+      async () => undefined,
+    );
+    for (const send of [
+      () => ds.writeJson('characters/a.json', {}, 'old', 'm'),
+      () => ds.deleteFile('characters/a.json', 'old', 'm'),
+    ]) {
+      const e = await send().catch((x: unknown) => x);
+      expect(e).toBeInstanceOf(DataSourceError);
+      expect(e).not.toBeInstanceOf(ConflictError);
+    }
+  });
+
+  it('accepts a refused commit whose content is already in the repo', async () => {
+    const mine = await gitBlobSha(toJsonText({ a: 1 }));
+    const ds = new GitHubDataSource(cfg, async (_url, init) =>
+      init!.method ? reply(409, { message: 'does not match' }) : reply(200, { sha: mine }),
+    );
+    expect((await ds.writeJson('characters/a.json', { a: 1 }, 'old', 'm')).sha).toBe(mine);
+  });
+
+  it('does not download a listing again if it did not change', async () => {
+    const etags: (string | undefined)[] = [];
+    const ds = new GitHubDataSource(cfg, async (_url, init) => {
+      const etag = (init!.headers as Record<string, string>)['If-None-Match'];
+      etags.push(etag);
+      if (etag) return new Response(null, { status: 304 });
+      const items = [{ type: 'file', name: 'a.json', path: 'characters/a.json', sha: '1' }];
+      return new Response(JSON.stringify(items), { status: 200, headers: { ETag: '"v1"' } });
+    });
+    const first = await ds.listJson('characters');
+    expect(await ds.listJson('characters')).toEqual(first);
+    expect(first).toEqual([{ path: 'characters/a.json', sha: '1' }]);
+    expect(etags).toEqual([undefined, '"v1"']);
+  });
+
+  it('sees its own commits even if GitHub still lists the previous version', async () => {
+    let listed = [{ type: 'file', name: 'a.json', path: 'characters/a.json', sha: 'old' }];
+    const ds = new GitHubDataSource(cfg, async (_url, init) =>
+      init!.method ? reply(200, { content: { sha: 'new' } }) : reply(200, listed),
+    );
+    await ds.writeJson('characters/a.json', {}, 'old', 'm');
+    expect(await ds.listJson('characters')).toEqual([{ path: 'characters/a.json', sha: 'new' }]);
+    // someone else's later version is not hidden
+    listed = [{ ...listed[0], sha: 'theirs' }];
+    expect(await ds.listJson('characters')).toEqual([{ path: 'characters/a.json', sha: 'theirs' }]);
+  });
+
+  it('stops asking when the quota runs out, until GitHub says', async () => {
+    let calls = 0;
+    const ds = new GitHubDataSource(cfg, async () => {
+      calls++;
+      return new Response(JSON.stringify({ message: 'API rate limit exceeded' }), {
+        status: 403,
+        headers: { 'Retry-After': '90' },
+      });
+    });
+    const e = await ds.listJson('characters').catch((x) => x);
+    expect(e).toBeInstanceOf(RateLimitError);
+    expect(e.retryAt).toBeGreaterThan(Date.now() + 80_000);
+    await expect(ds.listJson('characters')).rejects.toBeInstanceOf(RateLimitError);
+    expect(calls).toBe(1);
   });
 });
