@@ -281,7 +281,7 @@ export interface Coins {
  * Where a character stands with respect to the repository ("the cloud").
  *
  * local          → only on this device, or changed here since the last save to the repo
- * sent           → commit sent to GitHub, not yet confirmed by reading it back
+ * sent           → commit sent and never confirmed (only in records of older app versions)
  * synced         → the repo file is identical to the local copy
  * conflict       → the repo has a different version than the one this device started from
  * pending-delete → deleted here; the repo file will be removed on the next sync
@@ -294,7 +294,7 @@ export interface CharacterRecord {
   status: SyncStatus;
   /** Git blob sha of the repo version this local copy is based on (null if never in the repo). */
   baseSha: string | null;
-  /** Git blob sha of the content sent in the last commit, while status is 'sent'. */
+  /** Git blob sha of the last content sent, while GitHub hasn't confirmed it. */
   sentSha: string | null;
   /** The repo version, while status is 'conflict'. */
   remote: Character | null;
