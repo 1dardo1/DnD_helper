@@ -86,6 +86,11 @@ export class FolderLockService {
     return !!lock && !this.keys().has(lock.salt);
   }
 
+  /** The key of this lock (its salt) is known here: files encrypted with it can be read. */
+  hasKey(salt: string): boolean {
+    return this.keys().has(salt);
+  }
+
   /** Can this character be shown or edited now? */
   canSee(c: Pick<Character, 'folder'>): boolean {
     return !this.isLocked(c.folder);

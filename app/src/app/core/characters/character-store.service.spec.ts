@@ -339,4 +339,85 @@ describe('CharacterStore', () => {
     expect(restored.status).toBe('synced');
     expect(restored.character.notes).toBe('edited on another device');
   });
+
+  it('reads encrypted characters of closed folders once, not on every sync', async () => {
+    const { store, repo } = setup();
+    const sealed = {
+      app: 'dnd-helper',
+      kind: 'character',
+      version: 1,
+      id: 'secret',
+      updatedAt: '2026-01-01T00:00:00.000Z',
+      lock: 'c2FsdA==',
+      enc: { iv: 'aXY=', data: 'ZGF0YQ==' },
+    };
+    repo.files.set('characters/secret.json', toJsonText(sealed));
+    let reads = 0;
+    const read = repo.readJsonWithSha.bind(repo);
+    repo.readJsonWithSha = async <T>(path: string) => {
+      reads++;
+      return read<T>(path);
+    };
+    await store.pull(asSource(repo));
+    await store.pull(asSource(repo));
+    expect(reads).toBe(1);
+    // a new version is read again
+    repo.files.set('characters/secret.json', toJsonText({ ...sealed, updatedAt: '2026-02-01' }));
+    await store.pull(asSource(repo));
+    expect(reads).toBe(2);
+    expect(store.all()).toEqual([]);
+  });
+
+  it('recognises its own commit when the answer was lost, even if edited since', async () => {
+    for (const editedSince of [false, true]) {
+      TestBed.resetTestingModule();
+      const { store, repo } = setup();
+      const c = { ...newCharacter('Thorin', 'pc'), id: 'thorin' };
+      await store.save(c);
+      const write = repo.writeJson.bind(repo);
+      repo.writeJson = async (...args) => {
+        await write(...args);
+        throw new DataSourceError('network error');
+      };
+      await expect(store.push(asSource(repo))).rejects.toBeInstanceOf(DataSourceError);
+      repo.writeJson = write;
+      if (editedSince) await store.save({ ...c, notes: 'later' });
+      expect(await store.pull(asSource(repo))).toMatchObject({ conflicts: 0 });
+      expect((await store.get('thorin'))!.status).toBe(editedSince ? 'local' : 'synced');
+      await store.push(asSource(repo));
+      expect((await store.get('thorin'))!.status).toBe('synced');
+      expect(repo.commits).toHaveLength(editedSince ? 2 : 1);
+    }
+  });
+
+  it('keeps an edit made while the repo version was being downloaded', async () => {
+    const { store, repo } = setup();
+    const c = { ...newCharacter('Thorin', 'pc'), id: 'thorin' };
+    repo.set(c);
+    await store.pull(asSource(repo));
+    repo.set({ ...c, notes: 'theirs' });
+    const read = repo.readJsonWithSha.bind(repo);
+    repo.readJsonWithSha = async <T>(path: string) => {
+      const file = await read<T>(path);
+      await store.save({ ...c, notes: 'mine' });
+      return file;
+    };
+    await store.pull(asSource(repo));
+    const r = (await store.get('thorin'))!;
+    expect(r.status).toBe('conflict');
+    expect(r.character.notes).toBe('mine');
+    expect(r.remote?.notes).toBe('theirs');
+  });
+
+  it('downloads the rest when one file fails', async () => {
+    const { store, repo } = setup();
+    for (const id of ['a', 'b', 'c']) repo.set({ ...newCharacter(id, 'pc'), id });
+    const read = repo.readJsonWithSha.bind(repo);
+    repo.readJsonWithSha = async <T>(path: string) => {
+      if (path.endsWith('/a.json')) throw new DataSourceError('GitHub 502', 502);
+      return read<T>(path);
+    };
+    await expect(store.pull(asSource(repo))).rejects.toBeInstanceOf(DataSourceError);
+    expect(store.all().map((r) => r.character.id)).toEqual(['b', 'c']);
+  });
 });

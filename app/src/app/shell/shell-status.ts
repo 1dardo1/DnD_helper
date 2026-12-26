@@ -31,6 +31,9 @@ import { AppUpdateService } from '../core/pwa/app-update.service';
           @case ('offline') {
             {{ 'sync.offline' | t }}
           }
+          @case ('limited') {
+            {{ 'sync.limited' | t }}
+          }
           @case ('error') {
             {{ 'sync.error' | t }}
           }
@@ -94,7 +97,12 @@ import { AppUpdateService } from '../core/pwa/app-update.service';
       box-shadow: 0 0 0 1px rgb(0 0 0 / 0.35);
     }
 
-    .state:is([data-state='pending'], [data-state='syncing'], [data-state='offline'])::before {
+    .state:is(
+        [data-state='pending'],
+        [data-state='syncing'],
+        [data-state='offline'],
+        [data-state='limited']
+      )::before {
       background: #f0b860;
     }
 

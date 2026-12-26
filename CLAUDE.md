@@ -108,6 +108,10 @@ defecto. El usuario lo pidió expresamente, así que aquí sí se puede fijar `e
 9. **Extracción completa del scraper**: si alguien lanza `scrape.yml`, regenera `data/`. Todo lo
    que solo esté en el JSON se perdería (ver skill `datos`); revisa el `git diff` del commit de la
    acción antes de dar nada por bueno.
+10. **Varios dispositivos a la vez**: comparten rama y, normalmente, token (cuota de 5000
+   peticiones/h entre todos). GitHub responde 409 también cuando *otro* fichero se guarda en el
+   mismo instante: `GitHubDataSource.commit()` lo distingue de un conflicto real y reintenta. No
+   añadas a la ronda de sincronización lecturas que se repitan sin cambios.
 
 ## Desarrollos que el usuario ha pedido o quedaron a medias
 

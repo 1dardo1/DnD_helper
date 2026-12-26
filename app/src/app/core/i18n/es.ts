@@ -318,6 +318,7 @@ export const es: Record<keyof typeof en, string> = {
   'conflict.field.notes': 'Notas',
   'sync.syncing': 'Sincronizando…',
   'sync.offline': 'Sin conexión: los cambios se quedan en este dispositivo',
+  'sync.limited': 'GitHub pide esperar: se reintentará solo',
   'sync.error': 'No se ha podido sincronizar',
   'sync.pending': '{count} sin guardar en la nube',
   'sync.ok': 'Todo guardado en la nube',

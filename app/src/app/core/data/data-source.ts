@@ -46,6 +46,19 @@ export class ConflictError extends DataSourceError {
   }
 }
 
+/** GitHub asks to wait (request quota used up): nothing will work until `retryAt`. */
+export class RateLimitError extends DataSourceError {
+  constructor(
+    message: string,
+    status: number,
+    /** Epoch milliseconds. */
+    readonly retryAt: number,
+  ) {
+    super(message, status);
+    this.name = 'RateLimitError';
+  }
+}
+
 /** Serialises JSON the same way everywhere, so the same content always gives the same sha. */
 export function toJsonText(content: unknown): string {
   return JSON.stringify(content, null, 2) + '\n';
