@@ -1,144 +1,144 @@
-// Combat tab: a compact strip of numbers, then four columns (actions, bonus actions, reactions,
-// favorites). Phones: one column at a time (tabs + swipe). From 45rem: two by two. From 64rem: the
-// four side by side, each scrolling on its own under the sticky bar.
-
+// Combat tab: what a turn needs. Saving throws, reserves and switches in a few short lines; then
+// the actions, one kind at a time on a phone (a sticky strip under the bar) and all together from
+// 45rem, in two columns that scroll with the page.
 :host {
   display: block;
-  --col-top: calc(var(--sheet-top, 0px) + var(--bar-h, 5rem) + var(--space-2));
+  --strip-top: calc(var(--sheet-top, 0px) + var(--bar-h, 4.5rem));
+}
+
+button,
+summary {
+  touch-action: manipulation;
 }
 
 .head {
-  margin-bottom: var(--space-2);
-}
-
-// the sheet of the Wild Shape form, above the numbers it changes
-.form {
-  margin-bottom: var(--space-2);
-}
-
-// a feature that needs a state that is off (Frenzy without Rage), a spell while raging
-.row.dim {
-  opacity: 0.55;
-}
-
-.tiles {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(5.8rem, 1fr));
-  gap: 0.3rem;
-  margin: 0;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+
+  @media (min-width: 64rem) {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+
+    app-active-states-bar {
+      grid-column: 1 / -1;
+    }
+  }
+}
+
+// the six saving throws in one line; a dot marks the proficient ones
+.saves {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--card);
 
   > div {
-    min-width: 0;
-    padding: 0.2rem 0.4rem;
-    text-align: center;
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-sm);
-  }
-
-  .wide {
-    grid-column: span 2;
-  }
-
-  dt {
-    font-size: var(--fs-xs);
-    color: var(--ink-soft);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  dd {
-    margin: 0;
-    font-family: var(--font-title);
-    font-size: var(--fs-lg);
-    font-weight: 700;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0.2rem 0;
     line-height: 1.15;
 
-    small {
-      font-size: var(--fs-xs);
-      font-weight: 400;
-      color: var(--ink-soft);
+    + div {
+      border-left: 1px solid var(--line);
     }
   }
 
-  .temp {
-    color: var(--accent);
+  small {
+    font-size: var(--fs-xs);
+    color: var(--ink-soft);
   }
 
-  .spent {
-    opacity: 0.5;
-  }
-}
-
-.facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem;
-  margin: 0.35rem 0 0;
-  padding: 0;
-  list-style: none;
-  font-size: var(--fs-sm);
-
-  li {
-    padding: 0.1rem 0.45rem;
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: 999px;
+  strong {
+    font-variant-numeric: lining-nums tabular-nums;
   }
 
-  .cond {
-    border-color: var(--danger);
+  .prof small {
+    font-weight: 700;
+    color: var(--ink);
+
+    &::before {
+      content: '● ';
+      font-size: 0.6em;
+      vertical-align: 0.15em;
+      color: var(--accent);
+    }
   }
 }
 
-// -- column selector (phones) -----------------------------------------------------------------
-
-.col-tabs {
-  position: sticky;
-  // under the bar and the tab strip (the sheet sets --col-stick while they are collapsed)
-  top: calc(
-    var(--sheet-top, 0px) + var(--col-stick, calc(var(--bar-h, 5rem) + var(--tabs-h, 3.4rem)))
-  );
-  transition: top 0.2s ease;
-
-  @media (prefers-reduced-motion: reduce) {
-    transition: none;
-  }
-  z-index: 5;
+.tools {
   display: flex;
-  gap: 0.2rem;
-  margin: 0 calc(-1 * var(--space-2)) var(--space-2);
-  padding: 0.25rem var(--space-2);
-  background: var(--paper);
-  border-bottom: 1px solid var(--line);
+  gap: 0.5rem;
 
-  // name over its count: at 390 px "Adicionales 2" in one line lost the count
   button {
     flex: 1 1 0;
     min-width: 0;
     min-height: var(--tap, 2.75rem);
+    padding: 0.2rem 0.5rem;
+    line-height: 1.1;
+  }
+
+  .insp.on {
+    font-weight: 700;
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+}
+
+// the sheet of the Wild Shape form (its numbers are already in the bar and the saves)
+.form {
+  margin-bottom: var(--space-2);
+
+  > summary {
     display: flex;
-    flex-direction: column;
     align-items: center;
-    justify-content: center;
-    padding: 0.15rem 0.2rem;
+    min-height: var(--tap, 2.75rem);
+    cursor: pointer;
+  }
+}
+
+// -- which kind of action (phones) ------------------------------------------------------------
+
+.segments {
+  position: sticky;
+  top: var(--strip-top);
+  z-index: 5;
+  display: flex;
+  margin: 0 calc(-1 * var(--space-2)) var(--space-2);
+  padding: 0.25rem var(--space-2);
+  background: var(--paper);
+  border-bottom: 1px solid var(--line-strong);
+
+  button {
+    flex: 1 1 auto;
+    min-width: 2.75rem;
+    min-height: var(--tap, 2.75rem);
+    padding: 0.15rem 0.3rem;
     font-size: var(--fs-sm);
     line-height: 1.1;
     white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    border-radius: 0;
+
+    + button {
+      border-left: 0;
+    }
+
+    &:first-child {
+      border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+    }
+
+    &:last-child {
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    }
 
     &.on {
+      font-weight: 700;
       color: var(--paper);
       background: var(--accent);
       border-color: var(--accent);
     }
-  }
-
-  .count {
-    font-size: var(--fs-xs);
-    opacity: 0.8;
   }
 
   @media (min-width: 45rem) {
@@ -146,83 +146,138 @@
   }
 }
 
-// -- columns ----------------------------------------------------------------------------------
+// -- the lists --------------------------------------------------------------------------------
 
 .cols {
   display: grid;
-  gap: var(--space-3);
+  gap: var(--space-3) var(--space-5);
   align-items: start;
+  scroll-margin-top: calc(var(--strip-top) + 3.6rem);
 
   @media (max-width: 44.99rem) {
     min-height: 60vh;
 
+    .col {
+      display: flex;
+      flex-direction: column;
+    }
+
     .col:not(.current) {
       display: none;
     }
+
+    .col-head {
+      order: 1;
+    }
+
+    // the first group needs no title: it is what the list starts with
+    .sec:first-of-type:not([id*='spellsSlot']) h3 {
+      position: absolute;
+      clip-path: inset(50%);
+    }
+
+    // the strip above already says which list this is
+    .col > h2,
+    .col-head h2 {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
   }
 
+  // actions on the left; bonus actions, reactions and the rest on the right
   @media (min-width: 45rem) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto auto auto 1fr;
+
+    .favorites {
+      grid-column: 1 / -1;
+    }
+
+    .col[data-col='action'] {
+      grid-column: 1;
+      grid-row: 1 / span 4;
+    }
+
+    .favorites ~ .col[data-col='action'] {
+      grid-row: 2 / span 3;
+    }
+
+    .col:not([data-col='action'], .favorites) {
+      grid-column: 2;
+    }
   }
 
   @media (min-width: 64rem) {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: var(--space-2);
-
-    .col {
-      position: sticky;
-      top: var(--col-top);
-      max-height: calc(100dvh - var(--col-top) - var(--space-2));
-      overflow-y: auto;
-      overscroll-behavior: contain;
-      scrollbar-width: thin;
-    }
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
   }
 }
 
 .col {
   min-width: 0;
-  padding: 0 0.35rem 0.35rem;
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
 }
 
-.col-head {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.3rem 0;
-  background: var(--card);
-  border-bottom: 1px solid var(--line-strong);
-
-  h2 {
-    flex: 1;
-    margin: 0;
-    font-size: var(--fs-lg);
+.favorites .rows {
+  @media (min-width: 45rem) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: var(--space-5);
   }
 }
 
+h2 {
+  margin: 0;
+  font-size: var(--fs-lg);
+}
+
+.col-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+
+  h2 {
+    flex: 1;
+  }
+
+  @media (min-width: 45rem) {
+    border-bottom: 1px solid var(--line-strong);
+  }
+}
+
+// "?": what an Action, a Bonus Action or a Reaction is
 .def {
   margin: 0;
   padding: 0;
   border: 0;
 
+  // phones: a line of its own at the end of the list
+  .full {
+    display: none;
+  }
+
+  @media (max-width: 44.99rem) {
+    .q {
+      display: none;
+    }
+
+    .full {
+      display: inline;
+    }
+  }
+
   summary {
+    display: grid;
+    place-items: center;
+    min-width: var(--tap, 2.75rem);
+    height: var(--tap, 2.75rem);
     min-height: 0;
     padding: 0;
-    display: inline-grid;
-    place-items: center;
-    width: 1.6rem;
-    height: 1.6rem;
     font-weight: 700;
     list-style: none;
     cursor: pointer;
-    border: 1px solid var(--line-strong);
-    border-radius: 50%;
 
     &::-webkit-details-marker,
     &::before {
@@ -232,7 +287,6 @@
 
   &[open] {
     flex-basis: 100%;
-    padding: 0;
   }
 
   .md {
@@ -240,17 +294,59 @@
   }
 }
 
-.col-head:has(.def[open]) {
+// jumps to weapons, cantrips, each spell level...
+.jumps {
+  display: flex;
   flex-wrap: wrap;
+  gap: 0.3rem;
+  margin-bottom: 0.25rem;
+
+  // a row of figures: narrower than a finger, but as tall as one
+  button {
+    min-width: 2.35rem;
+    min-height: 2.75rem;
+    padding: 0 0.45rem;
+    font-family: var(--font-body);
+    font-size: var(--fs-md);
+    font-variant-numeric: lining-nums;
+  }
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+  gap: 0 var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-sm);
+  font-variant-numeric: lining-nums;
+
+  li {
+    padding: 0.3rem 0;
+    border-bottom: 1px dotted var(--line);
+  }
 }
 
 .sec {
+  scroll-margin-top: calc(var(--strip-top) + 3.6rem);
+
   h3 {
-    margin: 0.5rem 0 0.15rem;
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    margin: 0.6rem 0 0;
+    font-family: var(--font-body);
     font-size: var(--fs-sm);
-    letter-spacing: 0.03em;
-    text-transform: uppercase;
+    font-weight: 700;
     color: var(--ink-soft);
+  }
+
+  .have {
+    font-family: var(--font-body);
+    font-size: var(--fs-sm);
+    color: var(--ink);
+    font-variant-numeric: lining-nums tabular-nums;
   }
 
   &.fold summary h3 {
@@ -262,124 +358,31 @@
   margin: 0;
   padding: 0;
   list-style: none;
-}
 
-.row {
-  padding: 0.3rem 0;
-  border-bottom: 1px dotted var(--line);
+  > li {
+    border-bottom: 1px dotted var(--line);
 
-  &:last-child {
-    border-bottom: 0;
+    &:last-child {
+      border-bottom: 0;
+    }
   }
-}
 
-.row-head {
-  display: flex;
-  align-items: baseline;
-  gap: 0.3rem;
-}
+  // the actions everybody has: names side by side
+  &.chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.4rem;
 
-.star {
-  flex: none;
-  min-width: 2rem;
-  min-height: 2rem;
-  padding: 0;
-  font-size: 1.1rem;
-  line-height: 1;
-  color: var(--ink-soft);
-  background: none;
-  border: 0;
+    > li {
+      max-width: 100%;
+      border: 0;
 
-  &.on {
-    color: var(--wax, var(--accent));
+      &:has(.opened) {
+        flex-basis: 100%;
+      }
+    }
   }
-}
-
-.name {
-  flex: 1;
-  min-width: 0;
-  font-weight: 700;
-  overflow-wrap: break-word;
-
-  .part {
-    font-weight: 400;
-  }
-}
-
-.tag {
-  flex: none;
-  padding: 0 0.35rem;
-  font-size: var(--fs-xs);
-  border: 1px solid var(--line-strong);
-  border-radius: 999px;
-
-  &.soft {
-    color: var(--ink-soft);
-    border-style: dashed;
-  }
-}
-
-.line {
-  display: -webkit-box;
-  margin: 0.1rem 0 0 2.3rem;
-  font-size: var(--fs-sm);
-  line-height: 1.3;
-  overflow: hidden;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-}
-
-.acts {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.3rem;
-  margin: 0.15rem 0 0 2.3rem;
-  font-size: var(--fs-sm);
-}
-
-.cost {
-  display: contents;
-
-  &.empty span {
-    color: var(--danger);
-  }
-}
-
-.acts:empty {
-  display: none;
-}
-
-.links {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.3rem;
-
-  a {
-    white-space: nowrap;
-  }
-}
-
-.mini {
-  min-height: 2rem;
-  padding: 0.1rem 0.5rem;
-  font-size: var(--fs-sm);
-
-  &.on {
-    color: var(--paper);
-    background: var(--accent);
-    border-color: var(--accent);
-  }
-}
-
-.conc {
-  margin-top: 0.3rem;
-}
-
-.more {
-  margin: 0.25rem 0 0 2.3rem;
-  font-size: var(--fs-sm);
 }
 
 .none {

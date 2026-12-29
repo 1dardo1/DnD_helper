@@ -94,3 +94,24 @@ export function assumeForm(
     rules.tempHp,
   );
 }
+
+/**
+ * Hex and Hunter's Mark last while you concentrate on them ("Until the spell ends"): starting to
+ * concentrate on one switches its state on, and losing that concentration switches it off. A
+ * state switched on by hand, without concentration, is left alone.
+ */
+export function followConcentration(prev: PlayState, next: PlayState): PlayState {
+  const was = prev.concentration?.spellId;
+  const is = next.concentration?.spellId;
+  if (was === is) return next;
+  const list = next.active ?? [];
+  const stateOf = (spell: string | undefined) =>
+    ACTIVE_STATES.find((d) => d.spell === spell && !!spell)?.id;
+  const off = stateOf(was);
+  const on = stateOf(is);
+  const active = [...list.filter((x) => x !== off && x !== on), ...(on ? [on] : [])];
+  if (active.length === list.length && active.every((x) => list.includes(x))) return next;
+  const out: PlayState = { ...next, active };
+  if (!active.length) delete out.active;
+  return out;
+}

@@ -8,6 +8,7 @@ import rulesRaw from '../../../../../data/rules.json';
 import { weaponEntriesOf } from '../characters/weapons';
 import { combatEn } from '../i18n/combat.en';
 import { en } from '../i18n/en';
+import { sheetEn } from '../i18n/sheet.en';
 import { Character, normalizeCharacter } from '../models/character';
 import { Monster, Rule } from '../models/compendium';
 import { playResources } from '../play/play-state';
@@ -31,13 +32,14 @@ import {
   definitions,
   favoriteRows,
   featureDcs,
+  groupsOf,
   orderRows,
   resourceFor,
   sectionsOf,
   summonedBlocks,
 } from './combat-actions';
 import { normalizeFavorites, toggleFavorite } from './favorites';
-import { leftOf, refund, slotFor, spend } from './spend';
+import { castOptions, castWith, leftOf, refund, slotFor, spend } from './spend';
 
 const SPELLS = new Map(REAL_SPELLS.map((s) => [s.id, s]));
 const RULES = (rulesRaw as unknown as Rule[]).filter((r) => r.category === 'actions');
@@ -194,7 +196,7 @@ describe('combatRows of real characters', () => {
   });
 
   it('every name, section and line text has its UI text', () => {
-    const keys = new Set([...Object.keys(en), ...Object.keys(combatEn)]);
+    const keys = new Set([...Object.keys(en), ...Object.keys(combatEn), ...Object.keys(sheetEn)]);
     for (const raw of [kriugRaw, casterRaw, kassRaw]) {
       for (const r of rowsOf(normalizeCharacter(raw)!).rows) {
         if (r.nameKey) expect(keys.has(r.nameKey), r.nameKey).toBe(true);
@@ -278,6 +280,98 @@ describe('spending', () => {
     expect(spend(sheet, b, cost)).toBe(b);
     expect(leftOf(sheet, b, cost)).toBe(0);
     expect(leftOf(sheet, refund(b, cost), cost)).toBe(1);
+  });
+});
+
+describe('castOptions: every slot a spell can be cast with', () => {
+  // Paladin 6 (2 slots of 2nd level) / Warlock 5 (pact slots of 3rd)
+  const ch: Character = {
+    ...hero('paladin', 6),
+    classes: [
+      { id: 'paladin', level: 6, subclassId: null, hp: [] },
+      { id: 'warlock', level: 5, subclassId: null, hp: [] },
+    ],
+  };
+  const sheet = computeSheet(ch, REAL);
+
+  it('a Warlock spell leads with the pact; the others from the lowest slot up', () => {
+    expect(castOptions(sheet, ch.state, 1, true)).toEqual([
+      { source: 'pact', level: 3, left: 2 },
+      { source: 'slot', level: 1, left: 4 },
+      { source: 'slot', level: 2, left: 2 },
+    ]);
+    expect(castOptions(sheet, ch.state, 2, false).map((o) => [o.source, o.level])).toEqual([
+      ['slot', 2],
+      ['pact', 3],
+    ]);
+    expect(castOptions(sheet, ch.state, 4, true)).toEqual([]);
+  });
+
+  it('casting with a higher slot spends that one, and nothing when it is gone', () => {
+    const once = castWith(sheet, ch.state, { source: 'slot', level: 2 });
+    expect(once.spentSlots.slice(0, 2)).toEqual([0, 1]);
+    const twice = castWith(sheet, once, { source: 'slot', level: 2 });
+    expect(castWith(sheet, twice, { source: 'slot', level: 2 })).toBe(twice);
+    expect(castOptions(sheet, twice, 2, false)).toEqual([{ source: 'pact', level: 3, left: 2 }]);
+  });
+});
+
+describe('rows of the states (Rage...)', () => {
+  const { rows } = rowsOf(hero('barbarian', 5));
+  const rage = rows.filter((r) => r.name === 'Rage');
+
+  it('entering the Rage switches it on (that spends the use)', () => {
+    expect(rage.find((r) => !r.part)).toMatchObject({
+      kind: 'bonus',
+      activates: 'rage',
+      cost: { k: 'resource', name: 'Rages' },
+    });
+  });
+
+  it('extending it ("Take a Bonus Action to extend your Rage") spends no use', () => {
+    const extend = rage.find((r) => r.part === 'Duration')!;
+    expect(extend).toMatchObject({ kind: 'bonus', cost: null, while: 'rage' });
+    expect(extend.activates).toBeUndefined();
+  });
+});
+
+describe('weapon cantrips and Versatile weapons', () => {
+  const ch: Character = {
+    ...hero('warlock', 5, null, {
+      scores: { CHA: 18 },
+      spells: ['booming-blade'],
+      spellsByClass: { warlock: ['booming-blade'] },
+    }),
+    inventory: [{ id: 'e1', itemId: 'quarterstaff', quantity: 1, equipped: true }] as never,
+  };
+  const { rows } = rowsOf(ch);
+
+  it('the cantrip carries the numbers of the weapon it is made with', () => {
+    const staff = rows.find((r) => r.section === 'weapons')!;
+    const hit = staff.line.find((p) => p.k === 'hit');
+    const blade = find(rows, 'spell:booming-blade')!;
+    expect(hit).toBeTruthy();
+    expect(blade.line).toContainEqual(hit);
+    expect(blade.line).toContainEqual({ k: 'weapon', name: 'Quarterstaff' });
+  });
+
+  it('a Versatile weapon also says its two-handed damage', () => {
+    const staff = rows.find((r) => r.section === 'weapons')!;
+    expect(staff.line).toContainEqual({ k: 'versatile', dice: '1d8+3' });
+  });
+});
+
+describe('groupsOf', () => {
+  it('splits the spells with slots by level and gathers what is not a turn action in "other"', () => {
+    const { rows } = rowsOf(normalizeCharacter(casterRaw)!);
+    const slots = groupsOf(rows, 'action').filter((g) => g.section === 'spellsSlot');
+    expect(slots.length).toBeGreaterThan(0);
+    for (const g of slots) expect(g.rows.every((r) => r.spellLevel === g.level)).toBe(true);
+    const all = (['action', 'bonus', 'reaction', 'other'] as const).flatMap((c) =>
+      groupsOf(rows, c).flatMap((g) => g.rows.map((r) => r.id)),
+    );
+    // every row is in one column, and only in one
+    expect([...all].sort()).toEqual(rows.map((r) => r.id).sort());
   });
 });
 

@@ -7,7 +7,6 @@ export const statesEn = {
   'state.rageSwitch': 'Rage: add Rage Damage to Strength attacks',
   'state.title': 'Active states',
   'state.on': 'On',
-  'state.off': 'Off',
   'state.activate': 'Switch on',
   'state.activateCost': 'Switch on (spends 1 · {left} left)',
   'state.noUses': 'No uses left',

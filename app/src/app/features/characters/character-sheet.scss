@@ -4,17 +4,45 @@
 
 :host {
   display: block;
+  font-variant-numeric: lining-nums;
 }
 
+// One line: back, portrait, name with its class, what is to review and the menu.
 .identity {
-  position: relative;
-  margin-bottom: var(--space-2);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-1);
 
-  // [portrait] name + chip / class line. The buttons sit at the top right on phones.
-  .head-main {
-    display: flex;
-    align-items: flex-start;
-    gap: var(--space-3);
+  .back {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: var(--tap, 2.75rem);
+    height: var(--tap, 2.75rem);
+    margin-left: -0.6rem;
+    font-size: 1.4rem;
+    text-decoration: none;
+    color: var(--ink-soft);
+  }
+
+  // the round portrait; nothing shown while it has no picture
+  .avatar-slot {
+    flex: none;
+    width: 3rem;
+    height: 3rem;
+    margin-left: -0.4rem;
+    border-radius: 50%;
+    overflow: hidden;
+
+    &:empty {
+      display: none;
+    }
+
+    // 320 px: the name needs that room
+    @media (max-width: 23rem) {
+      display: none;
+    }
   }
 
   .head-text {
@@ -22,33 +50,23 @@
     min-width: 0;
   }
 
-  // the round portrait (3.5rem ≈ 56 px); nothing shown while it has no picture
-  .avatar-slot {
-    flex: none;
-    width: 3.5rem;
-    height: 3.5rem;
-    border-radius: 50%;
-    overflow: hidden;
+  h1 {
+    margin: 0;
+    font-size: clamp(1.2rem, 0.9rem + 1.5vw, 1.9rem);
+    line-height: 1.1;
+    overflow-wrap: anywhere;
 
-    &:empty {
+    // no flourish here, and the class seal only where there is room for it
+    &::after {
       display: none;
     }
-  }
 
-  .title-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-1) var(--space-2);
-    padding-right: 7.5rem; // room for the buttons, which sit on the same line
-    min-height: var(--tap, 2.75rem);
+    @media (max-width: 44.99rem) {
+      margin-right: 0;
 
-    h1 {
-      min-width: 0;
-      margin: 0;
-      font-size: clamp(1.4rem, 1rem + 2vw, 2rem);
-      line-height: 1.15;
-      overflow-wrap: anywhere;
+      &::before {
+        display: none;
+      }
     }
   }
 
@@ -57,16 +75,19 @@
     display: inline-flex;
     align-items: center;
     gap: 0.25rem;
-    padding: 0 0.5rem;
+    padding: 0 0.4rem;
+    font-family: var(--font-body);
     font-size: var(--fs-xs);
-    line-height: 1.6;
+    font-weight: 400;
+    line-height: 1.4;
+    vertical-align: middle;
     color: var(--ink-soft);
     border: 1px solid var(--line);
     border-radius: 999px;
     white-space: nowrap;
 
     &[data-status='synced'] {
-      color: var(--accent);
+      color: var(--ok);
     }
 
     &[data-status='conflict'] {
@@ -91,41 +112,29 @@
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
     overflow: hidden;
-    margin: 0 0 var(--space-1);
-    font-family: var(--font-note);
-    font-size: var(--fs-md);
-    line-height: 1.3;
-  }
-
-  .actions-line {
     margin: 0;
+    font-family: var(--font-note);
+    font-size: var(--fs-sm);
+    line-height: 1.2;
   }
 
-  .links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-
-    .btn {
-      padding-inline: 0.8rem;
-    }
-  }
-
-  // Phones and tablets: level up + "⋯" menu, top right next to the name. Wide: a row of buttons.
-  .links.wide {
-    display: none;
-  }
-
-  .links.compact {
-    position: absolute;
-    top: 0;
-    right: 0;
-    flex-wrap: nowrap;
-    align-items: center;
+  .review {
+    flex: none;
+    min-width: var(--tap, 2.75rem);
+    min-height: var(--tap, 2.75rem);
+    padding: 0 0.5rem;
+    font-family: var(--font-body);
+    font-weight: 700;
+    color: var(--danger);
+    background: none;
+    border-color: transparent;
+    box-shadow: none;
+    font-variant-numeric: lining-nums;
   }
 
   .menu {
     position: relative;
+    flex: none;
   }
 
   .menu-button {
@@ -142,7 +151,7 @@
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
-    min-width: 11rem;
+    min-width: 12rem;
     padding: 0.4rem;
     background: var(--paper);
     border: 1px solid var(--line-strong);
@@ -153,42 +162,16 @@
     app-export-pdf-button .btn {
       justify-content: flex-start;
       width: 100%;
+      min-height: var(--tap, 2.75rem);
       text-align: left;
     }
-  }
 
-  // Delete: set apart from the other actions, in the danger colour
-  .danger-link {
-    color: var(--danger);
-    border-color: color-mix(in srgb, var(--danger) 50%, transparent);
-  }
-
-  .links.wide .danger-link {
-    margin-left: auto;
-  }
-
-  .menu-list .danger-link {
-    margin-top: 0.25rem;
-    border-top-style: dashed;
-  }
-
-  @media (min-width: 64rem) {
-    margin-bottom: var(--space-4);
-
-    .title-row {
-      padding-right: 0;
-    }
-
-    .links.compact {
-      display: none;
-    }
-
-    .links.wide {
-      display: flex;
-    }
-
-    .actions-line {
-      margin-top: var(--space-2);
+    // Delete: set apart from the other actions, in the danger colour
+    .danger-link {
+      margin-top: 0.25rem;
+      color: var(--danger);
+      border-color: color-mix(in srgb, var(--danger) 50%, transparent);
+      border-top-style: dashed;
     }
   }
 }
@@ -212,49 +195,36 @@
   }
 }
 
-// Spellcasting class: ability, save DC, attack... as small labelled figures
+// Spellcasting class: ability, save DC, attack... in one or two lines
 .casting {
   margin-bottom: var(--space-3);
 
   .who {
     display: block;
-    margin-bottom: var(--space-1);
   }
 
   dl {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(6.4rem, 1fr));
-    gap: var(--space-2);
-    max-width: 44rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.1rem var(--space-4);
     margin: 0;
 
     > div {
       display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0.2rem 0.6rem 0.3rem;
-      text-align: center;
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: var(--radius-sm);
+      align-items: baseline;
+      gap: 0.35rem;
     }
   }
 
   dt {
-    font-family: var(--font-note);
     font-size: var(--fs-sm);
-    line-height: 1.2;
     color: var(--ink-soft);
-    text-wrap: balance;
   }
 
   dd {
     margin: 0;
-    font-size: var(--fs-lg);
+    font-size: 1.15rem;
     font-weight: 700;
-    font-variant-numeric: lining-nums;
-    color: var(--accent);
   }
 }
 
@@ -297,145 +267,155 @@
   }
 }
 
-// Stat boxes and ability scores: hand-drawn boxes on the page.
-.stats,
+// The six abilities in one line of small boxes: modifier, score and saving throw.
 .abilities {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 6.4rem), 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-2);
-  margin-bottom: var(--space-5);
 
-  > div {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: flex-start;
-    gap: 0.1rem;
-    padding: var(--space-2) var(--space-2) var(--space-3);
-    text-align: center;
-    background: var(--card);
-    border: 1px solid var(--line-strong);
-    border-radius: nb.$hand-radius;
-    box-shadow:
-      inset 0 0 0 3px var(--card),
-      inset 0 0 0 4px var(--line),
-      var(--shadow-1);
-  }
-
-  small {
-    font-size: var(--fs-xs);
-    line-height: 1.25;
-  }
-
-  > div > small:first-child {
-    font-family: var(--font-note);
-    font-size: var(--fs-sm);
-    color: var(--ink-soft);
-    text-wrap: balance;
-  }
-
-  strong {
-    font-family: var(--font-body);
-    font-size: clamp(1.6rem, 1.15rem + 1.4vw, 2rem);
-    font-weight: 600;
-    font-variant-numeric: lining-nums;
-    line-height: 1.1;
-    white-space: nowrap;
-    color: var(--accent);
-  }
-}
-
-.stats {
-  @media (min-width: 46rem) {
-    grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
-  }
-
-  strong {
-    font-size: clamp(1.4rem, 1rem + 1.1vw, 1.75rem);
-  }
-}
-
-.stats > div > small:first-child {
-  min-height: 2.5em;
-  display: flex;
-  align-items: center;
-}
-
-// Each ability with its saving throw and skills: score on the left, list on the right.
-// One column on phones, two on tablets, three on wide screens.
-.abilities {
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-3);
-
-  @media (min-width: 40rem) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  @media (min-width: 45rem) {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
   }
 
   @media (min-width: 64rem) {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
-  > .ability {
-    flex-direction: row;
-    align-items: stretch;
-    gap: var(--space-3);
-    text-align: left;
+  > div {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    justify-items: start;
+    gap: 0 0.3rem;
+    padding: 0.35rem 0.55rem;
+    line-height: 1.15;
+    font-variant-numeric: lining-nums tabular-nums;
+    background: var(--card);
+    border: 1px solid var(--line-strong);
+    border-radius: nb.$hand-radius;
+  }
+
+  .ab {
+    font-size: var(--fs-sm);
+    font-weight: 700;
+  }
+
+  strong {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+    font-size: 1.75rem;
   }
 
   .score {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    min-width: 4.5rem;
+    font-size: var(--fs-sm);
+    color: var(--ink-soft);
+  }
 
-    small {
-      font-size: var(--fs-md);
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      color: var(--ink);
+  .save {
+    grid-column: 1 / -1;
+    justify-self: stretch;
+    margin-top: 0.2rem;
+    padding-top: 0.15rem;
+    font-size: var(--fs-sm);
+    border-top: 1px dotted var(--line);
+
+    &.prof b {
+      color: var(--accent);
     }
 
-    strong {
-      font-size: 2.4rem;
-    }
-
-    // score in a little oval
-    span {
-      min-width: 3rem;
-      padding: 0 0.6rem;
-      font-weight: 700;
-      text-align: center;
-      border: 1.5px solid var(--line-strong);
-      border-radius: 999px;
-      background: var(--paper);
+    &.prof::before {
+      content: '● ';
+      font-size: 0.7em;
+      color: var(--accent);
     }
   }
 }
 
+// What is looked up now and then: label and figure, two columns.
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr));
+  gap: 0 var(--space-4);
+  margin: 0 0 var(--space-4);
+
+  > div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.3rem 0;
+    border-bottom: 1px dotted var(--line);
+  }
+
+  dt {
+    font-size: var(--fs-sm);
+    line-height: 1.2;
+    color: var(--ink-soft);
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 700;
+    text-align: right;
+    font-variant-numeric: lining-nums tabular-nums;
+
+    span {
+      display: block;
+      white-space: nowrap;
+    }
+
+    small {
+      font-weight: 400;
+    }
+  }
+}
+
+// Every skill, alphabetical, read down two columns.
 .skills {
-  flex: 1;
+  columns: 2;
+  column-gap: var(--space-4);
   margin: 0;
   padding: 0;
   list-style: none;
 
-  li {
-    display: flex;
-    gap: 0.45rem;
-    align-items: baseline;
-    margin: 0;
-    padding: 0.2rem 0.15rem;
-    border-bottom: 1px dashed var(--line);
+  @media (min-width: 45rem) {
+    columns: 3;
   }
 
-  // the saving throw first, set apart
-  li:first-child {
-    font-style: italic;
+  @media (min-width: 64rem) {
+    columns: 1;
+  }
+
+  li {
+    display: flex;
+    align-items: baseline;
+    gap: 0.3rem;
+    margin: 0;
+    padding: 0.3rem 0;
+    line-height: 1.2;
+    border-bottom: 1px dotted var(--line);
+    break-inside: avoid;
   }
 
   .mark {
-    width: 1rem;
+    flex: none;
+    width: 0.9rem;
     color: var(--line-strong);
     text-align: center;
+  }
+
+  .sk {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  small {
+    font-size: var(--fs-xs);
+    color: var(--ink-soft);
+
+    @media (max-width: 44.99rem) {
+      display: none;
+    }
   }
 
   li:not([data-proficiency='none']) {
@@ -443,16 +423,14 @@
       color: var(--accent);
     }
 
-    > span:nth-child(2) {
-      font-weight: 600;
+    .sk {
+      font-weight: 700;
     }
   }
 
   strong {
     margin-left: auto;
-    font-size: var(--fs-md);
-    font-variant-numeric: tabular-nums;
-    color: var(--ink);
+    font-variant-numeric: lining-nums tabular-nums;
   }
 }
 
@@ -527,29 +505,11 @@ details.fold {
   .fix {
     display: inline-flex;
     align-items: center;
-    min-height: 2.25rem;
+    min-height: var(--tap, 2.75rem);
     margin-left: var(--space-1);
     padding: 0 0.6rem;
     font-weight: 700;
     white-space: nowrap;
-  }
-
-  // "To review · 3": one line, opens on tap
-  > summary {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    min-height: 2.25rem;
-    cursor: pointer;
-  }
-
-  .count {
-    min-width: 1.5rem;
-    padding: 0 0.4rem;
-    font-weight: 700;
-    text-align: center;
-    border: 1px solid currentcolor;
-    border-radius: 999px;
   }
 }
 
@@ -560,7 +520,7 @@ details.fold {
 }
 
 section {
-  margin-bottom: var(--space-5);
+  margin-bottom: var(--space-4);
 }
 
 .feature {

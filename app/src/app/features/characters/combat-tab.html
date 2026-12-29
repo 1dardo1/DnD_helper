@@ -1,146 +1,52 @@
 @let s = sheet();
 @let st = state();
 
-<!-- Rage, Wild Shape, Hex...: switches, and the sheet of the form the Druid is in -->
-<app-active-states-bar
-  [character]="character()"
-  [sheet]="s"
-  [forms]="knownForms()"
-  [current]="currentForm()"
-  [rules]="wildRules()"
-  (changed)="statesChanged($event)"
-/>
-@if (form(); as f) {
-  <app-wild-shape-form class="form" [view]="f" [sheet]="s" [state]="st" />
-}
-
-<!-- The numbers of a fight, in one compact strip. HP buttons are in the sticky bar above. -->
 <section class="head" [attr.aria-label]="'combat.head.title' | t" data-testid="combat-head">
-  <dl class="tiles">
-    <div>
-      <dt>{{ 'sheet.armorClassShort' | t }}</dt>
-      <dd>{{ ac() }}</dd>
-    </div>
-    <div class="hp">
-      <dt>{{ 'sheet.hitPointsShort' | t }}</dt>
-      <dd>
-        {{ hp() }}<small>/{{ s.hitPoints.max }}</small>
-        @if (st.hpTemp) {
-          <small class="temp">+{{ st.hpTemp }}</small>
-        }
-      </dd>
-    </div>
-    <div>
-      <dt>{{ 'sheet.initiative' | t }}</dt>
-      <dd>{{ signed(initiative()) }}</dd>
-    </div>
-    <div>
-      <dt>{{ 'sheet.speed' | t }}</dt>
-      <dd>
-        @for (sp of speeds(); track sp.kind; let first = $first) {
-          @if (!first) {
-            <small> · </small>
-          }
-          {{ sp.value }}
-          @if (sp.kind !== 'walk') {
-            <small>{{ sp.kind | term: 'speed' }}</small>
-          }
-        }
-      </dd>
-    </div>
-    <div>
-      <dt>{{ 'combat.head.passive' | t }}</dt>
-      <dd>{{ passive() }}</dd>
-    </div>
-    <div>
-      <dt>{{ 'combat.head.pb' | t }}</dt>
-      <dd>{{ signed(s.proficiencyBonus) }}</dd>
-    </div>
-    <div>
-      <dt>{{ 'sheet.hitDice' | t }}</dt>
-      <dd>
-        @for (d of hitDice(); track d.die) {
-          {{ d.left }}<small>/{{ d.count }}d{{ d.die }}</small>
-        }
-      </dd>
-    </div>
-    @for (sc of s.spellcasting.classes; track sc.classId) {
-      <div class="wide">
-        <dt>{{ className(sc.classId) }}</dt>
-        <dd>
-          {{ 'combat.line.dc' | t: { n: sc.saveDc } }} <small>·</small>
-          {{ 'combat.line.hit' | t: { n: signed(sc.attack) } }}
-        </dd>
+  <div class="saves" role="group" [attr.aria-label]="'combat.head.saves' | t">
+    @for (sv of saves(); track sv.ability) {
+      <div [class.prof]="sv.proficient" [title]="'ability.' + sv.ability | t">
+        <small>{{ 'abbr.' + sv.ability | t }}</small>
+        <strong>{{ signed(sv.n) }}</strong>
       </div>
     }
-    @if (slotSummary().length) {
-      <div class="wide">
-        <dt>{{ 'combat.head.slots' | t }}</dt>
-        <dd>
-          @for (sl of slotSummary(); track sl.label; let first = $first) {
-            @if (!first) {
-              <small> · </small>
-            }
-            <span [class.spent]="!sl.left"
-              ><small>{{ sl.label }}:</small>{{ sl.left }}<small>/{{ sl.max }}</small></span
-            >
-          }
-        </dd>
-      </div>
-    }
-  </dl>
-  @if (st.concentration) {
-    <div class="conc"><app-concentration-chip [state]="st" (changed)="emit($event)" /></div>
-  }
-  <ul class="facts">
-    @for (d of dcs(); track d.source + d.n) {
-      <li>
-        <strong>{{ d.source | dataName: true }}:</strong>
-        {{ 'combat.line.dc' | t: { n: d.n } }}
-        @if (d.ability) {
-          ({{ 'abbr.' + d.ability | t }})
-        }
-      </li>
-    }
-    @if (s.resistances.length) {
-      <li>
-        <strong>{{ 'sheet.resistances' | t }}:</strong> {{ terms(s.resistances, 'damage') }}
-      </li>
-    }
-    @if (s.immunities?.length) {
-      <li>
-        <strong>{{ 'sheet.immunities' | t }}:</strong> {{ terms(s.immunities!, 'damage') }}
-      </li>
-    }
-    @if (s.conditionImmunities?.length) {
-      <li>
-        <strong>{{ 'sheet.conditionImmunities' | t }}:</strong>
-        {{ terms(s.conditionImmunities!, 'condition') }}
-      </li>
-    }
-    @for (a of advantages(); track a.source) {
-      <li class="adv" [title]="a.text">
-        <strong>{{ a.source | dataName: true }}:</strong> {{ 'combat.head.advantage' | t }}
-      </li>
-    }
-    @for (x of senses(); track x.kind) {
-      <li>
-        <strong>{{ 'sheet.sense.' + x.kind | t }}</strong> {{ 'sheet.feet' | t: { n: x.range } }}
-      </li>
-    }
-    @if (st.conditions.length || st.exhaustion) {
-      <li class="cond">
-        <strong>{{ 'combat.head.conditions' | t }}:</strong>
-        @for (c of st.conditions; track c; let last = $last) {
-          {{ 'cond.' + c | t }}{{ last ? '' : ', ' }}
-        }
-        @if (st.exhaustion) {
-          {{ st.conditions.length ? ', ' : '' }}{{ 'cond.exhaustion' | t }} {{ st.exhaustion }}
-        }
-      </li>
-    }
-  </ul>
+  </div>
+  <div class="tools">
+    <button
+      type="button"
+      aria-haspopup="dialog"
+      (click)="reservesOpen.set(true)"
+      data-testid="combat-reserves"
+    >
+      {{ 'combat.reserves' | t }}
+    </button>
+    <button
+      type="button"
+      class="insp"
+      [class.on]="st.heroicInspiration"
+      [attr.aria-pressed]="st.heroicInspiration"
+      (click)="toggleInspiration()"
+      data-testid="combat-inspiration"
+    >
+      <span aria-hidden="true">{{ st.heroicInspiration ? '★' : '☆' }}</span>
+      {{ 'combat.inspiration' | t }}
+    </button>
+  </div>
+  <!-- Rage, Wild Shape, Hex...: switches, and the sheet of the form the Druid is in -->
+  <app-active-states-bar
+    [character]="character()"
+    [sheet]="s"
+    [forms]="knownForms()"
+    [current]="currentForm()"
+    [rules]="wildRules()"
+    (changed)="emit($event)"
+  />
 </section>
+@if (form(); as f) {
+  <details class="form">
+    <summary>{{ 'combat.formSheet' | t: { name: (f.monster.name | dataName: true) } }}</summary>
+    <app-wild-shape-form [view]="f" [sheet]="s" [state]="st" />
+  </details>
+}
 
 <!-- The creatures summoned now: each one is its card (the summons tab's), closed when there are more than two -->
 @let blocks = summonBlocks();
@@ -179,116 +85,40 @@
   </section>
 }
 
-<!-- Phones: one column at a time; this strip (or a swipe) changes it. -->
-<div class="col-tabs" role="tablist" [attr.aria-label]="'combat.columns' | t">
-  @for (col of columns; track col) {
+<!-- Phones: one kind of action at a time; this strip (or a swipe) changes it. -->
+<div class="segments" role="group" [attr.aria-label]="'combat.columns' | t" data-testid="segments">
+  @for (col of columns(); track col) {
     <button
       type="button"
-      role="tab"
       [attr.data-col]="col"
-      [attr.aria-selected]="current() === col"
+      [attr.aria-pressed]="current() === col"
+      [attr.aria-label]="'combat.colLong.' + col | t"
       [class.on]="current() === col"
       (click)="show(col)"
     >
-      {{ 'combat.col.' + col | t }} <span class="count">{{ counts()[col] }}</span>
+      {{ 'combat.col.' + col | t }}
     </button>
   }
 </div>
 
-<ng-template #rowTpl let-r let-tagKind="tagKind">
-  @let fav = favorites().has(r.id);
-  @let opened = open().has(r.id);
-  <li class="row" [attr.data-id]="r.id" [attr.data-kind]="r.kind" [class.dim]="dimmed(r)">
-    <div class="row-head">
-      <button
-        type="button"
-        class="star"
-        [class.on]="fav"
-        [attr.aria-pressed]="fav"
-        [attr.aria-label]="(fav ? 'combat.fav.remove' : 'combat.fav.add') | t"
-        [title]="(fav ? 'combat.fav.remove' : 'combat.fav.add') | t"
-        (click)="toggleFavorite(r.id)"
-      >
-        {{ fav ? '★' : '☆' }}
-      </button>
-      <span class="name">
-        {{ name(r) }}
-        @if (part(r); as p) {
-          <small class="part">· {{ p }}</small>
-        }
-      </span>
-      @if (tagKind) {
-        <span class="tag" [attr.data-kind]="r.kind">{{ 'combat.kind.' + r.kind | t }}</span>
-      }
-      @if (
-        (r.timing === 'attack' && r.section !== 'weapons' && r.section !== 'natural') ||
-        r.timing === 'free'
-      ) {
-        <span class="tag soft">{{ 'combat.timing.' + r.timing | t }}</span>
-      }
-    </div>
-    @if (line(r); as l) {
-      <p class="line">{{ l }}</p>
-    }
-    <div class="acts">
-      @if (r.cost) {
-        @let nLeft = left(r);
-        <div class="cost" [class.empty]="!nLeft">
-          <span>{{ costLabel(r) }}</span>
-          <button type="button" class="mini" [disabled]="!nLeft" (click)="spend(r)">
-            {{ (r.cost.k === 'slot' ? 'combat.cost.spendSlot' : 'combat.cost.spend') | t }}
-          </button>
-          @if (canRefund(r)) {
-            <button
-              type="button"
-              class="mini btn-ghost"
-              (click)="refund(r)"
-              [title]="'combat.cost.refund' | t"
-              [attr.aria-label]="'combat.cost.refund' | t"
-            >
-              ↺
-            </button>
-          }
-        </div>
-      }
-      @if (concentrates(r)) {
-        @if (isConcentrating(r)) {
-          <button type="button" class="mini on" (click)="release()">
-            {{ 'sheetx.conc.active' | t }} · {{ 'sheetx.conc.drop' | t }}
-          </button>
-        } @else {
-          <button type="button" class="mini" (click)="concentrate(r)">
-            {{ 'sheetx.conc.start' | t }}
-          </button>
-        }
-      }
-      @if (r.more || r.link || r.tab) {
-        <span class="links">
-          @if (r.more) {
-            <button
-              type="button"
-              class="mini btn-ghost"
-              [attr.aria-expanded]="opened"
-              (click)="toggleOpen(r.id)"
-            >
-              {{ (opened ? 'picker.less' : 'picker.more') | t }}
-            </button>
-          }
-          @if (r.link; as lk) {
-            <a [routerLink]="['/compendium', lk.type, lk.id]">{{ 'combat.compendium' | t }}</a>
-          }
-          @if (r.tab) {
-            <a [routerLink]="['/characters', character().id, r.tab]" replaceUrl>{{
-              'combat.openSummons' | t
-            }}</a>
-          }
-        </span>
-      }
-    </div>
-    @if (opened && r.more) {
-      <div class="md more" [innerHTML]="more(r) | markdown | spellLinks"></div>
-    }
-  </li>
+<ng-template #rowTpl let-r let-showKind="showKind" let-chip="chip">
+  <app-combat-row
+    [row]="r"
+    [sheet]="s"
+    [state]="st"
+    [characterId]="character().id"
+    [concentration]="concentrates(r)"
+    [favorite]="favorites().has(r.id)"
+    [dim]="dimmed(r)"
+    [active]="running(r)"
+    [showKind]="!!showKind"
+    [chip]="!!chip"
+    (spend)="use(r, $event)"
+    (refund)="refund(r)"
+    (concentrate)="concentrate(r)"
+    (release)="release()"
+    (star)="toggleFavorite(r.id)"
+  />
 </ng-template>
 
 @if (loading()) {
@@ -302,19 +132,41 @@
     (swipeRight)="swipe('right')"
     data-testid="combat-cols"
   >
-    @for (k of kinds; track k) {
+    @if (favoriteGroups().length) {
+      <section
+        class="col favorites"
+        data-col="favorites"
+        [class.current]="current() === 'favorites'"
+        [attr.aria-label]="'combat.colLong.favorites' | t"
+      >
+        <h2>★ {{ 'combat.colLong.favorites' | t }}</h2>
+        <ul class="rows">
+          @for (g of favoriteGroups(); track g.kind) {
+            @for (r of g.rows; track r.id) {
+              <li>
+                <ng-container
+                  *ngTemplateOutlet="rowTpl; context: { $implicit: r, showKind: true }"
+                />
+              </li>
+            }
+          }
+        </ul>
+      </section>
+    }
+    @for (k of pages; track k) {
       <section
         class="col"
-        role="tabpanel"
         [attr.data-col]="k"
         [class.current]="current() === k"
         [attr.aria-label]="'combat.colLong.' + k | t"
       >
         <header class="col-head">
           <h2>{{ 'combat.colLong.' + k | t }}</h2>
-          @if (definitions()[k]; as def) {
+          @if (k !== 'other' && definitions()[k]; as def) {
             <details class="def">
-              <summary [attr.aria-label]="'combat.whatIs' | t">?</summary>
+              <summary [attr.aria-label]="'combat.whatIs' | t">
+                <span class="q">?</span><span class="full">{{ 'combat.whatIs' | t }}</span>
+              </summary>
               <div
                 class="md"
                 [innerHTML]="def.description | dataText | markdown | spellLinks"
@@ -322,24 +174,59 @@
             </details>
           }
         </header>
-        @for (sec of sections()[k]; track sec.section) {
-          @if (sec.section === 'outOfCombat') {
+        @let groups = pagesOf()[k];
+        @if (k === 'action' && jumps().length > 3) {
+          <div class="jumps" role="group" [attr.aria-label]="'combat.jump' | t">
+            @for (j of jumps(); track j.id) {
+              <button type="button" (click)="jump(j.id)" [attr.aria-label]="j.label">
+                {{ j.short }}
+              </button>
+            }
+          </div>
+        }
+        @if (k === 'other') {
+          <ul class="facts" data-testid="combat-facts">
+            @for (f of facts(); track f.label + f.text) {
+              <li>
+                <strong>{{ f.label }}</strong> {{ f.text }}
+              </li>
+            }
+          </ul>
+        }
+        @for (g of groups; track g.section + g.level) {
+          @if (g.section === 'outOfCombat') {
             <details class="sec fold">
               <summary>
-                <h3>{{ 'combat.sec.' + sec.section | t }} ({{ sec.rows.length }})</h3>
+                <h3>{{ 'combat.sec.' + g.section | t }} ({{ g.rows.length }})</h3>
               </summary>
               <ul class="rows">
-                @for (r of sec.rows; track r.id) {
-                  <ng-container *ngTemplateOutlet="rowTpl; context: { $implicit: r }" />
+                @for (r of g.rows; track r.id) {
+                  <li>
+                    <ng-container *ngTemplateOutlet="rowTpl; context: { $implicit: r }" />
+                  </li>
                 }
               </ul>
             </details>
           } @else {
-            <div class="sec">
-              <h3>{{ 'combat.sec.' + sec.section | t }}</h3>
-              <ul class="rows">
-                @for (r of sec.rows; track r.id) {
-                  <ng-container *ngTemplateOutlet="rowTpl; context: { $implicit: r }" />
+            <div class="sec" [id]="'sec-combat-' + k + '-' + g.section + (g.level ?? '')">
+              <h3>
+                @if (g.level) {
+                  {{ 'play.slotLevel' | t: { level: g.level } }}
+                  <span class="have">{{ slotsAt(g.level) }}</span>
+                } @else {
+                  {{ 'combat.sec.' + g.section | t }}
+                }
+              </h3>
+              <ul class="rows" [class.chips]="g.section === 'generic'">
+                @for (r of g.rows; track r.id) {
+                  <li>
+                    <ng-container
+                      *ngTemplateOutlet="
+                        rowTpl;
+                        context: { $implicit: r, chip: g.section === 'generic' }
+                      "
+                    />
+                  </li>
                 }
               </ul>
             </div>
@@ -349,32 +236,17 @@
         }
       </section>
     }
-    <section
-      class="col favorites"
-      role="tabpanel"
-      data-col="favorites"
-      [class.current]="current() === 'favorites'"
-      [attr.aria-label]="'combat.colLong.favorites' | t"
-    >
-      <header class="col-head">
-        <h2>{{ 'combat.colLong.favorites' | t }}</h2>
-      </header>
-      @for (g of favoriteGroups(); track g.kind) {
-        <div class="sec">
-          <h3>{{ 'combat.colLong.' + g.kind | t }}</h3>
-          <ul class="rows">
-            @for (r of g.rows; track r.id) {
-              <ng-container *ngTemplateOutlet="rowTpl; context: { $implicit: r, tagKind: true }" />
-            }
-          </ul>
-        </div>
-      } @empty {
-        <p class="none">{{ 'combat.fav.empty' | t }}</p>
-      }
-    </section>
   </div>
   <p class="credit">{{ 'combat.credit' | t }}</p>
 }
+
+<app-bottom-panel [title]="'combat.reserves' | t" [(open)]="reservesOpen">
+  @if (reservesOpen()) {
+    @for (p of reserveParts; track p) {
+      <app-play-panel [part]="p" [sheet]="s" [state]="st" (changed)="emit($event)" />
+    }
+  }
+</app-bottom-panel>
 
 <dialog #statDialog class="stat-dialog" (close)="shownBlock.set(null)">
   <div class="dialog-head">

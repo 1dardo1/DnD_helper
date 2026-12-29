@@ -5,7 +5,6 @@ export const statesEs: Record<keyof typeof statesEn, string> = {
   'state.rageSwitch': 'Furia: suma el daño de furia a los ataques con Fuerza',
   'state.title': 'Estados activos',
   'state.on': 'Activo',
-  'state.off': 'Inactivo',
   'state.activate': 'Activar',
   'state.activateCost': 'Activar (gasta 1 · quedan {left})',
   'state.noUses': 'Sin usos',

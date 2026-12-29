@@ -1,10 +1,19 @@
-import { Component, computed, inject, input, output, signal } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+  viewChild,
+} from '@angular/core';
 
 import { promptAfterLongRest } from '../../core/artificer/replicated-state';
 import { setTempSlotSpent } from '../../core/artificer/tinker';
 import { DataNamePipe } from '../../core/i18n/data-text.service';
 import { TermPipe } from '../../core/i18n/glossary';
-import { I18nService, TranslatePipe } from '../../core/i18n/i18n.service';
+import { TranslatePipe } from '../../core/i18n/i18n.service';
 import {
   PlayResource,
   PlayState,
@@ -23,6 +32,7 @@ import {
   setTempHp,
   restPerks,
   shortRest,
+  spendHitDie,
   tapPip,
 } from '../../core/play/play-state';
 import {
@@ -42,9 +52,24 @@ import { ConcentrationNotices } from './concentration-notice';
 /** Up to this many uses are shown as pips; more (Focus Points, Sorcery Points) as a counter. */
 const MAX_PIPS = 10;
 
+/** The pieces of the panel; each one is shown where it is needed (bar, panels, tabs). */
+export type PlayPart =
+  /** Amount + damage + heal in one line (the bar of wide screens). */
+  | 'quick'
+  /** The hit points keypad: damage, healing, temporary and set. */
+  | 'hp'
+  | 'death'
+  /** Conditions, Exhaustion and Heroic Inspiration. */
+  | 'conditions'
+  | 'slots'
+  | 'resources'
+  | 'hitdice'
+  /** Short Rest (spending Hit Dice) and Long Rest. */
+  | 'rest';
+
 /**
- * "In play" panel of the character sheet: hit points, slots, resources, Hit Dice, death saves
- * and rests. It only computes the new state; the sheet saves it.
+ * What changes during play: hit points, slots, resources, Hit Dice, death saves, conditions and
+ * rests, a piece at a time. It only computes the new state; the sheet saves it.
  */
 @Component({
   selector: 'app-play-panel',
@@ -55,14 +80,12 @@ const MAX_PIPS = 10;
 export class PlayPanel {
   readonly sheet = input.required<Sheet>();
   readonly state = input.required<PlayState>();
+  readonly part = input.required<PlayPart>();
   readonly changed = output<PlayState>();
-  /**
-   * Which piece of the panel: the hit points block (with death saves, conditions and Hit Dice),
-   * spell slots, class resources, or the compact bar (HP, AC, initiative and rests) that stays
-   * on every tab of the sheet.
-   */
-  readonly part = input<'hp' | 'slots' | 'resources' | 'bar'>('hp');
-  private readonly i18n = inject(I18nService);
+  /** A rest is about to be saved (what the "undo" line will say). */
+  readonly rested = output<'short' | 'long'>();
+  /** The task of the piece is finished: its panel can close. */
+  readonly done = output<void>();
   private readonly concentration = inject(ConcentrationNotices);
 
   protected readonly maxPips = MAX_PIPS;
@@ -72,16 +95,20 @@ export class PlayPanel {
   protected readonly deathKinds = ['successes', 'failures'] as const;
   /** What's typed in the hit points box. */
   protected readonly amount = signal<number | null>(null);
-  /** Rolls typed for each Hit Die size. */
+  /** The same, usable: a number from 0 up, or null. */
+  protected readonly typed = computed(() => {
+    const n = this.amount();
+    return n !== null && Number.isFinite(n) && n >= 0 ? Math.floor(n) : null;
+  });
+  private readonly amountBox = viewChild<ElementRef<HTMLInputElement>>('amountBox');
+  /** On touch screens the panel has its own keys: the phone's keyboard stays down. */
+  protected readonly touch = !!globalThis.matchMedia?.('(pointer: coarse)').matches;
+  protected readonly digits = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 
   protected readonly maxHp = computed(() => this.sheet().hitPoints.max);
   protected readonly hp = computed(() => currentHp(this.state(), this.maxHp()));
   protected readonly resources = computed(() => playResources(this.sheet()));
   protected readonly exhaustion = computed(() => exhaustionEffects(this.state().exhaustion));
-  /** Shown next to the folded "Conditions": active conditions plus Exhaustion, if any. */
-  protected readonly conditionCount = computed(
-    () => this.state().conditions.length + (this.state().exhaustion ? 1 : 0),
-  );
   protected readonly activeConditions = computed(() =>
     CONDITIONS.filter((c) => this.state().conditions.includes(c)),
   );
@@ -119,6 +146,27 @@ export class PlayPanel {
 
   // -- hit points --
 
+  /** A key of the pad: one more digit (three at most). */
+  protected key(digit: number): void {
+    const n = this.typed() ?? 0;
+    if (n < 100) this.amount.set(n * 10 + digit);
+  }
+
+  protected erase(): void {
+    const n = this.typed() ?? 0;
+    this.amount.set(n >= 10 ? Math.floor(n / 10) : null);
+  }
+
+  /** The hit points it would leave, said on the button before pressing it. */
+  protected after(what: 'damage' | 'heal'): number {
+    const n = this.typed() ?? 0;
+    const next =
+      what === 'damage'
+        ? applyDamage(this.state(), n, this.maxHp())
+        : heal(this.state(), n, this.maxHp());
+    return currentHp(next, this.maxHp());
+  }
+
   protected damage(): void {
     const concentrating = this.state().concentration?.spellId;
     this.applyAmount((s, n) => {
@@ -144,10 +192,15 @@ export class PlayPanel {
   }
 
   private applyAmount(change: (s: PlayState, n: number) => PlayState, zeroOk = false): void {
-    const n = this.amount();
-    if (n === null || !Number.isFinite(n) || n < 0 || (n === 0 && !zeroOk)) return;
+    const n = this.typed();
+    if (n === null || (n === 0 && !zeroOk)) {
+      // nothing typed yet: the button takes you to the box instead of doing nothing
+      this.amountBox()?.nativeElement.focus();
+      return;
+    }
     this.amount.set(null);
     this.emit(change(this.state(), n));
+    this.done.emit();
   }
 
   // -- spending --
@@ -196,8 +249,19 @@ export class PlayPanel {
 
   // -- rests --
 
+  /** Spends a Hit Die with the number rolled at the table: heals it plus the CON modifier. */
+  protected rollHitDie(d: { die: number; count: number }, box: HTMLInputElement): void {
+    const roll = Math.min(d.die, Math.floor(box.valueAsNumber));
+    if (!(roll >= 1)) {
+      box.focus();
+      return;
+    }
+    box.value = '';
+    this.emit(spendHitDie(this.state(), d, roll, this.conModifier(), this.maxHp()));
+  }
+
   protected shortRest(): void {
-    if (!confirm(this.i18n.t('play.confirmShort'))) return;
+    this.rested.emit('short');
     this.emit(
       this.endConcentration(
         promptRestChoices(
@@ -207,11 +271,12 @@ export class PlayPanel {
         ),
       ),
     );
+    this.done.emit();
   }
 
   protected longRest(): void {
-    if (!confirm(this.i18n.t('play.confirmLong'))) return;
     const artificer = this.sheet().classes.find((k) => k.id === 'artificer')?.level ?? 0;
+    this.rested.emit('long');
     this.emit(
       this.endConcentration(
         promptAfterLongRest(
@@ -227,6 +292,7 @@ export class PlayPanel {
         ),
       ),
     );
+    this.done.emit();
   }
 
   /** A rest ends the concentration (and says so). */

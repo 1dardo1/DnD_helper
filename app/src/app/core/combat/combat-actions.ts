@@ -4,8 +4,9 @@ import { Character } from '../models/character';
 import { Ability, Monster, Rule, Spell } from '../models/compendium';
 import { PlayResource } from '../play/play-state';
 import { Attack } from '../rules/attacks';
+import { cantripAttacks, knownCantrips } from '../rules/cantrip-attacks';
 import { RulesData } from '../rules/engine';
-import type { ActiveStateId } from '../rules/active-states';
+import { ACTIVE_STATES, type ActiveStateId } from '../rules/active-states';
 import { FeatureNote, UseKind, dcValue, writtenDc } from '../rules/feature-stats';
 import { Sheet, SheetFeature } from '../rules/sheet';
 import type { FormView } from '../rules/wild-shape';
@@ -57,6 +58,10 @@ export const SECTIONS: readonly Section[] = [
 export type LinePart =
   | { k: 'hit'; n: number }
   | { k: 'damage'; dice: string; type: string }
+  /** The damage of a Versatile weapon held with two hands. */
+  | { k: 'versatile'; dice: string }
+  /** The weapon a weapon cantrip (Booming Blade...) is worked out with (English name). */
+  | { k: 'weapon'; name: string }
   | { k: 'heal'; dice: string }
   | { k: 'dc'; n: number; ability: Ability | null }
   | { k: 'range'; text: string }
@@ -94,6 +99,10 @@ export interface CombatRow {
   source?: string;
   line: LinePart[];
   cost: Cost | null;
+  /** A second way to pay: the free cast of a feat or species that also takes spell slots. */
+  also?: Cost;
+  /** Level of the spell (0 = cantrip); absent for what is not a spell. */
+  spellLevel?: number;
   /** The text "Ver más" shows: an English data text (the UI translates it) and its part. */
   more: { text: string; block: number | null } | null;
   /** The spell or rule in the compendium. */
@@ -104,6 +113,8 @@ export interface CombatRow {
   rank: number;
   /** It only applies while this state is on (Frenzy, Divine Fury...: dimmed while it's off). */
   while?: ActiveStateId;
+  /** Using it switches this state on (Rage, Innate Sorcery...), which is what spends the use. */
+  activates?: ActiveStateId;
 }
 
 export interface CombatInput {
@@ -172,6 +183,40 @@ export function sectionsOf(
   })).filter((s) => s.rows.length > 0);
 }
 
+/**
+ * The page of the combat tab a row goes in: the three kinds of action, and "other" for what
+ * takes none of them (timing 'free') or is not for a fight (minutes or hours).
+ */
+export type ActionColumn = ActionKind | 'other';
+export const ACTION_COLUMNS: readonly ActionColumn[] = [...ACTION_KINDS, 'other'];
+
+export const columnOf = (r: Pick<CombatRow, 'kind' | 'section' | 'timing'>): ActionColumn =>
+  r.section === 'outOfCombat' || r.timing === 'free' ? 'other' : r.kind;
+
+/** A group of rows under one title: a section, or a spell level of "with a slot". */
+export interface RowGroup {
+  section: Section;
+  /** Only in spellsSlot: the level of its spells. */
+  level: number | null;
+  rows: CombatRow[];
+}
+
+/** The rows of one page, by section; the spells that take a slot, by level too. */
+export function groupsOf(rows: readonly CombatRow[], column: ActionColumn): RowGroup[] {
+  const mine = rows.filter((r) => columnOf(r) === column);
+  const out: RowGroup[] = [];
+  for (const section of SECTIONS) {
+    const here = mine.filter((r) => r.section === section);
+    if (section !== 'spellsSlot') {
+      if (here.length) out.push({ section, level: null, rows: here });
+      continue;
+    }
+    for (const level of [...new Set(here.map((r) => r.spellLevel ?? 0))].sort((a, b) => a - b))
+      out.push({ section, level, rows: here.filter((r) => (r.spellLevel ?? 0) === level) });
+  }
+  return out;
+}
+
 export const slugOf = (s: string) =>
   s
     .toLowerCase()
@@ -192,9 +237,11 @@ function attackRows({ attacks, form }: CombatInput): CombatRow[] {
       { k: 'hit', n: a.bonus },
       { k: 'damage', dice: a.damage, type: a.damageType },
     ];
+    if (a.versatile) line.push({ k: 'versatile', dice: a.versatile });
     if (a.reach) line.push({ k: 'reach', feet: a.reach });
     if (a.range) line.push({ k: 'range', text: a.range });
     if (a.mastery) line.push({ k: 'mastery', name: a.mastery });
+    if (!a.equipped) line.push({ k: 'ui', key: 'sheet.notEquipped' });
     for (const n of a.notes) line.push({ k: 'ui', key: `combat.note.${n.id}`, params: n.params });
     return {
       id: `attack:${a.entryId || a.nameKey || slugOf(a.name)}`,
@@ -320,14 +367,52 @@ function spellRows(input: CombatInput): CombatRow[] {
         : free
           ? resourceCost(free)
           : { k: 'slot', level: spell.level, pact: false };
-    rows.push({ ...spellRow(spell, caster, sheet.totalLevel, cost), source: fs.feat.name });
+    rows.push({
+      ...spellRow(spell, caster, sheet.totalLevel, cost),
+      source: fs.feat.name,
+      ...(free && cost?.k === 'resource' && fs.slots
+        ? { also: { k: 'slot' as const, level: spell.level, pact: false } }
+        : {}),
+    });
   }
+  if (!input.form) cantripNumbers(rows, input);
   // in a Wild Shape form: "You can't cast spells" (but the Circle of the Moon's, or all of them
   // with Beast Spells)
   const rules = input.form?.rules;
   if (!rules || rules.spells === 'all') return rows;
   const allowed = new Set(rules.spells === 'circle' ? rules.circleSpells : []);
   return rows.filter((r) => allowed.has(r.id.replace(/^spell:/, '')));
+}
+
+/**
+ * The numbers of the cantrips that attack, as the attacks table works them out
+ * (core/rules/cantrip-attacks.ts): the weapon attack of Booming Blade, True Strike and
+ * Green-Flame Blade, the beams of Eldritch Blast, the other damage of Toll the Dead.
+ */
+function cantripNumbers(
+  rows: CombatRow[],
+  { sheet, character, data, attacks, spells }: CombatInput,
+) {
+  const known = knownCantrips(sheet, character, data, spells);
+  for (const c of cantripAttacks(sheet, known, attacks)) {
+    const row = rows.find((r) => r.id === `spell:${c.id}`);
+    if (!row) continue;
+    const line: LinePart[] = [];
+    if (c.bonus !== null) line.push({ k: 'hit', n: c.bonus });
+    if (c.save) line.push({ k: 'dc', n: c.save.dc, ability: c.save.ability });
+    if (c.damage) line.push({ k: 'damage', dice: c.damage, type: c.damageType });
+    if (c.extra) line.push({ k: 'damage', dice: c.extra.dice, type: c.extra.type });
+    if (c.versatile) line.push({ k: 'versatile', dice: c.versatile });
+    const weapon = c.weapons.find((w) => w.entryId === c.weaponId);
+    if (weapon) line.push({ k: 'weapon', name: weapon.name });
+    if (c.kind === 'weapon' && c.reach) line.push({ k: 'reach', feet: c.reach });
+    if (c.kind === 'weapon' && c.range) line.push({ k: 'range', text: c.range });
+    for (const n of c.notes)
+      line.push({ k: 'ui', key: `sheetx.cantrip.note.${n.id}`, params: n.params });
+    // what the spell itself says and these numbers don't: range, concentration...
+    const own = new Set(['hit', 'dc', 'damage', ...(c.kind === 'weapon' ? ['range'] : [])]);
+    row.line = [...line, ...row.line.filter((p) => !own.has(p.k))];
+  }
 }
 
 const DAMAGE =
@@ -400,6 +485,7 @@ export function spellRow(
     name: spell.name,
     line,
     cost,
+    spellLevel: spell.level,
     more: { text, block: null },
     link: { type: 'spell', id: spell.id },
     // cantrips first, then by level
@@ -484,6 +570,10 @@ function featureRows(input: CombatInput): CombatRow[] {
   const notes: FeatureNote[] = [...(sheet.combat.notes ?? []), ...(sheet.combat.stats ?? [])];
   const rows: CombatRow[] = [];
   for (const f of sheet.features) {
+    const state =
+      f.source.type === 'feat' ? undefined : ACTIVE_STATES.find((d) => d.feature?.name === f.name);
+    const switches = (cost: Cost | null): Partial<CombatRow> =>
+      state && cost?.k === 'resource' && cost.name === state.spends ? { activates: state.id } : {};
     if (STRUCTURED.has(f.name.toLowerCase())) continue;
     const base = `feature:${f.source.type}:${f.source.id}:${slugOf(f.name)}`;
     const creature = CREATURE.test(f.name);
@@ -529,6 +619,7 @@ function featureRows(input: CombatInput): CombatRow[] {
           source: f.source.name,
           line: [...line, ...dcs.filter(() => !mine.some((n) => n.saveDc))],
           cost,
+          ...switches(cost),
           more: { text: f.description, block: null },
           ...(creature ? { tab: 'invocaciones' as const } : {}),
           rank: f.level,
@@ -540,7 +631,9 @@ function featureRows(input: CombatInput): CombatRow[] {
     // 2. what the text says: the feature itself and each labelled part of it
     blocksOf(f.description).forEach((b, bi) => {
       for (const use of usesOf(b.text)) {
-        const res = resourceFor(f, b.label, b.text, resources);
+        // "Take a Bonus Action to extend your Rage": keeps the state going, spends no use
+        const extend = !!state && /\bto extend (?:it|your|the)\b/i.test(use.sentence);
+        const res = extend ? null : resourceFor(f, b.label, b.text, resources);
         const cost: Cost | null = res ? resourceCost(res) : null;
         const sentence: LinePart = {
           k: 'sentence',
@@ -559,6 +652,7 @@ function featureRows(input: CombatInput): CombatRow[] {
           source: f.source.name,
           line: [sentence, ...(bi === 0 || dcs.length === 1 ? dcs : [])],
           cost,
+          ...(extend && state ? { while: state.id } : switches(cost)),
           more: { text: f.description, block: bi },
           ...(creature ? { tab: 'invocaciones' as const } : {}),
           rank: f.level,

@@ -1,0 +1,239 @@
+// One row of the combat tab: name and words on the left, figures, and the button that spends.
+:host {
+  display: block;
+  min-width: 0;
+}
+
+:host(.dim) .text,
+:host(.dim) .figs {
+  opacity: 0.6;
+}
+
+.main {
+  display: flex;
+  align-items: stretch;
+  gap: 0.35rem;
+}
+
+button {
+  touch-action: manipulation;
+}
+
+.what {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-width: 0;
+  min-height: 3.25rem;
+  padding: 0.3rem 0.2rem;
+  font: inherit;
+  text-align: left;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  border-radius: var(--radius-sm);
+  box-shadow: none;
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+}
+
+.name {
+  display: block;
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: break-word;
+
+  small {
+    font-weight: 400;
+  }
+}
+
+.fav {
+  color: var(--accent);
+}
+
+.line {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: var(--fs-xs);
+  line-height: 1.3;
+  color: var(--ink-soft);
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.tag {
+  display: inline-block;
+  padding: 0 0.35rem;
+  font-size: var(--fs-xs);
+  line-height: 1.35;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+
+  &.on {
+    font-weight: 700;
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+}
+
+.figs {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1.15;
+  font-variant-numeric: lining-nums tabular-nums;
+  white-space: nowrap;
+
+  .roll {
+    font-size: 1.2rem;
+  }
+
+  .effect {
+    font-size: var(--fs-md);
+    font-weight: 600;
+  }
+
+  small {
+    font-weight: 400;
+  }
+}
+
+.go,
+.other {
+  flex: none;
+  align-self: center;
+  min-height: 2.75rem;
+  line-height: 1.1;
+}
+
+.go {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 4.6rem;
+  padding: 0.15rem 0.5rem;
+  font-weight: 700;
+  color: var(--accent);
+  border-color: var(--accent);
+
+  small {
+    font-family: var(--font-body);
+    font-size: var(--fs-xs);
+    font-weight: 400;
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+
+  &:disabled {
+    color: var(--ink-soft);
+    border-color: var(--line);
+  }
+}
+
+.other {
+  min-width: 2.75rem;
+  padding: 0;
+}
+
+.levels {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding: 0.2rem 0 0.5rem;
+  font-size: var(--fs-sm);
+
+  button {
+    min-height: 2.75rem;
+    padding: 0 0.7rem;
+    font-family: var(--font-body);
+    font-size: var(--fs-sm);
+    font-variant-numeric: lining-nums;
+  }
+}
+
+.detail {
+  padding: 0 0.2rem 0.6rem;
+
+  .md,
+  p {
+    margin: 0 0 0.5rem;
+  }
+
+  .soft {
+    font-size: var(--fs-sm);
+    color: var(--ink-soft);
+  }
+}
+
+.acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+
+  button,
+  a {
+    min-height: 2.75rem;
+    padding: 0 0.7rem;
+    font-size: var(--fs-sm);
+  }
+}
+
+// the actions everybody has: just their name, until one is opened
+:host(.chip) {
+  .what {
+    min-height: 2.75rem;
+    padding: 0.2rem 0.8rem;
+    background: var(--card);
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+  }
+
+  .name {
+    font-weight: 600;
+  }
+}
+
+:host(.chip.opened) {
+  .what {
+    border-color: var(--accent);
+    border-radius: var(--radius-sm);
+  }
+
+  .detail {
+    padding-top: 0.5rem;
+  }
+}
+
+@media (max-width: 24rem) {
+  .go {
+    min-width: 4rem;
+    padding-inline: 0.3rem;
+  }
+
+  // the figures go under the name, in one line
+  .what {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    gap: 0.1rem;
+  }
+
+  .text {
+    flex: none;
+  }
+
+  .figs {
+    flex-direction: row;
+    gap: 0.7rem;
+    align-items: baseline;
+  }
+}

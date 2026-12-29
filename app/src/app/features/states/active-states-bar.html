@@ -1,13 +1,22 @@
 @if (states().length) {
   <section class="states" data-testid="active-states" [attr.aria-label]="'state.title' | t">
-    <h3>{{ 'state.title' | t }}</h3>
     <ul>
       @for (s of states(); track s.id) {
         @let live = s.on && !s.ended;
         <li class="state" [class.on]="live" [class.ended]="!!s.ended" [attr.data-state]="s.id">
           <div class="top">
-            <strong class="name">{{ s.source | dataName: true }}</strong>
-            <span class="badge" [class.on]="live">{{ (live ? 'state.on' : 'state.off') | t }}</span>
+            <!-- what it does: always there while it's on, one tap away while it's off -->
+            <button
+              type="button"
+              class="name"
+              [attr.aria-expanded]="shown() === s.id"
+              (click)="shown.set(shown() === s.id ? null : s.id)"
+            >
+              {{ s.source | dataName: true }}
+              @if (live) {
+                <span class="badge on">{{ 'state.on' | t }}</span>
+              }
+            </button>
             <span class="spacer"></span>
             @if (s.id === 'wildShape') {
               @if (s.on) {
@@ -20,7 +29,7 @@
             } @else {
               <button
                 type="button"
-                class="primary"
+                class="act"
                 [disabled]="left(s) === 0"
                 (click)="set(s, true)"
                 [attr.data-testid]="'switch-' + s.id"
@@ -42,7 +51,7 @@
             } @else if (forms().length) {
               <div class="pick">
                 <label>
-                  {{ 'ws.pickForm' | t }}
+                  <span class="visually-hidden">{{ 'ws.pickForm' | t }}</span>
                   <select [value]="picked()" (change)="pick($event)" data-testid="ws-pick">
                     @for (f of forms(); track f.id) {
                       <option [value]="f.id">{{ f.name | dataName: true }}</option>
@@ -51,7 +60,7 @@
                 </label>
                 <button
                   type="button"
-                  class="primary"
+                  class="act"
                   [disabled]="left(s) === 0 || !picked()"
                   (click)="transform()"
                   data-testid="ws-transform"
@@ -68,9 +77,13 @@
               </p>
             }
           }
-          <p class="fx" [title]="live ? '' : ('state.whileOff' | t)">{{ effects(s) }}</p>
-          @if (duration(s); as d) {
-            <p class="dur">{{ d }}</p>
+          @if ((live && s.id !== 'wildShape') || shown() === s.id) {
+            <p class="fx" [class.short]="shown() !== s.id">{{ effects(s) }}</p>
+          }
+          @if (shown() === s.id) {
+            @if (duration(s); as d) {
+              <p class="dur">{{ d }}</p>
+            }
           }
         </li>
       }

@@ -8,7 +8,7 @@ import { Character } from '../../core/models/character';
 import { Monster } from '../../core/models/compendium';
 import { assumeForm, switchState, usesLeftFor } from '../../core/play/active-play';
 import { PlayState, playResources } from '../../core/play/play-state';
-import { SheetActiveState } from '../../core/rules/active-states';
+import { ACTIVE_STATES, SheetActiveState } from '../../core/rules/active-states';
 import { Sheet } from '../../core/rules/sheet';
 import { WildShapeRules } from '../../core/rules/wild-shape';
 import { crText } from '../../shared/picker/entry-facets';
@@ -48,13 +48,16 @@ export class ActiveStatesBar {
 
   /** Wild Shape follows the character itself (the host's sheet may be from before the change). */
   protected readonly states = computed(() =>
-    (this.sheet().combat.states ?? []).map((s) =>
-      s.id === 'wildShape' ? { ...s, on: !!this.character().state.wildShape } : s,
-    ),
+    (this.sheet().combat.states ?? [])
+      .map((s) => (s.id === 'wildShape' ? { ...s, on: !!this.character().state.wildShape } : s))
+      // Hex and Hunter's Mark go on by casting them (or concentrating): no line until then
+      .filter((s) => s.on || !ACTIVE_STATES.find((d) => d.id === s.id)?.spell),
   );
   private readonly resources = computed(() => playResources(this.sheet()));
   private readonly state = computed(() => this.character().state);
   protected readonly picked = signal('');
+  /** The state whose explanation is open. */
+  protected readonly shown = signal<string | null>(null);
 
   protected left(s: SheetActiveState): number {
     return usesLeftFor(this.state(), s.id, this.resources());
