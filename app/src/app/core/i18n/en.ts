@@ -235,16 +235,16 @@ export const en = {
   'gear.configure': 'Choose the base of {name}',
   'gear.price': 'Price: {price}',
   'gear.up.on': 'Upgrade of',
-  'gear.up.applied': '+{n} to attack and damage (ranged)',
+  'gear.up.applied': '+{n} to attack and damage',
   'gear.up.rangedOnly': '+{n} only on ranged attacks (not in melee)',
   'gear.up.ignores': 'ignores',
   'gear.up.freeAmmo': 'makes magic ammunition if you lack it',
   'gear.up.pick': 'Choose the weapon it upgrades',
   'gear.up.broken':
     'Its weapon is no longer in the inventory (or no longer fits): no effect until you choose another',
-  'gear.up.noHost': 'You need a weapon with ammunition in the inventory first.',
+  'gear.up.noHost': 'You need a weapon it fits in the inventory first.',
   'gear.up.stack': "Adds to the weapon's +{n} (different items): total +{total}",
-  'gear.up.hostFirst': 'You need a weapon with ammunition first (in the inventory or the basket).',
+  'gear.up.hostFirst': 'You need a weapon it fits first (in the inventory or the basket).',
   'gear.up.lost': 'No weapon: the one it upgraded was removed',
   'gear.basket': '{name} ({base})',
   'sheet.what.class': 'class',
@@ -1620,6 +1620,9 @@ export const en = {
   'homebrew.err.gold': 'The gold must be a whole number, 0 or more.',
   'homebrew.err.qty': 'Each quantity must be between 1 and 99.',
   'homebrew.backup.imported': 'Custom backgrounds: {count} imported, {skipped} already up to date.',
+  'homebrew.backup.items': 'Your own items: {count} imported, {skipped} already up to date.',
+  'sheet.warn.customItemMissing':
+    'Your own item “{name}” is not on this device: it was deleted, or has not been synced yet. It stays in the equipment, but its damage, AC or bonus do not count.',
   'sheet.warn.customBackgroundMissing':
     'The custom background “{id}” is not on this device yet. Sync (or import the backup that has it) to see its bonuses.',
 

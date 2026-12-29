@@ -37,6 +37,7 @@ export class CompendiumService {
   /** The entries in English: what the rules use. */
   all<T extends EntryType>(type: T): Promise<EntryByType[T][]> {
     if (type === 'background') return this.withCustomBackgrounds() as Promise<EntryByType[T][]>;
+    if (type === 'item') return this.withCustomItems() as Promise<EntryByType[T][]>;
     return this.file(type, '') as Promise<EntryByType[T][]>;
   }
 
@@ -47,6 +48,15 @@ export class CompendiumService {
       this.homebrew.load(),
     ]);
     return [...official, ...this.homebrew.backgrounds()];
+  }
+
+  /** The official items plus the user's own, flagged `custom`. */
+  private async withCustomItems(): Promise<EntryByType['item'][]> {
+    const [official] = await Promise.all([
+      this.file('item', '') as Promise<EntryByType['item'][]>,
+      this.homebrew.load(),
+    ]);
+    return [...official, ...this.homebrew.items.list()];
   }
 
   /**

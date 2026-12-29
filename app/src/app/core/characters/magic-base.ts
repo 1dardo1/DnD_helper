@@ -1,5 +1,5 @@
 import { Character, InventoryEntry } from '../models/character';
-import { Item } from '../models/compendium';
+import { Item, WeaponUpgrade } from '../models/compendium';
 
 /**
  * Magic weapons and armor have no stats of their own: "Weapon, +1, +2 or +3" is any simple or
@@ -21,23 +21,14 @@ export type GearChoice = Pick<InventoryEntry, 'baseId' | 'bonus' | 'onEntryId'>;
  * (core/characters/enhancement.ts), not a base of the compendium. What they do is in their text;
  * the property the host must have is in their subtype.
  */
-export interface EnhancementSpec {
-  /** Property the host weapon needs ("ammunition"). */
-  property: string;
-  /** +N to attack and damage rolls with the host weapon. */
-  bonus: number;
-  /** Only for ranged attacks (a Thrown weapon used in melee does not get it). */
-  rangedOnly: boolean;
-  ignoresLoading: boolean;
-  /** Makes its own (magic) ammunition when the weapon has none. */
-  freeAmmo: boolean;
-}
+export type EnhancementSpec = WeaponUpgrade;
 
 const ENHANCEMENTS: Record<string, Omit<EnhancementSpec, 'property'>> = {
   'repeating-shot': { bonus: 1, rangedOnly: true, ignoresLoading: true, freeAmmo: true },
 };
 
 export function enhancementOf(item: Item | undefined): EnhancementSpec | null {
+  if (item?.custom) return item.effects?.upgrade ?? null;
   const spec = item?.magic ? ENHANCEMENTS[item.id] : undefined;
   if (!item || !spec) return null;
   const property = /with the (\w+) property/i.exec(item.magic?.subtype ?? '')?.[1] ?? 'ammunition';
@@ -54,9 +45,19 @@ const SUBTYPE_FALLBACK: Record<string, string> = {
 
 const AMMUNITION = /^(any )?(ammunition|arrows?|sling bullets?|bolts?|bullets?|needles?)$/i;
 
-/** Which kind of base a magic item needs; null: none (not a magic weapon, armor or shield). */
+/**
+ * Which kind of base a magic item needs; null: none (not a magic weapon, armor or shield, or one
+ * of the user's own, which carry their own stats).
+ */
 export function gearKind(item: Item | undefined): GearKind | null {
-  if (!item?.magic || item.weapon || item.armor || NO_BASE.has(item.id) || enhancementOf(item))
+  if (
+    !item?.magic ||
+    item.custom ||
+    item.weapon ||
+    item.armor ||
+    NO_BASE.has(item.id) ||
+    enhancementOf(item)
+  )
     return null;
   const type = item.magic.type;
   const sub = subtype(item);
@@ -91,8 +92,11 @@ const norm = (s: string) =>
 const hasProp = (i: Item, name: string) =>
   !!i.weapon?.properties.some((p) => norm(p).startsWith(name));
 
-/** The 2014 duplicates and the magic items are never a base. */
-const mundane = (i: Item) => !i.magic && i.edition !== '2014';
+/**
+ * The 2014 duplicates and the magic items are never a base; the user's own ones neither (they take
+ * a bonus of their own, and must not change what the official magic items offer).
+ */
+const mundane = (i: Item) => !i.magic && !i.custom && i.edition !== '2014';
 
 const isAmmunition = (i: Item) =>
   !!i.weapon &&
@@ -270,8 +274,8 @@ export interface Gear {
 }
 
 /**
- * What an inventory entry is as equipment: a plain weapon, armor or shield is its own base; a
- * magic one uses the base chosen (entry.baseId) or, when only one item fits, that one.
+ * What an inventory entry is as equipment: a plain weapon, armor or shield is its own base (and so
+ * is one of the user's own, with its bonus); an official magic one uses the base chosen (entry.baseId) or, when only one item fits, that one.
  * null: not a weapon, armor or shield.
  */
 export function gearOf(
@@ -285,10 +289,13 @@ export function gearOf(
       kind: item.armor.kind === 'shield' ? 'shield' : 'armor',
       item,
       base: item,
-      bonus: 0,
+      bonus: item.effects?.bonus ?? 0,
       unresolved: false,
     };
-  if (item.weapon) return { kind: 'weapon', item, base: item, bonus: 0, unresolved: false };
+  if (item.weapon) {
+    const bonus = item.effects?.bonus ?? 0;
+    return { kind: 'weapon', item, base: ownWeapon(item, items), bonus, unresolved: false };
+  }
   const kind = gearKind(item);
   if (!kind) return null;
   let base = choice?.baseId ? (items.get(choice.baseId) ?? null) : null;
@@ -298,6 +305,16 @@ export function gearOf(
     base = only.length === 1 ? only[0] : null;
   }
   return { kind, item, base, bonus: magicBonus(item, choice), unresolved: !base };
+}
+
+/**
+ * A weapon with its own stats: itself. One of the user's own that is a kind of official weapon
+ * goes by that weapon's id and name (proficiency, mastery, "Longsword" in a feature), with its
+ * own damage and properties.
+ */
+function ownWeapon(item: Item, items: Map<string, Item>): Item {
+  const as = item.countsAs ? items.get(item.countsAs) : undefined;
+  return as?.weapon ? { ...item, id: as.id, name: as.name } : item;
 }
 
 function fits(base: Item, kind: GearKind): boolean {

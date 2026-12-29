@@ -1,5 +1,6 @@
 import { Character, Coins, InventoryEntry } from '../models/character';
 import { Item } from '../models/compendium';
+import { isCustomId } from '../homebrew/custom-background';
 import { toggleEquip } from '../characters/inventory';
 import { packParts } from '../characters/packs';
 import { GearChoice, armorSlot, bonusOptions } from '../characters/magic-base';
@@ -83,7 +84,7 @@ export function shopCatalog(items: Iterable<Item>): Item[] {
     norm(i.name)
       .replace(/\s*\([^)]*\)\s*$/, '')
       .replace(/,\s*or\s+/g, ', ');
-  const newer = new Set(all.filter((i) => i.edition === '2024').map(base));
+  const newer = new Set(all.filter((i) => i.edition === '2024' && !i.custom).map(base));
   return all
     .filter((i) => i.edition === '2024' || !newer.has(base(i)))
     .sort((a, b) => a.name.localeCompare(b.name));
@@ -103,6 +104,8 @@ export function itemIndex(items: Iterable<Item>): Map<string, Item> {
   const rank = (i: Item) => (i.magic ? 2 : 0) + (i.edition === '2024' ? 0 : 1);
   const out = new Map<string, Item>();
   for (const i of items) {
+    // the user's own items never stand for the ones the books' texts name
+    if (i.custom) continue;
     // "Lantern, Hooded" is also found as "Hooded Lantern"
     const n = norm(i.name);
     const flipped = /^([^,]+), ([^,]+)$/.exec(n);
@@ -261,7 +264,9 @@ export function applyStartingEquipment(
   chosenTools: { class: string[]; background: string[] },
   index: Map<string, Item>,
 ): Character {
-  const inventory: InventoryEntry[] = ch.inventory.filter((e) => e.source !== 'start');
+  // an own item bought here that isn't on this device (deleted, not synced yet) is kept
+  const lost = (e: InventoryEntry) => !!e.itemId && isCustomId(e.itemId) && !items.has(e.itemId);
+  const inventory: InventoryEntry[] = ch.inventory.filter((e) => e.source !== 'start' || lost(e));
   // the weapon each bought upgrade goes on, until the whole inventory is there
   const hosts = new Map<string, HostRef>();
   // packs saved in the starting inventory before they were opened on adding: they stay as packs
@@ -303,7 +308,7 @@ export function applyStartingEquipment(
     inventory.push({
       id,
       itemId,
-      name: itemId ? '' : name,
+      name: itemId ? (items.get(itemId)?.custom ? items.get(itemId)!.name : '') : name,
       qty,
       equipped: false,
       source: 'start',

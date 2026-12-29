@@ -1,0 +1,729 @@
+<dialog
+  #dialog
+  class="editor"
+  aria-labelledby="item-editor-title"
+  (close)="closed.emit()"
+  (cancel)="cancel($event)"
+>
+  <header class="head">
+    <h2 id="item-editor-title">{{ (item() ? 'hbitem.titleEdit' : 'hbitem.titleNew') | t }}</h2>
+    <button type="button" class="btn-ghost" (click)="cancel()">{{ 'hbitem.cancel' | t }}</button>
+  </header>
+
+  @if (data.error()) {
+    <p role="alert">{{ 'common.error' | t: { message: '' + data.error() } }}</p>
+  } @else if (!data.value()) {
+    <p>{{ 'common.loading' | t }}</p>
+  } @else {
+    @let d = draft();
+    <form class="layout" (submit)="$event.preventDefault(); save()" novalidate>
+      <div class="fields">
+        <!-- where it starts from -->
+        <section class="base" [attr.aria-label]="'hbitem.base' | t">
+          @if (d.basedOn; as b) {
+            <p class="based" data-testid="item-based-on">
+              {{ 'hbitem.basedOn' | t }} <strong>{{ b.name | dataName }}</strong>
+              <small>{{ 'hbitem.originalSafe' | t }}</small>
+            </p>
+          }
+          @if (!searching()) {
+            <p class="buttons">
+              <button
+                type="button"
+                class="btn"
+                (click)="searching.set(true)"
+                data-testid="item-use-base"
+              >
+                {{ (d.basedOn ? 'hbitem.changeBase' : 'hbitem.useBase') | t }}
+              </button>
+              @if (d.basedOn && !item()) {
+                <button type="button" class="btn-ghost" (click)="clearBase()">
+                  {{ 'hbitem.clearBase' | t }}
+                </button>
+              }
+            </p>
+            @if (!d.basedOn && !item()) {
+              <small>{{ 'hbitem.useBaseHint' | t }}</small>
+            }
+          } @else {
+            <label class="field">
+              <span class="label">{{ 'hbitem.searchBase' | t }}</span>
+              <small>{{ 'hbitem.searchBaseHint' | t }}</small>
+              <input
+                type="search"
+                autocomplete="off"
+                enterkeyhint="search"
+                [placeholder]="'homebrew.form.searchHint' | t"
+                [value]="query()"
+                (input)="query.set(value($event))"
+                (keydown.enter)="$event.preventDefault()"
+                data-testid="item-base-search"
+              />
+            </label>
+            @if (results(); as found) {
+              <ul class="results">
+                @for (i of found; track i.id) {
+                  <li>
+                    <button type="button" class="btn" (click)="copy(i)">
+                      <app-entry-card [entry]="i" />
+                    </button>
+                  </li>
+                } @empty {
+                  <li class="none">{{ 'homebrew.form.noItems' | t }}</li>
+                }
+              </ul>
+            }
+            <p class="buttons">
+              <button type="button" class="btn-ghost" (click)="searching.set(false)">
+                {{ 'hbitem.closeSearch' | t }}
+              </button>
+            </p>
+          }
+        </section>
+
+        <label class="field" [class.bad]="hasError('name')">
+          <span class="label">{{ 'homebrew.form.name' | t }}</span>
+          <input
+            type="text"
+            maxlength="100"
+            autocomplete="off"
+            [value]="d.name"
+            (input)="setName(value($event))"
+            data-testid="item-name"
+          />
+        </label>
+
+        <fieldset>
+          <legend>{{ 'hbitem.kind' | t }}</legend>
+          <div class="chips">
+            @for (k of kinds; track k) {
+              <button
+                type="button"
+                class="chip"
+                [attr.aria-pressed]="d.kind === k"
+                (click)="setKind(k)"
+                [attr.data-testid]="'item-kind-' + k"
+              >
+                {{ 'hbitem.kind.' + k | t }}
+              </button>
+            }
+          </div>
+          @if (d.kind === 'gear') {
+            <label class="field narrow">
+              <span class="label">{{ 'compendium.category' | t }}</span>
+              <select (change)="set({ category: value($event) })">
+                @for (c of categories; track c) {
+                  <option [value]="c" [selected]="c === d.category">
+                    {{ cap('itemCategory', c) }}
+                  </option>
+                }
+              </select>
+            </label>
+          }
+        </fieldset>
+
+        @switch (d.kind) {
+          @case ('weapon') {
+            @let w = d.weapon;
+            <fieldset
+              [class.bad]="hasError('damage') || hasError('range') || hasError('versatile')"
+            >
+              <legend>{{ 'hbitem.weapon' | t }}</legend>
+              <label class="field">
+                <span class="label">{{ 'hbitem.countsAs' | t }}</span>
+                <select
+                  (change)="setCountsAs(value($event))"
+                  data-testid="item-counts-as"
+                  aria-describedby="item-counts-hint"
+                >
+                  <option value="" [selected]="!w.countsAs">
+                    {{ (weaponAsked() ? 'gear.choose' : 'hbitem.countsAsNone') | t }}
+                  </option>
+                  @for (b of weaponChoices(); track b.id) {
+                    <option [value]="b.id" [selected]="b.id === w.countsAs">{{ shown(b) }}</option>
+                  }
+                </select>
+                <small id="item-counts-hint">
+                  {{ summaryOf(weaponOf(w.countsAs)) || ('hbitem.countsAsHint' | t) }}
+                </small>
+              </label>
+              @if (!w.countsAs) {
+                <div class="row">
+                  <label class="field">
+                    <span class="label">{{ 'hbitem.group' | t }}</span>
+                    <select (change)="setWeapon({ kind: $any(value($event)) || null })">
+                      <option value="simple" [selected]="w.kind === 'simple'">
+                        {{ cap('weapon', 'simple') }}
+                      </option>
+                      <option value="martial" [selected]="w.kind === 'martial'">
+                        {{ cap('weapon', 'martial') }}
+                      </option>
+                      <option value="" [selected]="!w.kind">{{ 'hbitem.groupNone' | t }}</option>
+                    </select>
+                  </label>
+                  <label class="field">
+                    <span class="label">{{ 'hbitem.reach' | t }}</span>
+                    <select (change)="setWeapon({ ranged: value($event) === 'ranged' })">
+                      <option value="melee" [selected]="!w.ranged">
+                        {{ 'hbitem.melee' | t }}
+                      </option>
+                      <option value="ranged" [selected]="w.ranged">
+                        {{ 'hbitem.ranged' | t }}
+                      </option>
+                    </select>
+                  </label>
+                </div>
+              }
+
+              <div class="row damage">
+                @if (w.die !== -1) {
+                  <label class="field small">
+                    <span class="label">{{
+                      (w.die === 0 ? 'hbitem.points' : 'hbitem.dice') | t
+                    }}</span>
+                    <input
+                      type="number"
+                      min="1"
+                      max="20"
+                      inputmode="numeric"
+                      [value]="w.dice"
+                      (input)="setWeapon({ dice: number($event) })"
+                      data-testid="item-dice"
+                    />
+                  </label>
+                }
+                <label class="field small">
+                  <span class="label">{{ 'hbitem.die' | t }}</span>
+                  <select
+                    (change)="setWeapon({ die: value($event) === '' ? null : +value($event) })"
+                    data-testid="item-die"
+                  >
+                    @if (w.die === null) {
+                      <option value="" selected>{{ 'gear.choose' | t }}</option>
+                    }
+                    @for (n of dice; track n) {
+                      <option [value]="n" [selected]="n === w.die">
+                        {{ 'hbitem.dieOf' | t: { n } }}
+                      </option>
+                    }
+                    <option value="0" [selected]="w.die === 0">{{ 'hbitem.dieFlat' | t }}</option>
+                    <option value="-1" [selected]="w.die === -1">{{ 'hbitem.dieNone' | t }}</option>
+                  </select>
+                </label>
+                @if (w.die !== -1) {
+                  <label class="field">
+                    <span class="label">{{ 'hbitem.damageType' | t }}</span>
+                    <select
+                      (change)="setWeapon({ type: value($event) })"
+                      data-testid="item-damage-type"
+                    >
+                      @if (!w.type) {
+                        <option value="" selected>{{ 'gear.choose' | t }}</option>
+                      }
+                      @for (t of damageTypes; track t) {
+                        <option [value]="t" [selected]="t === lower(w.type)">
+                          {{ cap('damage', t) }}
+                        </option>
+                      }
+                    </select>
+                  </label>
+                }
+              </div>
+
+              <div class="field" [class.bad]="hasError('properties')">
+                <span class="label" id="item-props">{{ 'sheet.properties' | t }}</span>
+                <div class="chips" role="group" aria-labelledby="item-props">
+                  @for (p of properties; track p) {
+                    <button
+                      type="button"
+                      class="chip"
+                      [attr.aria-pressed]="w.properties.includes(p)"
+                      (click)="toggleProperty(p)"
+                    >
+                      {{ p | term: 'property' }}
+                    </button>
+                  }
+                  @for (p of w.other; track p) {
+                    <button
+                      type="button"
+                      class="chip"
+                      aria-pressed="true"
+                      (click)="dropProperty(p)"
+                      [attr.title]="'hbitem.dropProperty' | t"
+                    >
+                      {{ p | term: 'property' }} ✕
+                    </button>
+                  }
+                </div>
+              </div>
+              @if (w.properties.includes('Versatile')) {
+                <label class="field narrow">
+                  <span class="label">{{ 'hbitem.versatile' | t }}</span>
+                  <input
+                    type="text"
+                    placeholder="1d10"
+                    autocomplete="off"
+                    [value]="w.versatile"
+                    (input)="setWeapon({ versatile: lower(value($event)).trim() })"
+                  />
+                </label>
+              }
+              @if (hasRange(w)) {
+                <div class="row">
+                  <label class="field small">
+                    <span class="label">{{ 'hbitem.rangeNormal' | t }}</span>
+                    <input
+                      type="number"
+                      min="5"
+                      step="5"
+                      inputmode="numeric"
+                      [value]="w.normal"
+                      (input)="setWeapon({ normal: number($event) })"
+                    />
+                  </label>
+                  <label class="field small">
+                    <span class="label">{{ 'hbitem.rangeLong' | t }}</span>
+                    <input
+                      type="number"
+                      min="5"
+                      step="5"
+                      inputmode="numeric"
+                      [value]="w.long"
+                      (input)="setWeapon({ long: number($event) })"
+                    />
+                  </label>
+                </div>
+              }
+              <label class="field narrow">
+                <span class="label">{{ 'sheet.mastery' | t }}</span>
+                <select (change)="setWeapon({ mastery: value($event) || null })">
+                  <option value="" [selected]="!w.mastery">{{ 'compendium.none' | t }}</option>
+                  @for (m of masteries; track m) {
+                    <option [value]="m" [selected]="m === w.mastery">
+                      {{ m | term: 'mastery' }}
+                    </option>
+                  }
+                </select>
+              </label>
+            </fieldset>
+          }
+
+          @case ('armor') {
+            @let a = d.armor;
+            <fieldset [class.bad]="hasError('ac') || hasError('strength')">
+              <legend>{{ 'hbitem.kind.armor' | t }}</legend>
+              <label class="field">
+                <span class="label">{{ 'hbitem.fillArmor' | t }}</span>
+                <select (change)="fillArmor(value($event))" data-testid="item-fill-armor">
+                  <option value="">{{ 'gear.choose' | t }}</option>
+                  @for (b of armorChoices(); track b.id) {
+                    <option [value]="b.id">{{ shown(b) }}</option>
+                  }
+                </select>
+                <small>{{ 'hbitem.fillArmorHint' | t }}</small>
+              </label>
+              <div class="row">
+                <label class="field">
+                  <span class="label">{{ 'compendium.category' | t }}</span>
+                  <select (change)="setArmorKind($any(value($event)))">
+                    @for (k of armorKinds; track k) {
+                      <option [value]="k" [selected]="k === a.kind">{{ cap('armor', k) }}</option>
+                    }
+                  </select>
+                </label>
+                <label class="field small">
+                  <span class="label">{{ 'hbitem.baseAC' | t }}</span>
+                  <input
+                    type="number"
+                    min="1"
+                    max="30"
+                    inputmode="numeric"
+                    [value]="a.baseAC"
+                    (input)="setArmor({ baseAC: number($event) })"
+                    data-testid="item-ac"
+                  />
+                </label>
+              </div>
+              <div class="row">
+                <label class="field">
+                  <span class="label">{{ 'hbitem.dex' | t }}</span>
+                  <select
+                    (change)="setArmor({ dexCap: value($event) === '' ? null : +value($event) })"
+                  >
+                    <option value="" [selected]="a.dexCap === null">
+                      {{ 'hbitem.dexAll' | t }}
+                    </option>
+                    @for (n of [1, 2, 3, 4, 5]; track n) {
+                      <option [value]="n" [selected]="a.dexCap === n">
+                        {{ 'hbitem.dexMax' | t: { n } }}
+                      </option>
+                    }
+                    <option value="0" [selected]="a.dexCap === 0">
+                      {{ 'hbitem.dexNone' | t }}
+                    </option>
+                  </select>
+                </label>
+                <label class="field small">
+                  <span class="label">{{ 'hbitem.strength' | t }}</span>
+                  <input
+                    type="number"
+                    min="1"
+                    max="30"
+                    inputmode="numeric"
+                    [value]="a.strength"
+                    (input)="setArmor({ strength: number($event) })"
+                  />
+                </label>
+              </div>
+              <label class="inline">
+                <input
+                  type="checkbox"
+                  [checked]="a.stealthDisadvantage"
+                  (change)="setArmor({ stealthDisadvantage: checked($event) })"
+                />
+                {{ 'hbitem.stealth' | t }}
+              </label>
+            </fieldset>
+          }
+
+          @case ('shield') {
+            <fieldset [class.bad]="hasError('ac')">
+              <legend>{{ 'hbitem.kind.shield' | t }}</legend>
+              <label class="field narrow">
+                <span class="label">{{ 'hbitem.shieldAC' | t }}</span>
+                <input
+                  type="number"
+                  min="1"
+                  max="10"
+                  inputmode="numeric"
+                  [value]="d.shieldAC"
+                  (input)="set({ shieldAC: number($event) })"
+                  data-testid="item-shield-ac"
+                />
+                <small>{{ 'hbitem.shieldHint' | t }}</small>
+              </label>
+            </fieldset>
+          }
+        }
+
+        <!-- magic -->
+        @if (d.kind !== 'gear') {
+          <fieldset>
+            <legend>{{ 'hbitem.magic' | t }}</legend>
+            @if (d.kind !== 'magic') {
+              <label class="inline">
+                <input
+                  type="checkbox"
+                  [checked]="d.magical"
+                  (change)="set({ magical: checked($event) })"
+                  data-testid="item-magical"
+                />
+                {{ 'hbitem.isMagic' | t }}
+              </label>
+            }
+            @if (magical()) {
+              <div class="row">
+                @if (d.kind === 'magic') {
+                  <label class="field">
+                    <span class="label">{{ 'compendium.magicType' | t }}</span>
+                    <select (change)="set({ magicType: value($event) })">
+                      @for (m of magicTypes; track m) {
+                        <option [value]="m" [selected]="m === d.magicType">
+                          {{ cap('magicType', m) }}
+                        </option>
+                      }
+                    </select>
+                  </label>
+                }
+                <label class="field">
+                  <span class="label">{{ 'compendium.rarity' | t }}</span>
+                  <select
+                    (change)="set({ rarity: value($event) || null })"
+                    data-testid="item-rarity"
+                  >
+                    <option value="" [selected]="!d.rarity">{{ 'hbitem.noRarity' | t }}</option>
+                    @for (r of rarities; track r) {
+                      <option [value]="r" [selected]="r === d.rarity">
+                        {{ cap('rarity', r) }}
+                      </option>
+                    }
+                  </select>
+                </label>
+              </div>
+              @if (d.kind !== 'magic') {
+                <div class="field">
+                  <span class="label" id="item-bonus">{{
+                    (d.kind === 'weapon' ? 'hbitem.bonusWeapon' : 'hbitem.bonusArmor') | t
+                  }}</span>
+                  <div class="chips" role="group" aria-labelledby="item-bonus">
+                    @for (n of bonuses; track n) {
+                      <button
+                        type="button"
+                        class="chip num"
+                        [attr.aria-pressed]="d.bonus === n"
+                        (click)="setBonus(n)"
+                        [attr.data-testid]="'item-bonus-' + n"
+                      >
+                        {{ n ? '+' + n : ('compendium.none' | t) }}
+                      </button>
+                    }
+                  </div>
+                </div>
+              }
+              <label class="inline">
+                <input
+                  type="checkbox"
+                  [checked]="d.attunement"
+                  (change)="set({ attunement: checked($event) })"
+                  data-testid="item-attunement"
+                />
+                {{ 'hbitem.attunement' | t }}
+              </label>
+              @if (d.attunement) {
+                <label class="field">
+                  <span class="label">{{ 'hbitem.attunementBy' | t }}</span>
+                  <input
+                    type="text"
+                    maxlength="80"
+                    [placeholder]="'hbitem.attunementAnyone' | t"
+                    [value]="d.attunementBy"
+                    (input)="set({ attunementBy: value($event) })"
+                  />
+                </label>
+              }
+            }
+          </fieldset>
+        }
+
+        <!-- the other two things the sheet works out -->
+        @if (magical() || d.spell) {
+          <fieldset [class.bad]="hasError('spell')">
+            <legend>{{ 'hbitem.effects' | t }}</legend>
+            @if (d.kind === 'magic') {
+              <label class="inline">
+                <input
+                  type="checkbox"
+                  [checked]="!!d.upgrade"
+                  (change)="setUpgradeOn(checked($event))"
+                  data-testid="item-upgrade"
+                />
+                {{ 'hbitem.upgrade' | t }}
+              </label>
+              @if (d.upgrade; as u) {
+                <div class="nested">
+                  <label class="field">
+                    <span class="label">{{ 'hbitem.upgradeOn' | t }}</span>
+                    <select (change)="setUpgrade({ property: value($event) })">
+                      <option value="" [selected]="!u.property">
+                        {{ 'hbitem.upgradeAny' | t }}
+                      </option>
+                      @for (p of properties; track p) {
+                        <option [value]="lower(p)" [selected]="lower(p) === u.property">
+                          {{ 'hbitem.upgradeWith' | t: { property: (p | term: 'property') } }}
+                        </option>
+                      }
+                    </select>
+                  </label>
+                  <div class="field">
+                    <span class="label" id="item-up-bonus">{{ 'hbitem.bonusWeapon' | t }}</span>
+                    <div class="chips" role="group" aria-labelledby="item-up-bonus">
+                      @for (n of bonuses; track n) {
+                        <button
+                          type="button"
+                          class="chip num"
+                          [attr.aria-pressed]="u.bonus === n"
+                          (click)="setUpgrade({ bonus: n })"
+                        >
+                          {{ n ? '+' + n : ('compendium.none' | t) }}
+                        </button>
+                      }
+                    </div>
+                  </div>
+                  <label class="inline">
+                    <input
+                      type="checkbox"
+                      [checked]="u.rangedOnly"
+                      (change)="setUpgrade({ rangedOnly: checked($event) })"
+                    />
+                    {{ 'hbitem.upgradeRanged' | t }}
+                  </label>
+                  <label class="inline">
+                    <input
+                      type="checkbox"
+                      [checked]="u.ignoresLoading"
+                      (change)="setUpgrade({ ignoresLoading: checked($event) })"
+                    />
+                    {{ 'hbitem.upgradeLoading' | t }}
+                  </label>
+                  <label class="inline">
+                    <input
+                      type="checkbox"
+                      [checked]="u.freeAmmo"
+                      (change)="setUpgrade({ freeAmmo: checked($event) })"
+                    />
+                    {{ 'hbitem.upgradeAmmo' | t }}
+                  </label>
+                </div>
+              }
+            }
+            <label class="inline">
+              <input
+                type="checkbox"
+                [checked]="!!d.spell"
+                (change)="setSpellOn(checked($event))"
+                data-testid="item-spell"
+              />
+              {{ 'hbitem.spell' | t }}
+            </label>
+            @if (d.spell; as s) {
+              @let st = spellStats();
+              <div class="nested">
+                <div class="row">
+                  <label class="field small">
+                    <span class="label">{{ 'hbitem.spellFrom' | t }}</span>
+                    <select (change)="setSpell({ minLevel: +value($event) })">
+                      @for (n of spellLevels; track n) {
+                        <option [value]="n" [selected]="n === s.minLevel">
+                          {{ n === 0 ? ('spell.cantrip' | t) : n }}
+                        </option>
+                      }
+                    </select>
+                  </label>
+                  <label class="field small">
+                    <span class="label">{{ 'hbitem.spellTo' | t }}</span>
+                    <select (change)="setSpell({ maxLevel: +value($event) })">
+                      @for (n of spellLevels; track n) {
+                        <option [value]="n" [selected]="n === s.maxLevel">
+                          {{ n === 0 ? ('spell.cantrip' | t) : n }}
+                        </option>
+                      }
+                    </select>
+                  </label>
+                </div>
+                <label class="inline">
+                  <input
+                    type="checkbox"
+                    [checked]="s.kind === 'scroll'"
+                    (change)="setSpell({ kind: checked($event) ? 'scroll' : 'bound' })"
+                  />
+                  {{ 'hbitem.spellUsed' | t }}
+                </label>
+                <label class="inline">
+                  <input
+                    type="checkbox"
+                    [checked]="st.mode !== 'none'"
+                    (change)="setSpellStats(checked($event) ? {} : null)"
+                  />
+                  {{ (st.mode === 'byLevel' ? 'hbitem.spellByLevel' : 'hbitem.spellOwn') | t }}
+                </label>
+                @if (st.mode === 'flat') {
+                  <div class="row">
+                    <label class="field small">
+                      <span class="label">{{ 'hbitem.spellDC' | t }}</span>
+                      <input
+                        type="number"
+                        min="1"
+                        max="30"
+                        inputmode="numeric"
+                        [value]="st.dc"
+                        (change)="setSpellStats({ dc: number($event) ?? 13 })"
+                      />
+                    </label>
+                    <label class="field small">
+                      <span class="label">{{ 'hbitem.spellAttack' | t }}</span>
+                      <input
+                        type="number"
+                        min="0"
+                        max="20"
+                        inputmode="numeric"
+                        [value]="st.attack"
+                        (change)="setSpellStats({ attack: number($event) ?? 5 })"
+                      />
+                    </label>
+                  </div>
+                }
+              </div>
+            }
+          </fieldset>
+        }
+
+        <label class="field">
+          <span class="label">{{ 'homebrew.form.description' | t }}</span>
+          <small>{{ 'hbitem.descriptionHint' | t }}</small>
+          <textarea
+            rows="6"
+            [value]="d.description"
+            (input)="set({ description: value($event) })"
+            data-testid="item-description"
+          ></textarea>
+        </label>
+
+        <div class="row">
+          <div class="field" [class.bad]="hasError('cost')">
+            <span class="label" id="item-cost">{{ 'compendium.costLabel' | t }}</span>
+            <span class="cost" role="group" aria-labelledby="item-cost">
+              <input
+                type="number"
+                min="0"
+                step="any"
+                inputmode="decimal"
+                [attr.aria-label]="'compendium.costLabel' | t"
+                [value]="d.cost.amount"
+                (input)="set({ cost: { amount: number($event), unit: d.cost.unit } })"
+                data-testid="item-cost"
+              />
+              <select
+                [attr.aria-label]="'hbitem.coin' | t"
+                (change)="set({ cost: { amount: d.cost.amount, unit: value($event) } })"
+              >
+                @for (c of coins; track c) {
+                  <option [value]="c" [selected]="c === d.cost.unit">
+                    {{ 'compendium.coin.' + c | t }}
+                  </option>
+                }
+              </select>
+            </span>
+          </div>
+          <label class="field small" [class.bad]="hasError('weight')">
+            <span class="label">{{ 'hbitem.weight' | t }}</span>
+            <input
+              type="number"
+              min="0"
+              step="any"
+              inputmode="decimal"
+              [value]="d.weight"
+              (input)="set({ weight: number($event) })"
+            />
+          </label>
+        </div>
+      </div>
+
+      <aside class="outcome" [attr.aria-label]="'hbitem.outcome' | t">
+        <h3>{{ 'hbitem.outcome' | t }}</h3>
+        <div class="card" data-testid="item-preview"><app-entry-card [entry]="preview()" /></div>
+        <ul class="does" data-testid="item-does">
+          @for (l of does(); track l.key) {
+            <li>{{ 'hbitem.does.' + l.key | t: { n: l.n ?? 0 } }}</li>
+          }
+        </ul>
+        <small>{{ 'hbitem.notComputed' | t }}</small>
+      </aside>
+
+      <footer class="foot">
+        @if (submitted() && errorTexts().length) {
+          <div class="errors" role="alert">
+            <strong>{{ 'homebrew.form.errors' | t }}</strong>
+            <ul>
+              @for (e of errorTexts(); track e.key) {
+                <li>{{ e.text }}</li>
+              }
+            </ul>
+          </div>
+        }
+        <button type="submit" class="btn btn-primary" data-testid="item-save">
+          {{ 'hbitem.save' | t }}
+        </button>
+      </footer>
+    </form>
+  }
+</dialog>

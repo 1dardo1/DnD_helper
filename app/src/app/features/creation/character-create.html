@@ -1001,6 +1001,16 @@
                     </span>
                   </div>
                 }
+                <p class="create-own">
+                  <button
+                    type="button"
+                    class="btn"
+                    (click)="createShopItem()"
+                    data-testid="item-create-shop"
+                  >
+                    {{ 'hbitem.create' | t }}
+                  </button>
+                </p>
                 <app-item-browser
                   [tree]="shopTree()"
                   [entries]="shopVisible()"

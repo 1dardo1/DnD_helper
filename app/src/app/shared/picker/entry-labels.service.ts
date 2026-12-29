@@ -439,8 +439,8 @@ export class EntryLabels {
     };
   }
 
-  /** The user's own backgrounds: "Custom" and whether the DM approved it (honour system). */
-  private customMarks(b: Background): CardSummary['marks'] {
+  /** The user's own backgrounds and items: "Custom" and whether the DM approved it (honour system). */
+  private customMarks(b: Entry): CardSummary['marks'] {
     return [
       { text: this.t('homebrew.mark'), title: this.t('homebrew.markTitle'), tone: 'custom' },
       b.dmApproved
@@ -628,7 +628,7 @@ export class EntryLabels {
     const kind = i.magic?.rarity
       ? `${capitalise(this.term('magicType', i.magic.type))} · ${this.term('rarity', i.magic.rarity)}`
       : capitalise(this.term('itemCategory', i.category));
-    return { kicker: kind, facts: facts.slice(0, 3), marks: [] };
+    return { kicker: kind, facts: facts.slice(0, 3), marks: i.custom ? this.customMarks(i) : [] };
   }
 
   /** "Grande · Dragón · VD 10" and AC, HP and speeds. */

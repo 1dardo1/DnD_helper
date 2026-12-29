@@ -11,7 +11,7 @@ import {
 } from '../data/data-source';
 import { gitBlobSha } from '../data/git-sha';
 import { LocalDb, StoreName } from '../storage/local-db';
-import { CustomBackground, normalizeCustomBackground } from './custom-background';
+import { CustomBackground, HOMEBREW_DIR, normalizeCustomBackground } from './custom-background';
 import {
   HomebrewRecord,
   decideMissingRemote,
@@ -19,9 +19,10 @@ import {
   idOf,
   needsRead,
   pathOf,
-  planBackgroundImport,
+  planHomebrewImport,
   toPush,
 } from './homebrew-sync';
+import { CustomItem, ITEMS_DIR, buildItem, emptyItemDraft } from './custom-item';
 import { HomebrewStore } from './homebrew-store.service';
 
 function bg(
@@ -42,14 +43,14 @@ const record = (
   b: CustomBackground,
   status: HomebrewRecord['status'] = 'synced',
   baseSha: string | null = 'sha1',
-): HomebrewRecord => ({ background: b, status, baseSha });
+): HomebrewRecord<CustomBackground> => ({ entry: b, status, baseSha });
 
 const OLD = '2026-11-01T10:00:00.000Z';
 const NEW = '2026-11-02T10:00:00.000Z';
 
 describe('paths', () => {
   it('maps ids to homebrew/backgrounds/<id>.json and back', () => {
-    expect(pathOf('custom-a-b')).toBe('homebrew/backgrounds/custom-a-b.json');
+    expect(pathOf(HOMEBREW_DIR, 'custom-a-b')).toBe('homebrew/backgrounds/custom-a-b.json');
     expect(idOf('homebrew/backgrounds/custom-a-b.json')).toBe('custom-a-b');
   });
 });
@@ -60,7 +61,7 @@ describe('sync decisions', () => {
     expect(needsRead(undefined, 'x')).toBe(true);
     expect(needsRead(r, 'sha1')).toBe(false);
     expect(needsRead(r, 'sha2')).toBe(true);
-    expect(needsRead(record(r.background, 'pending-delete'), 'sha2')).toBe(false);
+    expect(needsRead(record(r.entry, 'pending-delete'), 'sha2')).toBe(false);
   });
 
   it('adds new files, and a synced background takes the repo version', () => {
@@ -82,7 +83,10 @@ describe('sync decisions', () => {
   it('uploads again a background whose file vanished, and forgets a deleted one', () => {
     const r = record(bg('custom-a-aaaaaa', OLD));
     expect(decideMissingRemote(r)).toBe('upload');
-    expect(decideMissingRemote(record(r.background, 'pending-delete'))).toBe('forget');
+    expect(decideMissingRemote(record(r.entry, 'pending-delete'))).toBe('forget');
+    // items: a deletion made on another device stands, unless it was edited here meanwhile
+    expect(decideMissingRemote(r, 'forget')).toBe('forget');
+    expect(decideMissingRemote(record(r.entry, 'local'), 'forget')).toBe('upload');
   });
 
   it('pushes edited, deleted and vanished backgrounds only', () => {
@@ -101,7 +105,7 @@ describe('sync decisions', () => {
 describe('backup import plan', () => {
   it('adds new ones and keeps the most recently edited version', () => {
     const here = [bg('custom-a-aaaaaa', NEW), bg('custom-b-bbbbbb', OLD)];
-    const plan = planBackgroundImport(
+    const plan = planHomebrewImport(
       [
         bg('custom-a-aaaaaa', OLD), // older than here: skipped
         bg('custom-b-bbbbbb', NEW), // newer: replaces
@@ -172,8 +176,8 @@ class FakeRepo implements Partial<DataSource> {
     if (old && (await gitBlobSha(old)) !== sha) throw new ConflictError(path);
     this.files.delete(path);
   }
-  put(b: CustomBackground) {
-    this.files.set(pathOf(b.id), toJsonText(b));
+  put(b: { id: string }, dir = HOMEBREW_DIR) {
+    this.files.set(pathOf(dir, b.id), toJsonText(b));
   }
   private check() {
     if (this.offline) throw new DataSourceError('network error');
@@ -195,7 +199,10 @@ describe('HomebrewStore', () => {
     const result = await store.sync(src(repo));
     expect(result.uploaded).toBe(1);
     expect([...repo.files.keys()]).toEqual(['homebrew/backgrounds/custom-a-aaaaaa.json']);
-    expect(JSON.parse(repo.files.get(pathOf(b.id))!)).toMatchObject({ id: b.id, custom: true });
+    expect(JSON.parse(repo.files.get(pathOf(HOMEBREW_DIR, b.id))!)).toMatchObject({
+      id: b.id,
+      custom: true,
+    });
     expect(store.pending()).toBe(0);
   });
 
@@ -224,7 +231,9 @@ describe('HomebrewStore', () => {
     repo.put(bg('custom-a-aaaaaa', '2026-11-03T12:00:00.000Z', { description: 'theirs 2' }));
     await store.sync(src(repo));
     expect(store.backgrounds()[0].description).toBe('mine 2');
-    expect(JSON.parse(repo.files.get(pathOf('custom-a-aaaaaa'))!).description).toBe('mine 2');
+    expect(JSON.parse(repo.files.get(pathOf(HOMEBREW_DIR, 'custom-a-aaaaaa'))!).description).toBe(
+      'mine 2',
+    );
   });
 
   it('deleting removes the file from the repo; a never-uploaded one just disappears', async () => {
@@ -257,7 +266,9 @@ describe('HomebrewStore', () => {
     await store.sync(src(repo));
     await store.setApproved('custom-a-aaaaaa', true);
     await store.sync(src(repo));
-    expect(JSON.parse(repo.files.get(pathOf('custom-a-aaaaaa'))!).dmApproved).toBe(true);
+    expect(JSON.parse(repo.files.get(pathOf(HOMEBREW_DIR, 'custom-a-aaaaaa'))!).dmApproved).toBe(
+      true,
+    );
   });
 
   it('imports from a backup without losing newer local edits', async () => {
@@ -269,5 +280,64 @@ describe('HomebrewStore', () => {
     ]);
     expect(plan).toMatchObject({ added: 1, skipped: 1 });
     expect(store.backgrounds().map((b) => b.description)).toEqual(['local', 'x']);
+  });
+
+  describe('own items', () => {
+    const thing = (name: string, updatedAt = OLD): CustomItem => ({
+      ...buildItem({ ...emptyItemDraft(), name }, { device: 'PC', now: new Date(updatedAt) }),
+      id: `custom-${name}-aaaaaa`,
+    });
+
+    it('go to homebrew/items, apart from the backgrounds', async () => {
+      const { store, repo } = setup();
+      await store.save(bg('custom-x-aaaaaa', OLD));
+      await store.items.save(thing('x'));
+      expect(store.pending()).toBe(2);
+      expect(await store.sync(src(repo))).toMatchObject({ uploaded: 2 });
+      expect([...repo.files.keys()]).toEqual([
+        'homebrew/backgrounds/custom-x-aaaaaa.json',
+        'homebrew/items/custom-x-aaaaaa.json',
+      ]);
+      expect(store.pending()).toBe(0);
+      expect(store.items.list().map((i) => i.type)).toEqual(['item']);
+      expect(store.backgrounds().map((b) => b.type)).toEqual(['background']);
+    });
+
+    it('arrive from another device, and stay on the device to use offline', async () => {
+      const { store, repo } = setup();
+      repo.put(thing('x'), ITEMS_DIR);
+      expect(await store.sync(src(repo))).toMatchObject({ added: 1 });
+      // a new start of the app, without a connection
+      const again = TestBed.runInInjectionContext(() => new HomebrewStore());
+      await again.load();
+      expect(again.items.list()).toEqual(store.items.list());
+      expect(again.backgrounds()).toEqual([]);
+      repo.offline = true;
+      await again.items.save(thing('y'));
+      await expect(again.sync(src(repo))).rejects.toThrow('network');
+      expect(again.items.list().map((i) => i.name)).toEqual(['x', 'y']);
+    });
+
+    it('deleted on another device: gone here too, unless edited here meanwhile', async () => {
+      const { store, repo } = setup();
+      await store.items.save(thing('x'));
+      await store.items.save(thing('y'));
+      await store.sync(src(repo));
+      repo.files.clear();
+      await store.items.save({ ...thing('y', NEW), description: 'mine' });
+      await store.sync(src(repo));
+      expect(store.items.list().map((i) => i.name)).toEqual(['y']);
+      expect([...repo.files.keys()]).toEqual(['homebrew/items/custom-y-aaaaaa.json']);
+    });
+
+    it('deleted here: the file goes too', async () => {
+      const { store, repo } = setup();
+      await store.items.save(thing('x'));
+      await store.sync(src(repo));
+      await store.items.remove('custom-x-aaaaaa');
+      expect(store.items.list()).toEqual([]);
+      expect(await store.sync(src(repo))).toMatchObject({ deleted: 1 });
+      expect(repo.files.size).toBe(0);
+    });
   });
 });

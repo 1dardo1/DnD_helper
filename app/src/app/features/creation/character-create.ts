@@ -176,6 +176,7 @@ import { LeaveCheck } from './unsaved-edit.guard';
 import { LoadError } from '../compendium/load-error';
 import { BackgroundEditor } from '../homebrew/background-editor';
 import { HomebrewBadge } from '../homebrew/homebrew-badge';
+import { OwnItems } from '../homebrew/own-items.service';
 
 const DRAFT_KEY = 'dnd-helper.draft';
 
@@ -485,7 +486,7 @@ export class CharacterCreate implements LeaveCheck {
   /** Simple and martial weapons (not magic ones), for "a weapon of your choice". */
   private readonly weaponItems = computed(() =>
     [...this.items.values()]
-      .filter((i) => !!i.weapon?.kind && !i.magic)
+      .filter((i) => !!i.weapon?.kind && !i.magic && !i.custom)
       .sort((a, b) => a.name.localeCompare(b.name)),
   );
   protected readonly weaponNames = computed(() => this.weaponItems().map((i) => i.name));
@@ -527,7 +528,9 @@ export class CharacterCreate implements LeaveCheck {
     const sheet = this.sheet();
     if (!sheet) return [];
     return [...this.items.values()]
-      .filter((i) => i.weapon?.mastery && proficientWith(sheet.proficiencies.weapons, i))
+      .filter(
+        (i) => i.weapon?.mastery && !i.countsAs && proficientWith(sheet.proficiencies.weapons, i),
+      )
       .sort((a, b) => a.name.localeCompare(b.name));
   });
   protected readonly expertiseTotal = computed(() =>
@@ -566,6 +569,17 @@ export class CharacterCreate implements LeaveCheck {
       .filter((b) => b.item)
       .map((b) => ({ ...b, price: shopPriceCp(b.item, b.bonus) ?? 0 })),
   );
+  private readonly ownItems = inject(OwnItems);
+
+  /** The form to make an item; it goes to the basket (free if it has no price). */
+  protected async createShopItem(): Promise<void> {
+    const saved = await this.ownItems.open();
+    if (!saved) return;
+    const rules = await this.rules.load();
+    this.data.update((d) => d && { ...d, rules });
+    this.pick(saved.id);
+  }
+
   /** Everything that can be bought: items with a price, magic ones at the DMG price. */
   protected readonly shopItems = computed(() => shopCatalog(this.items.values()));
   /** Gold of the chosen options, before buying anything (copper pieces). */

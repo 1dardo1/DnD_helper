@@ -267,6 +267,8 @@ export interface InventoryEntry {
   onEntryId?: string;
   /** Items that hold a spell of the player's choice (Spell Scroll...): the spell's id. */
   spellId?: string;
+  /** Magic items that require Attunement: the character is attuned to it (absent: not). */
+  attuned?: boolean;
 }
 
 export interface Coins {
@@ -462,6 +464,13 @@ function replicatedBonus(e: InventoryEntry): InventoryEntry {
   return m ? { ...e, bonus: Number(m[1]) } : e;
 }
 
+/** Attuned or nothing: any other value of the field goes away. */
+function attunedMark(e: InventoryEntry): InventoryEntry {
+  if (e.attuned === undefined || e.attuned === true) return e;
+  const { attuned: _other, ...rest } = e;
+  return rest;
+}
+
 /** '' or anything that isn't a string becomes null: "no folder" has one spelling everywhere. */
 function normalizeFolder(raw: unknown): string | null {
   return typeof raw === 'string' && raw.trim() ? raw.trim() : null;
@@ -483,7 +492,9 @@ export function normalizeCharacter(raw: unknown): Character | null {
     ...(portrait ? { portrait } : {}),
     choices: normalizeChoices(base.choices, c.choices),
     equipped: { ...base.equipped, ...(c.equipped ?? {}) },
-    inventory: (c.inventory ?? inventoryFromEquipped(c.equipped)).map(replicatedBonus),
+    inventory: (c.inventory ?? inventoryFromEquipped(c.equipped))
+      .map(replicatedBonus)
+      .map(attunedMark),
     state: normalizeState(base.state, c.state),
     classes: (c.classes ?? []).map((k) => {
       const hp = k.hp ?? [];
