@@ -208,11 +208,6 @@ export class CompendiumService {
     return p;
   }
 
-  /** How many files are coming from the network (not from the device). */
-  downloading(): number {
-    return this.downloads.size;
-  }
-
   // -- the copy to work offline (OfflineCopyService) ------------------------------------------
 
   /**

@@ -14,7 +14,6 @@ export function fakeCompendium(
     inUse: signal(new Set(Object.keys(english))),
     busy: signal(false),
     offline: signal(false),
-    downloading: () => 0,
     all: async (type: EntryType) => english[type] ?? [],
     translated: async (type: EntryType) => translated[type] ?? [],
   } as unknown as CompendiumService;

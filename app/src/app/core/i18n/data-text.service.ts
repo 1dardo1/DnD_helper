@@ -19,6 +19,9 @@ export interface Translations {
   entries: Map<EntryType, Map<string, Entry>>;
 }
 
+/** Longest a page with all its data waits for the translations before being drawn. */
+const DRAW_WAIT_MS = 1500;
+
 /**
  * Game content in the selected language. The rules always work with the English data; what's shown
  * goes through here. data/es/*.json has the same structure as data/*.json, so walking both side by
@@ -95,11 +98,10 @@ export class DataTextService {
   /**
    * To wait for before drawing a page that has all its data: its texts are about to arrive too,
    * and it is drawn (and its lists sorted) once in the user's language, not first in English.
-   * Only a moment, and not while many files are being downloaded (the first visit): the page is
-   * shown in English meanwhile.
+   * Only for a moment: with a slow connection the page is shown in English meanwhile.
    */
-  async drawOnce(): Promise<void> {
-    if (this.compendium.downloading() <= 4) await this.settled(500);
+  drawOnce(): Promise<void> {
+    return this.settled(DRAW_WAIT_MS);
   }
 
   /** Changes when the texts shown change (language switched, translations loaded). */
