@@ -3,8 +3,8 @@
  * Pure helpers: which tabs a character has, how they go in the URL and which one was used last.
  */
 export const SHEET_TABS = [
-  'resumen',
   'combate',
+  'resumen',
   'rasgos',
   'conjuros',
   'equipo',
@@ -55,7 +55,7 @@ export function hasSpellsTab(sheet: TabInput, featSpells: number): boolean {
   );
 }
 
-/** The tabs this character has, in order. Summary, Combat, Features, Equipment and Notes always show. */
+/** The tabs this character has, in order. Combat, Summary, Features, Equipment and Notes always show. */
 export function visibleTabs(sheet: TabInput, ctx: TabContext): SheetTab[] {
   return SHEET_TABS.filter((tab) => {
     if (tab === 'conjuros') return hasSpellsTab(sheet, ctx.featSpells);

@@ -119,7 +119,7 @@ async function scenario(browser, w, h) {
   await p.goto(`${BASE}/characters/${CH}`);
   await settle(p, 2000);
   for (const t of ['rasgos', 'conjuros', 'equipo', 'notas', 'resumen']) {
-    const l = p.locator(`nav.tabs a[data-tab="${t}"]`);
+    const l = p.locator(`nav.sheet-tabs a[data-tab="${t}"]`);
     if (await l.count()) {
       await l.click();
       await settle(p, 250);

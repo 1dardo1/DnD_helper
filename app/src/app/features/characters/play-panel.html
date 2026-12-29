@@ -1,31 +1,9 @@
-@if (part() === 'bar') {
-  <!-- Always at hand, on every tab: hit points, AC, initiative and the rests. -->
-  <div class="bar" role="group" [attr.aria-label]="'play.title' | t">
-    <div class="bar-stats">
-      <span class="stat hp" aria-live="polite" [class.low]="hp() * 2 <= maxHp()">
-        <small>{{ 'sheet.hitPointsShort' | t }}</small>
-        <strong>{{ hp() }}</strong
-        ><span class="max">/ {{ maxHp() }}</span>
-        @if (state().hpTemp) {
-          <span class="temp">+{{ state().hpTemp }}</span>
-        }
-        @if (state().concentration) {
-          <abbr class="conc-dot" [title]="'sheetx.conc.title' | t">{{
-            'sheetx.spell.concShort' | t
-          }}</abbr>
-        }
-      </span>
-      <span class="stat">
-        <small>{{ 'sheet.armorClassShort' | t }}</small>
-        <strong>{{ sheet().armorClass.value }}</strong>
-      </span>
-      <span class="stat">
-        <small>{{ 'sheet.initiative' | t }}</small>
-        <strong>{{ signed(sheet().initiative) }}</strong>
-      </span>
-    </div>
-    <div class="bar-hp">
+@switch (part()) {
+  @case ('quick') {
+    <!-- Tablets and wide screens: damage and healing without opening anything. -->
+    <div class="quick">
       <input
+        #amountBox
         type="number"
         inputmode="numeric"
         min="0"
@@ -33,35 +11,76 @@
         (input)="amount.set(num($event))"
         enterkeyhint="done"
         [attr.aria-label]="'sheetx.bar.amount' | t"
-        [placeholder]="'sheet.hitPointsShort' | t"
+        [placeholder]="'sheetx.hp.howMany' | t"
       />
-      <button type="button" (click)="damage()">{{ 'play.damage' | t }}</button>
-      <button type="button" (click)="heal()">{{ 'play.heal' | t }}</button>
+      <button type="button" class="hurt" (click)="damage()">{{ 'play.damage' | t }}</button>
+      <button type="button" class="cure" (click)="heal()">{{ 'play.heal' | t }}</button>
     </div>
-    <div class="bar-rests">
-      <button
-        type="button"
-        (click)="shortRest()"
-        [attr.aria-label]="'play.shortRest' | t"
-        [title]="'play.shortRest' | t"
-      >
-        {{ 'play.shortRestBar' | t }}
-      </button>
-      <button
-        type="button"
-        (click)="longRest()"
-        [attr.aria-label]="'play.longRest' | t"
-        [title]="'play.longRest' | t"
-      >
-        {{ 'play.longRestBar' | t }}
-      </button>
+  }
+
+  @case ('hp') {
+    @let n = typed();
+    <div class="keypad">
+      <p class="hp-now" aria-live="polite">
+        <strong>{{ hp() }}</strong> / {{ maxHp() }}
+        @if (state().hpTemp) {
+          <span class="temp">+{{ state().hpTemp }} {{ 'play.temp' | t }}</span>
+        }
+      </p>
+      <input
+        #amountBox
+        class="typed"
+        type="number"
+        [attr.inputmode]="touch ? 'none' : 'numeric'"
+        min="0"
+        [value]="amount() ?? ''"
+        (input)="amount.set(num($event))"
+        [attr.aria-label]="'play.amount' | t"
+        placeholder="0"
+        data-testid="hp-amount"
+      />
+      <div class="keys" role="group" [attr.aria-label]="'sheetx.hp.keys' | t">
+        @for (d of digits; track d) {
+          <button type="button" (click)="key(d)">{{ d }}</button>
+        }
+        <button type="button" (click)="amount.set(null)" [attr.aria-label]="'sheetx.hp.clear' | t">
+          C
+        </button>
+        <button type="button" (click)="key(0)">0</button>
+        <button type="button" (click)="erase()" [attr.aria-label]="'sheetx.hp.erase' | t">⌫</button>
+      </div>
+      <div class="apply">
+        <button type="button" class="hurt" [disabled]="!n" (click)="damage()" data-testid="hp-hurt">
+          {{ 'play.damage' | t }}
+          <small>{{ n ? ('sheetx.hp.left' | t: { n: after('damage') }) : '\u00a0' }}</small>
+        </button>
+        <button type="button" class="cure" [disabled]="!n" (click)="heal()" data-testid="hp-cure">
+          {{ 'play.heal' | t }}
+          <small>{{ n ? ('sheetx.hp.left' | t: { n: after('heal') }) : '\u00a0' }}</small>
+        </button>
+        <button type="button" [disabled]="n === null" (click)="setTemp()" data-testid="hp-temp">
+          {{ 'play.setTemp' | t }}
+        </button>
+        <button type="button" [disabled]="n === null" (click)="setHp()">
+          {{ 'play.setHp' | t }}
+        </button>
+      </div>
     </div>
-    <!-- Only when it matters: death saves at 0 HP, and what is on the character right now. -->
-    @if (hp() === 0) {
-      <div class="bar-death" role="group" [attr.aria-label]="'play.deathSaves' | t">
-        @for (kind of deathKinds; track kind) {
-          <span class="death-kind">
-            <small [title]="'play.' + kind | t">{{ kind === 'successes' ? '✓' : '✗' }}</small>
+  }
+
+  @case ('death') {
+    <div class="death" role="group" [attr.aria-label]="'play.deathSaves' | t" data-testid="death">
+      @if (state().deathSaves.failures >= 3) {
+        <strong class="issue">{{ 'play.dead' | t }}</strong>
+      } @else if (state().deathSaves.successes >= 3) {
+        <strong>{{ 'play.stable' | t }}</strong>
+      } @else {
+        <strong class="title">{{ 'sheetx.death.title' | t }}</strong>
+      }
+      @for (kind of deathKinds; track kind) {
+        <span class="death-kind">
+          <small>{{ 'play.' + kind | t }}</small>
+          <span class="pips">
             @for (i of range(3); track i) {
               <input
                 type="checkbox"
@@ -73,35 +92,95 @@
               />
             }
           </span>
-        }
-        @if (state().deathSaves.failures >= 3) {
-          <strong class="issue">{{ 'play.dead' | t }}</strong>
-        } @else if (state().deathSaves.successes >= 3) {
-          <strong>{{ 'play.stable' | t }}</strong>
+        </span>
+      }
+    </div>
+  }
+
+  @case ('conditions') {
+    @let ex = state().exhaustion;
+    <div class="conditions">
+      <label class="toggle">
+        <input
+          type="checkbox"
+          class="pip"
+          [checked]="state().heroicInspiration"
+          (change)="toggleInspiration($any($event.target).checked)"
+        />
+        {{ 'play.heroicInspiration' | t }}
+      </label>
+      <div class="toggles" role="group" [attr.aria-label]="'play.conditions' | t">
+        @for (c of conditions; track c) {
+          @let on = state().conditions.includes(c);
+          <button
+            type="button"
+            class="cond"
+            [class.on]="on"
+            [attr.aria-pressed]="on"
+            (click)="toggleCondition(c)"
+            [attr.data-testid]="'cond-' + c"
+          >
+            {{ 'cond.' + c | t }}
+          </button>
         }
       </div>
-    }
-    @if (conditionCount() || state().heroicInspiration) {
-      <ul class="bar-tags" [attr.aria-label]="'sheetx.bar.conditions' | t">
-        @if (state().heroicInspiration) {
-          <li class="insp">★ {{ 'play.heroicInspiration' | t }}</li>
+      <div class="step">
+        <span class="label">{{ 'cond.exhaustion' | t }}</span>
+        <button
+          type="button"
+          [disabled]="!ex"
+          (click)="setExhaustion(ex - 1)"
+          [attr.aria-label]="'sheetx.exh.less' | t"
+        >
+          −
+        </button>
+        <strong aria-live="polite">{{ ex }}</strong>
+        <button
+          type="button"
+          [disabled]="ex >= maxExhaustion"
+          (click)="setExhaustion(ex + 1)"
+          [attr.aria-label]="'sheetx.exh.more' | t"
+        >
+          +
+        </button>
+        @if (ex) {
+          <small class="issue">
+            @if (exhaustion().dead) {
+              {{ 'cond.exhaustion.dead' | t }}
+            } @else {
+              {{
+                'cond.exhaustion.now'
+                  | t: { level: ex, d20: exhaustion().d20, speed: -exhaustion().speed }
+              }}
+            }
+          </small>
         }
-        @if (state().exhaustion; as ex) {
-          <li class="cond">{{ 'cond.exhaustion' | t }} {{ ex }}</li>
-        }
+      </div>
+      <!-- what the conditions it has now do, and the text of every one -->
+      <dl class="texts" aria-live="polite">
         @for (c of activeConditions(); track c) {
-          <li class="cond">{{ 'cond.' + c | t }}</li>
+          <dt>{{ 'cond.' + c | t }}</dt>
+          <dd>{{ 'cond.' + c + '.text' | t }}</dd>
         }
-      </ul>
-    }
-  </div>
-}
+      </dl>
+      <details class="explain">
+        <summary>{{ 'sheetx.cond.all' | t }}</summary>
+        <dl class="texts">
+          <dt>{{ 'cond.exhaustion' | t }}</dt>
+          <dd>{{ 'cond.exhaustion.text' | t }}</dd>
+          @for (c of conditions; track c) {
+            <dt>{{ 'cond.' + c | t }}</dt>
+            <dd>{{ 'cond.' + c + '.text' | t }}</dd>
+          }
+        </dl>
+      </details>
+    </div>
+  }
 
-@if (part() === 'slots' && (slots().length || sheet().spellcasting.pact || tempSlots().length)) {
-  <section class="play" [attr.aria-label]="'play.slots' | t">
-    <fieldset class="slots-box">
-      <legend>{{ 'play.slots' | t }}</legend>
-      <div class="slot-rows">
+  @case ('slots') {
+    @if (slots().length || sheet().spellcasting.pact || tempSlots().length) {
+      <section class="group" [attr.aria-label]="'play.slots' | t">
+        <h3>{{ 'play.slots' | t }}</h3>
         @for (sl of slots(); track sl.level) {
           <div class="row">
             <span class="label">{{ 'play.slotLevel' | t: { level: sl.level } }}</span>
@@ -116,7 +195,7 @@
                 />
               }
             </span>
-            <small>{{ 'play.left' | t: { left: sl.max - sl.spent, max: sl.max } }}</small>
+            <span class="left">{{ sl.max - sl.spent }}/{{ sl.max }}</span>
           </div>
         }
         @for (t of tempSlots(); track $index) {
@@ -131,7 +210,7 @@
                 [attr.aria-label]="'play.tempSlotPip' | t: { level: t.level }"
               />
             </span>
-            <small>{{ 'play.left' | t: { left: t.spent ? 0 : 1, max: 1 } }}</small>
+            <span class="left">{{ t.spent ? 0 : 1 }}/1</span>
           </div>
         }
         @if (sheet().spellcasting.pact; as pact) {
@@ -148,278 +227,175 @@
                 />
               }
             </span>
-            <small>{{
-              'play.left' | t: { left: pact.slots - state().pactSlotsSpent, max: pact.slots }
-            }}</small>
+            <span class="left">{{ pact.slots - state().pactSlotsSpent }}/{{ pact.slots }}</span>
           </div>
         }
-      </div>
-    </fieldset>
-  </section>
-}
+      </section>
+    }
+  }
 
-@if (part() === 'hp') {
-  <section class="play" [attr.aria-label]="'play.title' | t">
-    <h2>{{ 'play.title' | t }}</h2>
+  @case ('hitdice') {
+    <section class="group">
+      <h3>{{ 'play.hitDice' | t }}</h3>
+      @for (d of hitDice(); track d.die) {
+        <div class="row">
+          <span class="label">d{{ d.die }}</span>
+          <span class="counter">
+            <button
+              type="button"
+              (click)="setHitDiceSpent(d, d.spent + 1)"
+              [disabled]="d.spent >= d.count"
+              [attr.aria-label]="('play.spendOne' | t) + ': d' + d.die"
+            >
+              −
+            </button>
+            <button
+              type="button"
+              (click)="setHitDiceSpent(d, d.spent - 1)"
+              [disabled]="d.spent === 0"
+              [attr.aria-label]="('play.recoverOne' | t) + ': d' + d.die"
+            >
+              +
+            </button>
+          </span>
+          <span class="left">{{ d.count - d.spent }}/{{ d.count }}</span>
+        </div>
+      }
+      <small class="note">{{ 'sheetx.hitDice.hint' | t }}</small>
+    </section>
+  }
 
-    <div class="cols">
-      <div class="col">
-        <fieldset class="hp">
-          <legend>{{ 'play.hp' | t }}</legend>
-          @if (state().hpTemp) {
-            <p class="hp-now" aria-live="polite">
-              <span class="temp">{{ state().hpTemp }} {{ 'play.temp' | t }}</span>
-            </p>
-          }
-          <label class="amount">
-            <span>{{ 'play.amount' | t }}</span>
-            <input
-              type="number"
-              inputmode="numeric"
-              min="0"
-              [value]="amount() ?? ''"
-              (input)="amount.set(num($event))"
-            />
-          </label>
-          <div class="buttons">
-            <button type="button" (click)="setTemp()">{{ 'play.setTemp' | t }}</button>
-            <button type="button" (click)="setHp()">{{ 'play.setHp' | t }}</button>
-          </div>
-        </fieldset>
-
-        @if (hp() === 0) {
-          <fieldset class="death">
-            <legend>{{ 'play.deathSaves' | t }}</legend>
-            @for (kind of deathKinds; track kind) {
-              <div class="row">
-                <span class="label">{{ 'play.' + kind | t }}</span>
-                <span class="pips">
-                  @for (i of range(3); track i) {
-                    <input
-                      type="checkbox"
-                      class="pip"
-                      [class.bad]="kind === 'failures'"
-                      [checked]="i < state().deathSaves[kind]"
-                      (change)="tapDeathSave(kind, i)"
-                      [attr.aria-label]="('play.' + kind | t) + ' ' + (i + 1)"
-                    />
-                  }
+  @case ('rest') {
+    <div class="rest">
+      <section class="group">
+        <h3>{{ 'play.shortRest' | t }}</h3>
+        <p class="note">{{ 'sheetx.rest.short' | t }}</p>
+        @if (hp() < maxHp()) {
+          @for (d of hitDice(); track d.die) {
+            <form class="spend" (submit)="$event.preventDefault(); rollHitDie(d, roll)">
+              <label>
+                <span
+                  >{{ 'sheetx.rest.roll' | t: { die: d.die } }}
+                  <small>({{ 'play.left' | t: { left: d.count - d.spent, max: d.count } }})</small>
                 </span>
-              </div>
-            }
-            @if (state().deathSaves.failures >= 3) {
-              <p class="note">{{ 'play.dead' | t }}</p>
-            } @else if (state().deathSaves.successes >= 3) {
-              <p class="note">{{ 'play.stable' | t }}</p>
-            }
-          </fieldset>
-        }
-
-        <label class="toggle">
-          <input
-            type="checkbox"
-            class="pip"
-            [checked]="state().heroicInspiration"
-            (change)="toggleInspiration($any($event.target).checked)"
-          />
-          {{ 'play.heroicInspiration' | t }}
-        </label>
-      </div>
-      <div class="col">
-        <details class="fold conditions">
-          <summary>
-            {{ 'play.conditions' | t }}
-            @if (conditionCount(); as n) {
-              <span class="badge">{{ n }}</span>
-            }
-          </summary>
-          @let ex = state().exhaustion;
-          <div class="row">
-            <span class="label">{{ 'cond.exhaustion' | t }}</span>
-            <span class="pips">
-              @for (i of range(maxExhaustion); track i) {
                 <input
-                  type="checkbox"
-                  class="pip"
-                  [checked]="i < ex"
-                  (change)="setExhaustion(tapPip(ex, i))"
-                  [attr.aria-label]="('cond.exhaustion' | t) + ' ' + (i + 1)"
+                  #roll
+                  type="number"
+                  inputmode="numeric"
+                  min="1"
+                  [max]="d.die"
+                  required
+                  [disabled]="d.spent >= d.count"
                 />
+              </label>
+              <button type="submit" [disabled]="d.spent >= d.count">
+                {{ 'sheetx.rest.spend' | t: { con: signed(conModifier()) } }}
+              </button>
+            </form>
+          }
+        }
+        <p class="now" aria-live="polite">
+          {{ 'sheetx.rest.hp' | t: { hp: hp(), max: maxHp() } }}
+        </p>
+        <button type="button" class="primary" (click)="shortRest()" data-testid="rest-short">
+          {{ 'sheetx.rest.endShort' | t }}
+        </button>
+      </section>
+      <section class="group">
+        <h3>{{ 'play.longRest' | t }}</h3>
+        <p class="note">{{ 'sheetx.rest.long' | t }}</p>
+        <button type="button" class="long" (click)="longRest()" data-testid="rest-long">
+          {{ 'sheetx.rest.endLong' | t }}
+        </button>
+      </section>
+    </div>
+  }
+
+  @case ('resources') {
+    @if (resources().length) {
+      <section class="group" data-testid="play-resources">
+        <h3>{{ 'play.resources' | t }}</h3>
+        @for (r of resources(); track r.key) {
+          @let used = usedOf(r);
+          @let name =
+            r.labelKey
+              ? (r.labelKey | t)
+              : r.feat
+                ? (r.name | dataName: true)
+                : (r.name | term: 'column');
+          <div class="row">
+            <span class="label">
+              {{ name }}
+              @if (r.die; as die) {
+                <small>({{ die }})</small>
+              }
+              @if (className(r.classId); as cls) {
+                <small>({{ cls | dataName: true }})</small>
+              }
+              @if (r.feat; as feat) {
+                @if (feat !== r.name) {
+                  <small>({{ 'sheet.featSource' | t: { name: (feat | dataName: true) } }})</small>
+                }
+              }
+              <small class="when">{{
+                r.short === 'all'
+                  ? ('play.short.all' | t)
+                  : r.short
+                    ? ('play.short.some' | t: { n: r.short })
+                    : ('play.short.none' | t)
+              }}</small>
+              @if (r.recharge; as how) {
+                <small class="when" [attr.data-testid]="'recharge-' + how">{{
+                  'play.recharge.' + how | t
+                }}</small>
               }
             </span>
-            @if (ex) {
-              <small class="issue">
-                @if (exhaustion().dead) {
-                  {{ 'cond.exhaustion.dead' | t }}
-                } @else {
-                  {{
-                    'cond.exhaustion.now'
-                      | t: { level: ex, d20: exhaustion().d20, speed: -exhaustion().speed }
-                  }}
-                }
-              </small>
-            }
-          </div>
-          <details class="explain">
-            <summary>{{ 'play.whatIsIt' | t }}</summary>
-            <p>{{ 'cond.exhaustion.text' | t }}</p>
-          </details>
-          @for (c of activeConditions(); track c) {
-            <div class="active-condition">
-              <input
-                type="checkbox"
-                class="pip"
-                checked
-                (change)="toggleCondition(c)"
-                [attr.aria-label]="'cond.' + c | t"
-              />
-              <details>
-                <summary>{{ 'cond.' + c | t }}</summary>
-                <p>{{ 'cond.' + c + '.text' | t }}</p>
-              </details>
-            </div>
-          }
-          <details class="all-conditions">
-            <summary>{{ 'play.allConditions' | t }}</summary>
-            <ul class="condition-list">
-              @for (c of conditions; track c) {
-                @let on = state().conditions.includes(c);
-                <li [class.active]="on">
+            @if (r.max <= maxPips) {
+              <span class="pips">
+                @for (i of range(r.max); track i) {
                   <input
                     type="checkbox"
                     class="pip"
-                    [checked]="on"
-                    (change)="toggleCondition(c)"
-                    [attr.aria-label]="'cond.' + c | t"
+                    [checked]="i < used"
+                    (change)="setUsed(r, tapPip(used, i))"
+                    [attr.aria-label]="'play.usePip' | t: { name, n: i + 1 }"
                   />
-                  <details>
-                    <summary>{{ 'cond.' + c | t }}</summary>
-                    <p>{{ 'cond.' + c + '.text' | t }}</p>
-                  </details>
-                </li>
-              }
-            </ul>
-          </details>
-        </details>
-        <fieldset>
-          <legend>{{ 'play.hitDice' | t }}</legend>
-          @for (d of hitDice(); track d.die) {
-            <div class="row">
-              <span class="label">d{{ d.die }}</span>
+                }
+              </span>
+              <span class="left">{{ r.max - used }}/{{ r.max }}</span>
+            } @else {
               <span class="counter">
                 <button
                   type="button"
-                  (click)="setHitDiceSpent(d, d.spent + 1)"
-                  [disabled]="d.spent >= d.count"
-                  [attr.aria-label]="('play.spendOne' | t) + ': d' + d.die"
+                  (click)="setUsed(r, used + 1)"
+                  [disabled]="used >= r.max"
+                  [attr.aria-label]="('play.spendOne' | t) + ': ' + name"
                 >
                   −
                 </button>
+                <input
+                  type="number"
+                  inputmode="numeric"
+                  min="0"
+                  [max]="r.max"
+                  [value]="r.max - used"
+                  (change)="setUsed(r, r.max - toNumber($event))"
+                  [attr.aria-label]="('play.leftOf' | t) + ': ' + name"
+                />
                 <button
                   type="button"
-                  (click)="setHitDiceSpent(d, d.spent - 1)"
-                  [disabled]="d.spent === 0"
-                  [attr.aria-label]="('play.recoverOne' | t) + ': d' + d.die"
+                  (click)="setUsed(r, used - 1)"
+                  [disabled]="used === 0"
+                  [attr.aria-label]="('play.recoverOne' | t) + ': ' + name"
                 >
                   +
                 </button>
               </span>
-              <small>{{ 'play.left' | t: { left: d.count - d.spent, max: d.count } }}</small>
-            </div>
-          }
-          <small class="note">{{ 'play.hitDieHint' | t: { con: signed(conModifier()) } }}</small>
-        </fieldset>
-      </div>
-    </div>
-  </section>
-}
-
-@if (part() === 'resources') {
-  @if (resources().length) {
-    <fieldset>
-      <legend>{{ 'play.resources' | t }}</legend>
-      @for (r of resources(); track r.key) {
-        @let used = usedOf(r);
-        @let name =
-          r.labelKey
-            ? (r.labelKey | t)
-            : r.feat
-              ? (r.name | dataName: true)
-              : (r.name | term: 'column');
-        <div class="row">
-          <span class="label">
-            {{ name }}
-            @if (r.die; as die) {
-              <small>({{ die }})</small>
+              <span class="left">/{{ r.max }}</span>
             }
-            @if (className(r.classId); as cls) {
-              <small>({{ cls | dataName: true }})</small>
-            }
-            @if (r.feat; as feat) {
-              @if (feat !== r.name) {
-                <small>({{ 'sheet.featSource' | t: { name: (feat | dataName: true) } }})</small>
-              }
-            }
-            @if (r.recharge; as how) {
-              <small class="recharge" [attr.data-testid]="'recharge-' + how">{{
-                'play.recharge.' + how | t
-              }}</small>
-            }
-          </span>
-          @if (r.max <= maxPips) {
-            <span class="pips">
-              @for (i of range(r.max); track i) {
-                <input
-                  type="checkbox"
-                  class="pip"
-                  [checked]="i < used"
-                  (change)="setUsed(r, tapPip(used, i))"
-                  [attr.aria-label]="'play.usePip' | t: { name, n: i + 1 }"
-                />
-              }
-            </span>
-          } @else {
-            <span class="counter">
-              <button
-                type="button"
-                (click)="setUsed(r, used + 1)"
-                [disabled]="used >= r.max"
-                [attr.aria-label]="('play.spendOne' | t) + ': ' + name"
-              >
-                −
-              </button>
-              <input
-                type="number"
-                inputmode="numeric"
-                class="left"
-                min="0"
-                [max]="r.max"
-                [value]="r.max - used"
-                (change)="setUsed(r, r.max - toNumber($event))"
-                [attr.aria-label]="('play.leftOf' | t) + ': ' + name"
-              />
-              <button
-                type="button"
-                (click)="setUsed(r, used - 1)"
-                [disabled]="used === 0"
-                [attr.aria-label]="('play.recoverOne' | t) + ': ' + name"
-              >
-                +
-              </button>
-            </span>
-          }
-          <small
-            >{{ 'play.left' | t: { left: r.max - used, max: r.max } }} ·
-            {{
-              r.short === 'all'
-                ? ('play.short.all' | t)
-                : r.short
-                  ? ('play.short.some' | t: { n: r.short })
-                  : ('play.short.none' | t)
-            }}</small
-          >
-        </div>
-      }
-    </fieldset>
+          </div>
+        }
+      </section>
+    }
   }
 }

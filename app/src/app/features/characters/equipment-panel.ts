@@ -71,6 +71,7 @@ import { HomebrewStore } from '../../core/homebrew/homebrew-store.service';
 import { ItemEntryMarks } from '../homebrew/item-entry-marks';
 import { OwnItems } from '../homebrew/own-items.service';
 import { normalise, rankName } from '../compendium/compendium-search';
+import { noteParams } from '../../core/i18n/note-params';
 import { UnpackPack } from './unpack-pack';
 
 /** Attacks with the carried weapons, and the inventory (add, equip, remove). */
@@ -191,8 +192,7 @@ export class EquipmentPanel {
 
   /** Parameters of a cantrip note, with the damage type in the UI language. */
   protected termParams(params?: Record<string, string | number>) {
-    if (!params || typeof params['type'] !== 'string') return params;
-    return { ...params, type: term(this.i18n.language(), 'damage', params['type']) };
+    return noteParams(params, this.i18n.language(), this.dataText);
   }
 
   // -- Weapon Mastery (Barbarian, Fighter, Paladin, Ranger, Rogue) --------------------------

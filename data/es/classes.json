@@ -796,7 +796,7 @@
     "name": "Bárbaro",
     "edition": "2024",
     "source": "Manual del jugador",
-    "description": "Los bárbaros son guerreros poderosos impulsados por fuerzas primarias del multiverso que se manifiestan como Ira. Más que una mera emoción, y no se limita a la ira, esta Rage es una encarnación de la ferocidad de un depredador, la furia de una tormenta y la agitación de un mar.\n\nAlgunos Bárbaros personifican su Rabia como un espíritu feroz o un antepasado venerado. Otros lo ven como una conexión con el dolor y la angustia del mundo, como una maraña impersonal de magia salvaje o como una expresión de su yo más profundo. Por cada Bárbaro, su ira es un poder que alimenta no solo la destreza en la batalla, sino también reflejos asombrosos y sentidos agudizados.\n\nLos bárbaros suelen actuar como protectores y líderes en sus comunidades. Se lanzan precipitadamente hacia el peligro para que quienes están bajo su protección no tengan que hacerlo. Su coraje ante el peligro hace que los bárbaros sean perfectos para la aventura.",
+    "description": "Los bárbaros son guerreros poderosos impulsados por fuerzas primarias del multiverso que se manifiestan como Ira. Más que una mera emoción, y no se limita a la ira, esta furia es una encarnación de la ferocidad de un depredador, la furia de una tormenta y la agitación de un mar.\n\nAlgunos Bárbaros personifican su Furia como un espíritu feroz o un antepasado venerado. Otros lo ven como una conexión con el dolor y la angustia del mundo, como una maraña impersonal de magia salvaje o como una expresión de su yo más profundo. Por cada Bárbaro, su furia es un poder que alimenta no solo la destreza en la batalla, sino también reflejos asombrosos y sentidos agudizados.\n\nLos bárbaros suelen actuar como protectores y líderes en sus comunidades. Se lanzan precipitadamente hacia el peligro para que quienes están bajo su protección no tengan que hacerlo. Su coraje ante el peligro hace que los bárbaros sean perfectos para la aventura.",
     "url": "https://dnd2024.wikidot.com/barbarian:main",
     "hitDie": 12,
     "primaryAbility": [
@@ -872,7 +872,7 @@
           "level": 1,
           "proficiencyBonus": 2,
           "features": [
-            "rabia",
+            "furia",
             "Defensa sin armadura",
             "Maestría con armas"
           ],
@@ -998,7 +998,7 @@
           "level": 11,
           "proficiencyBonus": 4,
           "features": [
-            "Rabia implacable"
+            "Furia implacable"
           ],
           "values": {
             "Rages": "4",
@@ -1046,7 +1046,7 @@
           "level": 15,
           "proficiencyBonus": 5,
           "features": [
-            "Rabia persistente"
+            "Furia persistente"
           ],
           "values": {
             "Rages": "5",
@@ -1119,9 +1119,9 @@
     "spellcasting": null,
     "features": [
       {
-        "name": "Rabia",
+        "name": "Furia",
         "level": 1,
-        "description": "Puedes imbuirte de un poder primordial llamado Rabia, una fuerza que te otorga poder y resistencia extraordinarios. Puedes ingresarlo como acción adicional si no llevas armadura pesada.\n\nPuedes ingresar tu Rabia la cantidad de veces que se muestra para tu nivel Bárbaro en la columna Rabia de la tabla de Características Bárbaro. Recuperas un uso gastado cuando terminas un descanso corto y recuperas todos los usos gastados cuando terminas un descanso largo.\n\nMientras está activo, tu Rage sigue las reglas siguientes.  \n**Resistencia al daño.** Tienes resistencia al daño contundente, perforante y cortante.\n\n**Daño de ira.** Cuando realizas un ataque usando Fuerza, ya sea con un arma o con un ataque sin armas, y le infliges daño al objetivo, obtienes una bonificación al daño que aumenta a medida que ganas niveles como Bárbaro, como se muestra en la columna Daño de ira de la tabla de características Bárbaro.\n\n**Ventaja de Fuerza.** Tienes ventaja en las pruebas de Fuerza y ​​en Fuerza tiradas de salvación.\n\n**Sin concentración ni conjuros.** No puedes mantener la concentración y no puedes lanzar conjuros.\n\n**Duración.** La ira dura hasta el final de tu siguiente turno y termina antes si llevas armadura pesada o tienes la condición de Incapacitado. Si tu ira todavía está activa en tu próximo turno, puedes extenderla por otra ronda haciendo una de las siguientes cosas:\n\n- Realizar una tirada de ataque contra un enemigo.\n- Obligar a un enemigo a hacer un tirada de salvación.\n- Toma un acción adicional para extender tu ira.\n\nCada vez que se extiende la Rabia, dura hasta el final de tu siguiente turno. Puedes mantener la ira por hasta 10 minutos."
+        "description": "Puedes imbuirte de un poder primordial llamado Furia, una fuerza que te otorga poder y resistencia extraordinarios. Puedes ingresarlo como acción adicional si no llevas armadura pesada.\n\nPuedes ingresar tu Furia la cantidad de veces que se muestra para tu nivel Bárbaro en la columna Furia de la tabla de Características Bárbaro. Recuperas un uso gastado cuando terminas un descanso corto y recuperas todos los usos gastados cuando terminas un descanso largo.\n\nMientras está activo, tu furia sigue las reglas siguientes.  \n**Resistencia al daño.** Tienes resistencia al daño contundente, perforante y cortante.\n\n**Daño de furia.** Cuando realizas un ataque usando Fuerza, ya sea con un arma o con un ataque sin armas, y le infliges daño al objetivo, obtienes una bonificación al daño que aumenta a medida que ganas niveles como Bárbaro, como se muestra en la columna Daño de furia de la tabla de características Bárbaro.\n\n**Ventaja de Fuerza.** Tienes ventaja en las pruebas de Fuerza y ​​en Fuerza tiradas de salvación.\n\n**Sin concentración ni conjuros.** No puedes mantener la concentración y no puedes lanzar conjuros.\n\n**Duración.** La ira dura hasta el final de tu siguiente turno y termina antes si llevas armadura pesada o tienes la condición de Incapacitado. Si tu furia todavía está activa en tu próximo turno, puedes extenderla por otra ronda haciendo una de las siguientes cosas:\n\n- Realizar una tirada de ataque contra un enemigo.\n- Obligar a un enemigo a hacer un tirada de salvación.\n- Toma un acción adicional para extender tu furia.\n\nCada vez que se extiende la Furia, dura hasta el final de tu siguiente turno. Puedes mantener la ira por hasta 10 minutos."
       },
       {
         "name": "Defensa sin armadura",
@@ -1151,7 +1151,7 @@
       {
         "name": "Conocimiento primordial",
         "level": 3,
-        "description": "Obtienes competencia en otra habilidad de tu elección de la lista de habilidades disponibles para los Bárbaros en el nivel 1.\n\nAdemás, mientras tu Rabia está activa, puedes canalizar el poder primario cuando intentas ciertas tareas; Siempre que hagas un prueba de característica usando una de las siguientes habilidades, puedes hacerlo como una prueba de Fuerza incluso si normalmente usa una habilidad diferente: Acrobacia, Intimidación, Percepción, Sigilo o Supervivencia. Cuando usas esta habilidad, tu Fuerza representa el poder primordial que corre a través de ti, perfeccionando tu agilidad, porte y sentidos."
+        "description": "Obtienes competencia en otra habilidad de tu elección de la lista de habilidades disponibles para los Bárbaros en el nivel 1.\n\nAdemás, mientras tu Furia está activa, puedes canalizar el poder primario cuando intentas ciertas tareas; Siempre que hagas un prueba de característica usando una de las siguientes habilidades, puedes hacerlo como una prueba de Fuerza incluso si normalmente usa una habilidad diferente: Acrobacia, Intimidación, Percepción, Sigilo o Supervivencia. Cuando usas esta habilidad, tu Fuerza representa el poder primordial que corre a través de ti, perfeccionando tu agilidad, porte y sentidos."
       },
       {
         "name": "Mejora de característica",
@@ -1176,7 +1176,7 @@
       {
         "name": "Salto instintivo",
         "level": 7,
-        "description": "Como parte del acción adicional que tomas para ingresar a tu Rabia, puedes moverte hasta la mitad de tu Velocidad."
+        "description": "Como parte del acción adicional que tomas para ingresar a tu Furia, puedes moverte hasta la mitad de tu Velocidad."
       },
       {
         "name": "Golpe brutal",
@@ -1184,9 +1184,9 @@
         "description": "Si usas Ataque imprudente, puedes renunciar a cualquier ventaja en una tirada de ataque basada en Fuerza de tu elección en tu turno. La tirada de ataque elegida no debe tener Desventaja. Si la tirada de ataque elegida acierta, el objetivo recibe 1d10 de daño adicional del mismo tipo infligido por el arma o ataque sin armas, y puedes causar un efecto de Golpe Brutal de tu elección.\n\nTienes las siguientes opciones de efectos.\n\n**Golpe contundente.** El objetivo es empujado a 15 pies de distancia de ti. Luego podrás mover hasta la mitad de tu velocidad directamente hacia el objetivo sin provocar ataques de oportunidad.\n\n**Golpe en el tendón de la corva.** La velocidad del objetivo se reduce en 15 pies hasta el comienzo de tu siguiente turno. Un objetivo sólo puede verse afectado por un golpe en el tendón de la corva a la vez: el más reciente."
       },
       {
-        "name": "Rabia implacable",
+        "name": "Furia implacable",
         "level": 11,
-        "description": "Tu ira puede hacerte seguir luchando a pesar de las heridas graves. Si bajas a 0 puntos de golpe mientras tu Rabia está activa y no mueres directamente, puedes hacer una Constitución CD 10 tirada de salvación. Si tienes éxito, tu puntos de golpe cambiará a un número igual al doble de tu nivel Bárbaro.\n\nCada vez que usas esta función después de la primera, el CD aumenta en 5. Cuando terminas un Corto o descanso largo, el CD se restablece a 10."
+        "description": "Tu furia puede hacerte seguir luchando a pesar de las heridas graves. Si bajas a 0 puntos de golpe mientras tu Furia está activa y no mueres directamente, puedes hacer una Constitución CD 10 tirada de salvación. Si tienes éxito, tu puntos de golpe cambiará a un número igual al doble de tu nivel Bárbaro.\n\nCada vez que usas esta función después de la primera, el CD aumenta en 5. Cuando terminas un Corto o descanso largo, el CD se restablece a 10."
       },
       {
         "name": "Golpe brutal mejorado",
@@ -1194,9 +1194,9 @@
         "description": "Has perfeccionado nuevas formas de atacar furiosamente. Los siguientes efectos ahora se encuentran entre tus opciones de Golpe Brutal.\n\n**Golpe asombroso.** El objetivo tiene Desventaja en el siguiente tirada de salvación que realiza y no puede realizar ataques de oportunidad hasta el comienzo de tu siguiente turno.\n\n**Golpe desgarrador.** Antes del comienzo de tu siguiente turno, la siguiente tirada de ataque realizada por otra criatura contra el objetivo obtiene una bonificación de +5 a la tirada. Una tirada de ataque sólo puede obtener una bonificación de Golpe desgarrador."
       },
       {
-        "name": "Rabia persistente",
+        "name": "Furia persistente",
         "level": 15,
-        "description": "Cuando tiras Iniciativa, puedes recuperar todos los usos gastados de Rabia. Después de recuperar usos de Rage de esta manera, no podrás volver a hacerlo hasta que termines un descanso largo.\n\nAdemás, tu Rabia es tan feroz que ahora dura 10 minutos sin que tengas que hacer nada para extenderla de una ronda a otra. Tu ira termina antes si tienes la condición Inconsciente (no solo la condición Incapacitado) o te pones una armadura pesada."
+        "description": "Cuando tiras Iniciativa, puedes recuperar todos los usos gastados de Furia. Después de recuperar usos de Rage de esta manera, no podrás volver a hacerlo hasta que termines un descanso largo.\n\nAdemás, tu Furia es tan feroz que ahora dura 10 minutos sin que tengas que hacer nada para extenderla de una ronda a otra. Tu furia termina antes si tienes la condición Inconsciente (no solo la condición Incapacitado) o te pones una armadura pesada."
       },
       {
         "name": "Golpe brutal mejorado",

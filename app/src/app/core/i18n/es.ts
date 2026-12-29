@@ -187,8 +187,6 @@ export const es: Record<keyof typeof en, string> = {
   'sheet.coinName.cp': 'Piezas de cobre',
   'sheet.equipment': 'Equipo',
   'sheet.notes': 'Notas',
-  'play.shortRestBar': 'Corto',
-  'play.longRestBar': 'Largo',
   'sheet.hitPointsShort': 'PG',
   'sheet.armorClassShort': 'CA',
   'sheet.tabs': 'Secciones de la hoja',
@@ -448,7 +446,6 @@ export const es: Record<keyof typeof en, string> = {
   'compendium.class': 'Clase',
 
   // -- in-game state (character sheet) --
-  'play.title': 'Estado de partida',
   'play.hp': 'Puntos de golpe',
   'play.temp': 'temporales',
   'play.amount': 'Cantidad',
@@ -462,7 +459,7 @@ export const es: Record<keyof typeof en, string> = {
   'play.stable': 'Estable.',
   'play.dead': 'Muerto.',
   'play.heroicInspiration': 'Inspiración heroica',
-  'play.slots': 'Espacios de conjuro gastados',
+  'play.slots': 'Espacios · marca los gastados',
   'play.slotLevel': 'Nivel {level}',
   'play.pact': 'Magia de pacto (nivel {level})',
   'play.slotPip': 'Espacio {n} de nivel {level} gastado',
@@ -475,7 +472,7 @@ export const es: Record<keyof typeof en, string> = {
     'Se marca como recuperado en el descanso largo; también vuelve al lanzar un conjuro de hechicero con un espacio de conjuro.',
   'play.recharge.powerSurge':
     'Cuenta las que tienes guardadas: tras un descanso largo te queda 1 (marca el resto como gastadas); +1 al terminar un descanso corto sin ninguna y +1 al acabar un conjuro con Disipar magia o Contrahechizo. Una por turno: daño de fuerza extra igual a la mitad de tu nivel de mago.',
-  'play.resources': 'Recursos de clase y de dote usados',
+  'play.resources': 'Recursos · marca los usados',
   'play.res.luckPoints': 'Puntos de suerte',
   'sheet.featSource': 'Dote: {name}',
   'sheet.featSpells': 'Conjuros de dotes y rasgos',
@@ -560,14 +557,8 @@ export const es: Record<keyof typeof en, string> = {
   'play.res.warriorOfTheGods': 'Dados de Guerrero de los Dioses',
   'play.res.healingLight': 'Luz sanadora (dados)',
   'play.hitDice': 'Dados de golpe',
-  'play.hitDieHint':
-    'Pulsa − al gastar un dado de golpe y + para recuperarlo. Cada dado gastado cura la tirada + tu modificador de CON ({con}): súmalo en los puntos de golpe. Con un descanso largo recuperas todos los dados gastados.',
   'play.shortRest': 'Descanso corto',
   'play.longRest': 'Descanso largo',
-  'play.confirmShort':
-    '¿Terminar un descanso corto? Recuperas los espacios de Magia de pacto y los recursos que vuelven con descanso corto. Gasta dados de golpe para curarte.',
-  'play.confirmLong':
-    '¿Terminar un descanso largo? Recuperas todos los puntos de golpe, espacios de conjuro, dados de golpe y recursos; pierdes los puntos de golpe temporales.',
   // subir de nivel guiado
   'levelUp.link': 'Subir de nivel',
   'compendium.hitDie': 'Dado de golpe',
@@ -820,8 +811,6 @@ export const es: Record<keyof typeof en, string> = {
 
   // -- conditions --
   'play.conditions': 'Estados',
-  'play.allConditions': 'Todos los estados',
-  'play.whatIsIt': '¿Qué es?',
   'cond.exhaustion': 'Cansancio',
   'cond.exhaustion.now':
     'Nivel {level}: {d20} a las pruebas de d20 y {speed} pies menos de velocidad.',
@@ -1110,7 +1099,6 @@ export const es: Record<keyof typeof en, string> = {
   'sheet.addItem': 'Añadir objeto (busca en el compendio)…',
   'sheet.addAsText': '«{name}» como texto',
   'sheet.startingEquipment': 'Equipo inicial (texto)',
-  'sheet.savingThrow': 'Salvación',
 
   // -- selectores de tarjetas y tarjetas del compendio --
   'picker.filters': 'Filtros',
@@ -1119,7 +1107,6 @@ export const es: Record<keyof typeof en, string> = {
   'picker.change': 'Cambiar',
   'picker.cancel': 'Cancelar',
   'picker.more': 'Ver más',
-  'picker.less': 'Ver menos',
   'picker.chosen': 'Elegido',
   'picker.chosenOnly': 'Solo los elegidos',
   'picker.open': 'Abrir en el compendio',

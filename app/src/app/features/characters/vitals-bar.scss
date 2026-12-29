@@ -1,0 +1,305 @@
+// The line on top of every tab: one row at 320 px too.
+@use '../../shared/theme/notebook' as nb;
+
+$drop: nb.svg(
+  "<path d='M12 3c-4 5-6.500 8-6.500 11a6.500 6.500 0 0 0 13 0c0-3-2.500-6-6.500-11z'/><path d='M9.500 13.500h.010M14.500 13.500h.010M10 17h4'/>"
+);
+$tent: nb.svg(
+  "<path d='M12 4L3 20h18z'/><path d='M12 11l-4 9M12 11l4 9M10.500 2.500L12 4l1.500-1.500'/>"
+);
+
+:host {
+  display: contents;
+}
+
+.bar {
+  display: flex;
+  align-items: stretch;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+button {
+  touch-action: manipulation;
+}
+
+// -- hit points: the vial empties as they go down --
+.hp {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.45rem;
+  min-width: 0;
+  min-height: 3.25rem;
+  padding: 0.2rem 0.5rem 0.2rem 0.4rem;
+  text-align: left;
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--line-strong);
+
+  &.down {
+    border-color: var(--danger);
+  }
+}
+
+.vial {
+  position: relative;
+  flex: none;
+  width: 1.1rem;
+  height: 2.2rem;
+  margin-top: 0.3rem;
+  border: 1.5px solid var(--ink-soft);
+  border-radius: 0.2rem 0.2rem 0.55rem 0.55rem;
+  background: var(--paper);
+
+  // the cork
+  &::before {
+    content: '';
+    position: absolute;
+    top: -0.36rem;
+    left: 50%;
+    width: 0.6rem;
+    height: 0.35rem;
+    background: #a87a3e;
+    border: 1px solid #6b4a17;
+    border-radius: 2px;
+    transform: translateX(-50%);
+  }
+
+  i {
+    position: absolute;
+    inset: 1px;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--wax) 75%, white), var(--wax) 45%);
+    border-radius: 0.1rem 0.1rem 0.4rem 0.4rem;
+    transform-origin: bottom;
+    transition: transform 0.3s ease-out;
+  }
+}
+
+.nums {
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: start;
+  align-items: baseline;
+  column-gap: 0.3rem;
+  min-width: 0;
+  line-height: 1.05;
+  font-variant-numeric: lining-nums tabular-nums;
+  white-space: nowrap;
+
+  small {
+    grid-column: 1;
+    font-family: var(--font-note);
+    font-size: var(--fs-xs);
+    color: var(--ink-soft);
+  }
+
+  .now {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+
+  strong {
+    font-family: var(--font-body);
+    font-size: 1.45rem;
+    font-weight: 700;
+  }
+
+  .max {
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+  }
+
+  .temp {
+    font-family: var(--font-body);
+    grid-column: 2;
+    grid-row: 1;
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    color: var(--ok);
+  }
+}
+
+.low strong {
+  color: var(--danger);
+}
+
+// -- AC, Initiative, Speed --
+.trio {
+  display: flex;
+  flex: 0 1 auto;
+  margin: 0;
+  background: var(--card);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+
+  > div {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.55rem;
+    padding: 0 0.3rem;
+    line-height: 1.1;
+
+    + div {
+      border-left: 1px solid var(--line);
+    }
+  }
+
+  dt {
+    font-family: var(--font-note);
+    font-size: var(--fs-xs);
+    color: var(--ink-soft);
+  }
+
+  dd {
+    margin: 0;
+    font-size: 1.2rem;
+    font-weight: 700;
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+
+  // the numbers of a Wild Shape form
+  &.form {
+    border-style: dashed;
+    border-color: var(--accent);
+  }
+
+  .reduced dd {
+    color: var(--danger);
+  }
+}
+
+// -- conditions and rests --
+.tools {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.tool {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.1rem;
+  min-width: 2.9rem;
+  min-height: 2.75rem;
+  padding: 0.15rem 0.1rem;
+  font-size: 0.75rem;
+  line-height: 1.1;
+
+  &::before {
+    @include nb.icon(var(--icon), 1.35rem);
+  }
+
+  &.cond {
+    --icon: #{$drop};
+  }
+
+  &.rest {
+    --icon: #{$tent};
+  }
+}
+
+.quick {
+  display: none;
+}
+
+// conditions and modes share a line when they fit
+.under {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.5rem;
+}
+
+.tags {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.25rem;
+  min-height: 2.75rem;
+  margin-bottom: -0.35rem;
+  padding: 0.2rem 0;
+  text-align: left;
+  background: none;
+  border: 0;
+  box-shadow: none;
+
+  span {
+    padding: 0 0.5rem;
+    font-family: var(--font-body);
+    font-size: var(--fs-sm);
+    font-variant-numeric: lining-nums;
+    line-height: 1.4;
+    color: var(--danger);
+    background: var(--card);
+    border: 1px solid currentcolor;
+    border-radius: 999px;
+  }
+
+  .insp {
+    color: var(--accent);
+  }
+
+  // filled: a mode is on and is changing the numbers
+  &.modes span {
+    font-weight: 700;
+    color: var(--paper);
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+}
+
+// 320 px: the Speed gives way (it is in Combat, under "Other", and in the summary)
+@media (max-width: 23rem) {
+  .speed {
+    display: none !important;
+  }
+
+  .vial {
+    display: none;
+  }
+}
+
+@media (min-width: 45rem) {
+  .bar {
+    gap: 0.75rem;
+  }
+
+  .hp {
+    flex: 0 0 auto;
+  }
+
+  .trio {
+    margin-left: auto;
+
+    > div {
+      min-width: 3.6rem;
+    }
+  }
+
+  .tool {
+    flex-direction: row;
+    gap: 0.4rem;
+    padding: 0.15rem 0.75rem;
+    font-size: var(--fs-sm);
+  }
+}
+
+// room to write the damage right here, without opening the panel
+@media (min-width: 64rem) {
+  .quick {
+    display: block;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vial i {
+    transition: none;
+  }
+}

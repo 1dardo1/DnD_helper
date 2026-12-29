@@ -1,3 +1,8 @@
+h2 {
+  margin: 0 0 var(--space-2);
+  font-size: var(--fs-xl);
+}
+
 // Numbers of the class features, folded under the attacks
 details.fold {
   margin: var(--space-3) 0;
@@ -157,7 +162,7 @@ details.fold {
     > .qty,
     > .remove,
     > .move button {
-      min-height: 2.25rem;
+      min-height: var(--tap);
     }
 
     // an upgrade linked to a weapon: a smaller sub-row under it, indented with a connector
@@ -184,7 +189,7 @@ details.fold {
 
       > .qty,
       > .remove {
-        min-height: 1.9rem;
+        min-height: 2.25rem;
       }
 
       > .qty {
@@ -203,12 +208,12 @@ details.fold {
     flex-wrap: wrap;
     align-items: baseline;
     gap: 0 0.5rem;
-    min-height: 2.25rem;
+    min-height: var(--tap);
     align-content: center;
   }
 
   li.attached .title {
-    min-height: 1.9rem;
+    min-height: 2.25rem;
   }
 
   // the base weapon or armor of a magic item, and its bonus
@@ -303,7 +308,7 @@ details.fold {
   @media (max-width: 44.99rem) {
     --eq: 4.8rem;
     --qty: 3.8rem;
-    --act: 2.5rem;
+    --act: 2.75rem;
 
     li {
       column-gap: 0.3rem;
@@ -532,7 +537,7 @@ details.fold {
 
 // notes of a state that is off (Rage damage while not raging): dimmed
 .combat-notes li.off {
-  opacity: 0.55;
+  opacity: 0.85;
 }
 
 // Cantrips that attack, under the weapons (same layout as the attacks table)

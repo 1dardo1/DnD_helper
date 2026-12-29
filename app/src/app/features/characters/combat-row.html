@@ -1,0 +1,169 @@
+@let r = row();
+@let fig = figures();
+@let use = uses();
+@let slots = casts();
+<div class="main">
+  <button type="button" class="what" [attr.aria-expanded]="opened()" (click)="toggle()">
+    <span class="text">
+      <span class="name">
+        @if (favorite()) {
+          <span class="fav" aria-hidden="true">★</span>
+        }
+        {{ name() }}
+        @if (part(); as p) {
+          <small>· {{ p }}</small>
+        }
+        @if (showKind()) {
+          <small class="tag" [attr.data-kind]="r.kind">{{ 'combat.kind.' + r.kind | t }}</small>
+        }
+        @if (active()) {
+          <small class="tag on">{{ 'state.on' | t }}</small>
+        }
+        @if (concentrating()) {
+          <small class="tag on">{{ 'sheetx.conc.active' | t }}</small>
+        }
+      </span>
+      @if (!chip()) {
+        <span class="line">{{ words() }}</span>
+      }
+    </span>
+    @if (fig.roll || fig.effect) {
+      <span class="figs">
+        @if (fig.roll) {
+          <strong class="roll">{{ fig.roll }}</strong>
+        }
+        @if (fig.effect) {
+          <strong class="effect">
+            @if (fig.heals) {
+              <small>{{ 'combat.figure.heal' | t }}</small>
+            }
+            {{ fig.effect }}</strong
+          >
+        }
+      </span>
+    }
+  </button>
+
+  @if (active()) {
+    <!-- on already: it is ended from its own line, at the top -->
+  } @else if (use && (use.left || !slots.length)) {
+    <button
+      type="button"
+      class="go"
+      [disabled]="!use.left || blocked()"
+      (click)="spend.emit(undefined)"
+      data-testid="use"
+    >
+      {{ (use.left ? 'combat.use' : 'combat.use.none') | t }}
+      <small>{{ use.left }}/{{ use.max }}</small>
+    </button>
+  } @else if (r.cost) {
+    <button
+      type="button"
+      class="go"
+      [disabled]="!slots.length || blocked()"
+      (click)="cast(slots[0])"
+      data-testid="cast"
+    >
+      @if (slots[0]; as first) {
+        {{ (r.spellLevel ? 'combat.cast' : 'combat.cost.spend') | t }}
+        <small>{{ 'combat.cast.' + first.source | t: { level: first.level } }}</small>
+      } @else {
+        {{ 'combat.cast.none' | t }}
+      }
+    </button>
+  } @else if (concentration() && !concentrating() && !blocked()) {
+    <button type="button" class="go" (click)="concentrate.emit()">
+      {{ 'sheetx.conc.start' | t }}
+    </button>
+  }
+  @if (!blocked() && (slots.length > 1 || (use?.left && slots.length))) {
+    <button
+      type="button"
+      class="other"
+      [attr.aria-expanded]="picking()"
+      [attr.aria-label]="'combat.cast.other' | t: { name: name() }"
+      [title]="'combat.cast.otherShort' | t"
+      (click)="picking.set(!picking())"
+      data-testid="cast-other"
+    >
+      ▾
+    </button>
+  }
+</div>
+
+@if (picking() && !blocked()) {
+  <div class="levels" role="group" [attr.aria-label]="'combat.cast.other' | t: { name: name() }">
+    <span>{{ 'combat.cast.otherShort' | t }}</span>
+    @for (o of slots; track o.source + o.level) {
+      <button type="button" (click)="cast(o)" [attr.data-level]="o.level">
+        {{ 'combat.cast.' + o.source | t: { level: o.level } }}
+        <small>{{ 'combat.cast.left' | t: { n: o.left } }}</small>
+      </button>
+    }
+  </div>
+}
+
+@if (opened()) {
+  <div class="detail">
+    @if (blocked()) {
+      <p>
+        <strong>{{
+          (r.id.startsWith('spell:') ? 'state.noCasting' : 'state.ended.parent') | t
+        }}</strong>
+      </p>
+    }
+    @if (chip()) {
+      <p>{{ words() }}</p>
+    }
+    @if (r.more) {
+      <div class="md" [innerHTML]="more() | markdown | spellLinks"></div>
+    }
+    @if (r.cost?.k === 'resource') {
+      <p class="soft">
+        {{
+          'combat.cost.uses'
+            | t: { name: costName(r.cost!), left: use?.left ?? 0, max: use?.max ?? 0 }
+        }}
+      </p>
+    }
+    @if (r.source && r.link?.type === 'spell') {
+      <p class="soft">{{ r.source | dataName }}</p>
+    }
+    <div class="acts">
+      <button
+        type="button"
+        class="btn-ghost"
+        [attr.aria-pressed]="favorite()"
+        (click)="star.emit()"
+        data-testid="star"
+      >
+        {{ favorite() ? '★' : '☆' }} {{ (favorite() ? 'combat.fav.remove' : 'combat.fav.add') | t }}
+      </button>
+      @if (use && use.left < use.max) {
+        <button type="button" class="btn-ghost" (click)="refund.emit()" data-testid="refund">
+          ↺ {{ 'combat.cost.refund' | t }}
+        </button>
+      }
+      @if (concentrating()) {
+        <button type="button" class="btn-ghost" (click)="release.emit()">
+          {{ 'combat.conc.release' | t }}
+        </button>
+      } @else if (concentration() && r.cost && !blocked()) {
+        <button type="button" class="btn-ghost" (click)="concentrate.emit()">
+          {{ 'combat.conc.only' | t }}
+        </button>
+      }
+      @if (r.link; as lk) {
+        <a class="btn btn-ghost" [routerLink]="['/compendium', lk.type, lk.id]">{{
+          'combat.compendium' | t
+        }}</a>
+      }
+      @if (r.tab) {
+        <a class="btn btn-ghost" [routerLink]="['/characters', characterId(), r.tab]" replaceUrl>{{
+          'combat.openSummons' | t
+        }}</a>
+      }
+    </div>
+  </div>
+}

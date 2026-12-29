@@ -1,7 +1,7 @@
-// Layout and touch sizes (≥ 44px targets); look from the global journal design.
-fieldset {
-  margin: 0 0 0.75rem;
-  padding: 0.5rem 0.75rem 0.75rem;
+// The pieces of "in play" (keypad, conditions, slots, resources, rests): touch targets of 44 px
+// or more; the look comes from the journal's global styles.
+:host {
+  display: block;
   min-width: 0;
 }
 
@@ -9,91 +9,212 @@ button {
   min-height: 2.75rem;
   min-width: 2.75rem;
   padding: 0 0.9rem;
+  touch-action: manipulation;
 }
 
 input[type='number'] {
   min-height: 2.75rem;
   width: 6rem;
   font-size: 1.2rem;
+  font-variant-numeric: lining-nums tabular-nums;
   box-sizing: border-box;
 }
 
+.hurt {
+  color: #fff4dc;
+  background: var(--wax);
+  border-color: color-mix(in srgb, var(--wax) 70%, black);
+}
+
+.cure {
+  color: var(--ok);
+  border-color: var(--ok);
+}
+
+.hurt:disabled,
+.cure:disabled {
+  opacity: 0.5;
+}
+
+// -- amount + damage + heal in one line (wide screens) --
+.quick {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  height: 100%;
+
+  input {
+    width: 6.5rem;
+  }
+}
+
+// -- keypad --
+.keypad {
+  display: grid;
+  gap: 0.6rem;
+}
+
 .hp-now {
-  margin: 0 0 0.5rem;
-  font-size: 1.4rem;
+  margin: 0;
+  font-size: 1.1rem;
+  text-align: center;
+  font-variant-numeric: lining-nums tabular-nums;
 
   strong {
-    font-size: 2.2rem;
-    font-weight: 600;
-    font-variant-numeric: lining-nums;
-    color: var(--accent);
+    font-size: 1.8rem;
   }
 
   .temp {
-    font-size: 1rem;
-    margin-left: 0.5rem;
+    margin-left: 0.4rem;
+    font-weight: 700;
+    color: var(--ok);
   }
 }
 
-.amount {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin-bottom: 0.5rem;
+.keypad .typed {
+  width: 100%;
+  min-height: 3.25rem;
+  font-size: 2rem;
+  font-weight: 700;
+  text-align: center;
+  appearance: textfield;
+
+  &::-webkit-inner-spin-button {
+    display: none;
+  }
 }
 
-.buttons {
-  display: flex;
-  flex-wrap: wrap;
+.keys {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
   gap: 0.5rem;
 
   button {
-    flex: 1 1 8rem;
+    min-height: 3.1rem;
+    font-family: var(--font-body);
+    font-size: 1.35rem;
+    font-variant-numeric: lining-nums;
+  }
+}
+
+.apply {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+
+  button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    line-height: 1.15;
+  }
+
+  .hurt,
+  .cure {
+    min-height: 3.5rem;
+    font-size: 1.15rem;
+    font-weight: 700;
+  }
+
+  small {
+    font-family: var(--font-body);
+    font-size: var(--fs-sm);
+    font-weight: 400;
+    color: inherit;
+  }
+}
+
+// -- rows: label, pips, what is left --
+.group {
+  margin: 0 0 var(--space-4);
+
+  h3 {
+    margin: 0 0 0.25rem;
+    font-size: var(--fs-md);
   }
 }
 
 .row {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 0.25rem 0.75rem;
-  padding: 0.35rem 0;
+  gap: 0.25rem 0.6rem;
+  padding: 0.3rem 0;
+  border-bottom: 1px dotted var(--line);
+
+  &:last-of-type {
+    border-bottom: 0;
+  }
 
   .label {
-    flex: 0 0 9rem;
+    flex: 1 1 5rem;
+    min-width: 0;
+    line-height: 1.25;
   }
 
-  small {
-    flex: 1 1 100%;
+  .left {
+    flex: none;
+    min-width: 2.2rem;
+    font-weight: 700;
+    text-align: right;
+    font-variant-numeric: lining-nums tabular-nums;
   }
+}
+
+.when {
+  display: block;
+  font-size: var(--fs-xs);
+  color: var(--ink-soft);
 }
 
 .pips,
 .counter {
   display: flex;
+  flex: 0 1 auto;
   flex-wrap: wrap;
-  gap: 0.35rem;
+  justify-content: flex-end;
 }
 
-// A spent use / slot is a circle inked over; failed death saves are red wax.
+.counter {
+  gap: 0.35rem;
+
+  input[type='number'] {
+    width: 4.25rem;
+    text-align: center;
+  }
+}
+
+// A spent use / slot is a circle inked over; failed death saves are red wax. The circle is drawn
+// smaller than the 44 px that answer to the finger.
 .pip {
   appearance: none;
-  margin: 0;
+  flex: none;
   width: 2.75rem;
   height: 2.75rem;
-  border: 2px solid var(--ink-soft);
-  border-radius: 48% 52% 50% 50% / 52% 48% 50% 50%;
-  background: color-mix(in srgb, var(--card) 60%, transparent);
-  box-shadow: inset 0 0 0 3px var(--paper);
+  margin: 0;
+  background: none;
+  border: 0;
   cursor: pointer;
-  flex: none;
+  touch-action: manipulation;
 
-  &:checked {
+  &::before {
+    content: '';
+    display: block;
+    width: 1.9rem;
+    height: 1.9rem;
+    margin: 0.425rem;
+    box-sizing: border-box;
+    border: 2px solid var(--ink-soft);
+    border-radius: 48% 52% 50% 50% / 52% 48% 50% 50%;
+    background: color-mix(in srgb, var(--card) 60%, transparent);
+  }
+
+  &:checked::before {
     background: radial-gradient(circle at 40% 35%, var(--ink-soft), var(--ink) 70%);
     border-color: var(--ink);
   }
 
-  &.bad:checked {
+  &.bad:checked::before {
     background: radial-gradient(
       circle at 35% 30%,
       color-mix(in srgb, var(--wax) 65%, white),
@@ -104,324 +225,157 @@ input[type='number'] {
   }
 }
 
-// heroic inspiration: a gilded mark
-.toggle .pip:checked {
-  background: radial-gradient(circle at 35% 30%, #f3d98a, #b88a3c 50%, #6b4a17);
-  border-color: #6b4a17;
-}
-
-.toggle {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  margin: 0 0 0.75rem;
-  cursor: pointer;
-}
-
 .note {
   display: block;
-  margin: 0.25rem 0 0;
-}
-
-.rests {
-  margin-top: 0.5rem;
-}
-
-@media (max-width: 30rem) {
-  .row .label {
-    flex-basis: 100%;
-  }
-}
-
-.counter .left {
-  width: 4.5rem;
-  text-align: center;
-}
-
-.condition-list {
-  list-style: none;
-  margin: 0.5rem 0 0;
-  padding: 0;
-  display: grid;
-  gap: 0.25rem;
-
-  li {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.5rem;
-  }
-
-  li.active summary {
-    font-weight: 700;
-    color: var(--accent);
-  }
-
-  details {
-    flex: 1;
-  }
-
-  details p {
-    margin: 0.25rem 0 0.5rem;
-  }
-}
-
-.explain p {
   margin: 0.25rem 0 0.5rem;
+  font-size: var(--fs-sm);
 }
 
-.active-condition {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.5rem;
-  margin: 0.25rem 0;
-
-  summary {
-    font-weight: 700;
-    color: var(--accent);
-  }
-
-  details {
-    flex: 1;
-  }
+.issue {
+  color: var(--danger);
 }
 
-.all-conditions > summary {
-  margin-top: 0.5rem;
-}
-
-// Two columns on wide screens (hit points | conditions, slots | resources)
-.cols {
-  display: grid;
-  gap: 0 1rem;
-  align-items: start;
-
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
-}
-
-.conditions > summary {
-  font-family: var(--font-title, inherit);
-  font-size: 1.1rem;
-  padding: 0.5rem 0;
-  cursor: pointer;
-}
-
-.badge {
-  display: inline-block;
-  min-width: 1.5em;
-  padding: 0 0.4em;
-  margin-left: 0.4em;
-  border-radius: 1em;
-  background: var(--accent);
-  color: var(--paper);
-  font-size: 0.85em;
-  text-align: center;
-}
-
-// Compact bar that stays on every tab: HP / AC / initiative, quick damage and heal, rests.
-.bar {
+// -- death saves (in the bar, at 0 HP) --
+.death {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.4rem 0.75rem;
+  gap: 0 0.75rem;
+  margin-top: 0.3rem;
+  padding: 0.1rem 0.5rem;
+  background: var(--card);
+  border: 1px solid var(--danger);
+  border-radius: var(--radius-sm);
 
-  button {
-    min-height: 2.5rem;
-    min-width: 2.5rem;
-    padding: 0 0.7rem;
-    font-size: 0.95rem;
-  }
-
-  input[type='number'] {
-    min-height: 2.5rem;
-    width: 4.75rem;
-    font-size: 1.05rem;
+  > strong {
+    flex: 1 1 100%;
+    font-size: var(--fs-sm);
   }
 }
 
-.bar-stats {
-  display: flex;
-  align-items: stretch;
-  gap: 0.4rem;
-
-  .stat {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    min-width: 3.6rem;
-    padding: 0.1rem 0.55rem;
-    line-height: 1.1;
-    background: var(--card);
-    border: 1px solid var(--line-strong);
-    border-radius: var(--radius-sm);
-    white-space: nowrap;
-
-    small {
-      font-family: var(--font-note);
-      font-size: var(--fs-xs);
-      color: var(--ink-soft);
-    }
-
-    strong {
-      font-size: 1.35rem;
-      font-weight: 600;
-      font-variant-numeric: lining-nums;
-      color: var(--accent);
-    }
-
-    .max,
-    .temp {
-      font-size: 0.8rem;
-      color: var(--ink-soft);
-    }
-
-    // half or less: the number turns to the danger colour
-    &.hp.low strong {
-      color: var(--danger);
-    }
-
-    // concentrating: a small badge on the corner (the compact bar hides the chip)
-    .conc-dot {
-      position: absolute;
-      top: -0.35rem;
-      right: -0.35rem;
-      min-width: 1.1rem;
-      padding: 0 0.2rem;
-      font-size: 0.7rem;
-      font-weight: 700;
-      line-height: 1.1rem;
-      text-align: center;
-      text-decoration: none;
-      color: var(--paper);
-      background: var(--accent);
-      border-radius: 999px;
-    }
-
-    &.hp {
-      position: relative;
-      flex-direction: row;
-      flex-wrap: wrap;
-      align-items: baseline;
-      justify-content: center;
-      gap: 0 0.25rem;
-
-      small {
-        flex: 1 0 100%;
-        text-align: center;
-      }
-    }
-  }
-}
-
-.bar-hp,
-.bar-rests {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-}
-
-.bar-rests {
-  margin-left: auto;
-}
-
-// Death saves (at 0 HP) and the active conditions: a line of their own, only when there are any
-.bar-death,
-.bar-tags {
-  order: 3;
-  flex: 1 1 100%;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.25rem 0.75rem;
-  margin: 0;
-}
-
-// ✓ ○○○  ✗ ○○○ on one line, even at 390 px
 .death-kind {
   display: inline-flex;
   align-items: center;
-  gap: 0.2rem;
+  gap: 0.1rem;
 
   small {
+    font-size: var(--fs-sm);
+  }
+
+  .pips {
+    flex-wrap: nowrap;
+  }
+
+  .pip {
+    width: 2.4rem;
+
+    &::before {
+      margin-inline: 0.25rem;
+    }
+  }
+}
+
+// -- conditions --
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2.75rem;
+  cursor: pointer;
+
+  // a gilded mark
+  .pip:checked::before {
+    background: radial-gradient(circle at 35% 30%, #f3d98a, #b88a3c 50%, #6b4a17);
+    border-color: #6b4a17;
+  }
+}
+
+.toggles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  gap: 0.5rem;
+  margin: 0.5rem 0;
+}
+
+.cond {
+  padding: 0 0.4rem;
+
+  &.on {
     font-weight: 700;
-    color: var(--ink-soft);
-  }
-}
-
-.bar-tags {
-  gap: 0.3rem;
-  padding: 0;
-  list-style: none;
-
-  li {
-    padding: 0 0.55rem;
-    font-size: var(--fs-xs);
-    line-height: 1.6;
-    border: 1px solid currentcolor;
-    border-radius: 999px;
-  }
-
-  .cond {
     color: var(--danger);
-  }
+    background: color-mix(in srgb, var(--danger) 12%, var(--card));
+    border-color: var(--danger);
 
-  .insp {
-    color: var(--accent);
-  }
-}
-
-@media (max-width: 30rem) {
-  .bar {
-    gap: 0.35rem 0.5rem;
-  }
-
-  .bar-hp,
-  .bar-rests {
-    flex: 1 1 auto;
-  }
-
-  .bar-hp input {
-    flex: 1 1 3.5rem;
-    min-width: 0;
-    width: auto;
-  }
-
-  .bar-rests {
-    margin-left: 0;
-    flex: 0 0 auto;
-  }
-
-  .bar-rests button,
-  .bar-hp button {
-    flex: 1 1 auto;
+    &::before {
+      content: '✓ ';
+    }
   }
 }
 
-// the slots / resources fieldsets on their own (Spells tab, Summary)
-.slots-box {
-  margin-top: 0;
-}
+.step {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.6rem;
+  margin: 0.75rem 0;
 
-@media (max-width: 40rem) {
-  .bar-rests {
-    order: 1;
-    margin-left: auto;
-    flex: 0 0 auto;
+  .label {
+    flex: 1;
   }
 
-  .bar-hp {
-    order: 2;
+  strong {
+    min-width: 1.5rem;
+    font-size: 1.2rem;
+    text-align: center;
+  }
+
+  small {
     flex: 1 1 100%;
   }
+}
 
-  .bar-stats .stat {
-    min-width: 3.1rem;
-    padding-inline: 0.4rem;
+.texts {
+  margin: 0;
+
+  dt {
+    font-weight: 700;
+  }
+
+  dd {
+    margin: 0 0 0.6rem;
   }
 }
 
-.recharge {
-  display: block;
-  color: var(--ink-soft);
-  font-style: italic;
+.explain > summary {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  cursor: pointer;
+}
+
+// -- rests --
+.spend {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.35rem 0;
+
+  label {
+    display: grid;
+    flex: 1;
+    gap: 0.2rem;
+    min-width: 0;
+  }
+}
+
+.rest .primary,
+.rest .long {
+  width: 100%;
+  min-height: 3.1rem;
+}
+
+.now {
+  margin: 0.35rem 0;
+  font-variant-numeric: lining-nums tabular-nums;
 }

@@ -65,10 +65,11 @@ export function farFromTop(scrollY: number, viewportHeight: number): boolean {
       }
     }
 
-    // phone: above the navigation strap at the bottom (app.scss)
+    // phone: above the navigation strap at the bottom (app.scss), and above the tabs the
+    // character sheet docks on it (--dock-h, set by the sheet while it is open)
     @media (max-width: 44.99rem) {
       .to-top {
-        bottom: calc(5.4rem + env(safe-area-inset-bottom));
+        bottom: calc(5.4rem + var(--dock-h, 0px) + env(safe-area-inset-bottom));
       }
     }
   `,

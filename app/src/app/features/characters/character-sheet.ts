@@ -13,7 +13,6 @@ import {
   input,
   resource,
   signal,
-  untracked,
   viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -43,6 +42,10 @@ import { I18nService, TranslatePipe } from '../../core/i18n/i18n.service';
 import { sheetEn } from '../../core/i18n/sheet.en';
 import { sheetEs } from '../../core/i18n/sheet.es';
 import { Character } from '../../core/models/character';
+import { changesBetween } from '../../core/play/changes';
+import { effectiveSpeeds } from '../../core/play/conditions';
+import { followConcentration } from '../../core/play/active-play';
+import { playResources } from '../../core/play/play-state';
 import { computeSheet } from '../../core/rules/engine';
 import { RulesDataService } from '../../core/rules/rules-data.service';
 import { Sheet, SheetFeature, SheetFeatureChoice, SheetWarning } from '../../core/rules/sheet';
@@ -50,6 +53,7 @@ import { FeatureChoice } from './feature-choice';
 import { summonSourcesOf } from '../../core/summons/catalog';
 import { SummonCatalogService } from '../../core/summons/summon-catalog.service';
 import { ABILITIES } from '../../core/rules/tables';
+import { formView, wildShapeRules } from '../../core/rules/wild-shape';
 import { MarkdownPipe } from '../../shared/markdown.pipe';
 import { SpellLinksPipe, SpellRef } from '../../shared/spell-links/spell-links.pipe';
 import { EquipmentPanel } from './equipment-panel';
@@ -59,7 +63,10 @@ import { ClassThemeDirective } from '../../shared/theme/class-theme.directive';
 import { LoadError } from '../compendium/load-error';
 import type { CombatTab } from './combat-tab';
 import { ConcentrationChip } from './concentration-chip';
+import { ConcentrationNotices } from './concentration-notice';
 import { PlayPanel } from './play-panel';
+import { VitalsBar } from './vitals-bar';
+import { changeText } from './change-text';
 import { ReplicatePanel } from './replicate-panel';
 import { CharacterPortrait } from './character-portrait';
 import { TraitRestDialog } from './trait-rest-dialog';
@@ -67,12 +74,16 @@ import { pickValueLabel } from '../../shared/trait-picks';
 import { HomebrewStore } from '../../core/homebrew/homebrew-store.service';
 import { HomebrewBadge } from '../homebrew/homebrew-badge';
 import { SummonsPage } from '../summons/summons-page';
+import { damageList } from '../../core/i18n/damage-list';
+import { advantageFrom } from '../../core/rules/state-effects';
 
 /** The sheet's own UI texts (core/i18n/sheet.*.ts), loaded with its chunk. */
 const SHEET_TEXTS = { en: sheetEn, es: sheetEs };
 
 /** Notes are saved this long after the last key press. */
 const NOTES_DELAY_MS = 1200;
+/** The undo line stays this long. */
+const TOAST_MS = 7000;
 
 /** The character sheet: everything computed by the rules engine from the character's choices. */
 @Component({
@@ -89,6 +100,7 @@ const NOTES_DELAY_MS = 1200;
     SpellRef,
     LoadError,
     PlayPanel,
+    VitalsBar,
     FeatureChoice,
     ConcentrationChip,
     SpellBook,
@@ -115,6 +127,7 @@ export class CharacterSheet {
   private readonly data = inject(DataTextService);
   private readonly router = inject(Router);
   private readonly backup = inject(BackupService);
+  private readonly notices = inject(ConcentrationNotices);
   protected readonly canShareFiles = this.backup.canShareFiles;
 
   /** Live cloud status (sync runs in the background after a save). */
@@ -135,9 +148,18 @@ export class CharacterSheet {
     this.i18n.extend(SHEET_TEXTS);
     this.initTabs();
     this.initCombatTab();
+    // another character: what was said about the last one goes away
+    effect(() => {
+      this.id();
+      this.hideToast();
+      this.reviewOpen.set(false);
+    });
     this.followOwnItems();
     // leaving the sheet with notes still waiting: save them now
-    inject(DestroyRef).onDestroy(() => this.flushNotes());
+    inject(DestroyRef).onDestroy(() => {
+      this.flushNotes();
+      this.hideToast();
+    });
   }
 
   // -- the combat tab: its own chunk (a dynamic import), so neither the first load nor this
@@ -235,6 +257,22 @@ export class CharacterSheet {
         return { ...fs, level: known?.level ?? (fs.cantrip ? 0 : null), known: !!known };
       })
       .sort((a, b) => (a.level ?? 1) - (b.level ?? 1) || a.name.localeCompare(b.name));
+  });
+
+  /** The Wild Shape form the Druid is in, for the bar (null in their own form). */
+  private readonly formId = computed(
+    () => this.view.value()?.record.character.state.wildShape?.formId,
+  );
+  private readonly formMonster = resource({
+    params: () => this.formId(),
+    loader: async ({ params }) =>
+      (await this.compendium.all('monster')).find((m) => m.id === params) ?? null,
+  });
+  protected readonly form = computed(() => {
+    const sheet = this.view.value()?.sheet;
+    const monster = this.formId() ? this.formMonster.value() : null;
+    const rules = sheet && monster ? wildShapeRules(sheet) : null;
+    return sheet && monster && rules ? formView(sheet, monster, rules) : null;
   });
 
   /** The stat blocks of the summoning spells, read once (the button to the summons screen). */
@@ -345,13 +383,13 @@ export class CharacterSheet {
       }
     });
 
-    // keep the active tab in view in the (scrolling) strip of a phone
+    // keep the active tab in view if the strip of a tablet scrolls, and measure what is sticky
     effect(() => {
       this.tab();
       // the bar and the tabs only exist once the character is loaded: measure them then too
       this.loaded();
       setTimeout(() => {
-        const strip = this.host.nativeElement.querySelector<HTMLElement>('.tabs');
+        const strip = this.host.nativeElement.querySelector<HTMLElement>('.sheet-tabs');
         const on = strip?.querySelector<HTMLElement>('[aria-current]');
         if (strip && on)
           strip.scrollLeft = on.offsetLeft - (strip.clientWidth - on.offsetWidth) / 2;
@@ -359,10 +397,12 @@ export class CharacterSheet {
       });
     });
 
-    // a new tab starts with the bar and the tabs in view
+    // a new tab starts at its top: right under the bar when the page was scrolled
+    let last: SheetTab | null = null;
     effect(() => {
-      this.tab();
-      untracked(() => this.revealChrome(1200));
+      const tab = this.tab();
+      if (last && last !== tab) setTimeout(() => this.toContentTop());
+      last = tab;
     });
 
     const destroyRef = inject(DestroyRef);
@@ -370,81 +410,21 @@ export class CharacterSheet {
       const measure = () => this.measure();
       window.addEventListener('resize', measure);
       void document.fonts?.ready.then(measure);
-      const stopScroll = this.watchScroll();
       destroyRef.onDestroy(() => {
         window.removeEventListener('resize', measure);
-        stopScroll();
         this.barObserver?.disconnect();
+        document.documentElement.style.removeProperty('--dock-h');
       });
     });
   }
 
-  // -- phones: the tab strip hides while reading down, and comes back going up ---------------
-
-  private chromeHidden = false;
-  /** Until this time (ms) scrolling doesn't hide the chrome: jumps and tab changes scroll alone. */
-  private chromeLockUntil = 0;
-
-  private setChromeHidden(hidden: boolean): void {
-    if (hidden === this.chromeHidden) return;
-    this.chromeHidden = hidden;
-    this.host.nativeElement.classList.toggle('chrome-off', hidden);
-  }
-
-  /** Shows the tabs and the whole bar again; `lockMs` keeps a scroll that follows from hiding them. */
-  protected revealChrome(lockMs = 0): void {
-    if (lockMs) this.chromeLockUntil = Math.max(this.chromeLockUntil, performance.now() + lockMs);
-    this.setChromeHidden(false);
-  }
-
-  /** Tapping the compact bar opens it (the buttons in it still do their thing). */
-  protected barPressed(): void {
-    if (this.chromeHidden) this.revealChrome(800);
-  }
-
-  /**
-   * Phones (< 45rem) only: scrolling down far enough hides the tab strip and the lower rows of
-   * the bar (the sheet's CSS, class `chrome-off`: nothing changes size, so the page doesn't
-   * jump); scrolling up a little, reaching the top or tapping the bar brings them back.
-   */
-  private watchScroll(): () => void {
-    const phone = window.matchMedia?.('(max-width: 44.99rem)');
-    if (!phone) return () => undefined;
-    let lastY = window.scrollY;
-    let run = 0; // pixels scrolled in the current direction (+ down, − up)
-    let frame = 0;
-    const step = () => {
-      frame = 0;
-      const y = Math.max(0, window.scrollY);
-      const dy = y - lastY;
-      lastY = y;
-      if (!phone.matches || y <= 8) {
-        run = 0;
-        this.setChromeHidden(false);
-        return;
-      }
-      const root = document.documentElement;
-      const atBottom = y + window.innerHeight >= root.scrollHeight - 2;
-      if (performance.now() < this.chromeLockUntil || dy === 0 || atBottom) {
-        run = 0;
-        return;
-      }
-      run = Math.sign(dy) === Math.sign(run) ? run + dy : dy;
-      const bar = this.host.nativeElement.querySelector('.sheet-bar');
-      // typing in the bar, or a message waiting there, keeps it whole
-      const busy =
-        !!bar && (bar.contains(document.activeElement) || !!bar.querySelector('.notice'));
-      if (run > 40 && y > 96 && !busy) this.setChromeHidden(true);
-      else if (run < -12) this.setChromeHidden(false);
-    };
-    const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(step);
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => {
-      window.removeEventListener('scroll', onScroll);
-      if (frame) cancelAnimationFrame(frame);
-    };
+  /** Scrolls so that the start of the tab sits under the sticky bar (only if it is above it). */
+  private toContentTop(): void {
+    const content = this.host.nativeElement.querySelector('.sheet-content');
+    const bar = this.host.nativeElement.querySelector('.sheet-bar');
+    if (!content || !bar) return;
+    const over = content.getBoundingClientRect().top - bar.getBoundingClientRect().bottom;
+    if (over < 0) window.scrollBy({ top: over });
   }
 
   private barObserver?: ResizeObserver;
@@ -452,11 +432,13 @@ export class CharacterSheet {
 
   /**
    * The sticky vitals bar sits under the app's top strap (sticky too, with ribbons hanging below
-   * it; on phones the strap scrolls away) and the tabs under the bar: both heights go to CSS.
+   * it; on phones the strap scrolls away and its navigation is at the bottom, with the sheet's
+   * tabs on top of it): the heights go to CSS.
    */
   private measure(): void {
     const style = this.host.nativeElement.style;
     const strap = document.querySelector<HTMLElement>('.topbar');
+    const nav = strap?.querySelector<HTMLElement>('nav');
     let top = 0;
     if (strap && getComputedStyle(strap).position === 'sticky') {
       top = strap.getBoundingClientRect().bottom;
@@ -465,6 +447,8 @@ export class CharacterSheet {
       });
     }
     style.setProperty('--sheet-top', `${Math.ceil(top)}px`);
+    const gap = top ? Math.ceil(top - strap!.getBoundingClientRect().bottom) : 0;
+    style.setProperty('--strap-gap', `${gap}px`);
     const bar = this.host.nativeElement.querySelector('.sheet-bar');
     if (bar && bar !== this.observedBar && typeof ResizeObserver !== 'undefined') {
       this.barObserver?.disconnect();
@@ -472,21 +456,18 @@ export class CharacterSheet {
       this.barObserver.observe(bar);
       this.observedBar = bar;
     }
-    if (bar) {
-      const box = bar.getBoundingClientRect();
-      style.setProperty('--bar-h', `${box.height}px`);
-      // the compact bar (phones, scrolled down): its first row, the numbers and the rests
-      let first = 0;
-      const stats = bar.querySelector('.bar-stats')?.getBoundingClientRect();
-      if (stats) first = stats.bottom;
-      const rests = bar.querySelector('.bar-rests')?.getBoundingClientRect();
-      if (rests && stats && rests.top < stats.bottom - 2) first = Math.max(first, rests.bottom);
-      if (first) style.setProperty('--bar-min-h', `${Math.ceil(first - box.top) + 6}px`);
-    }
-    // the strip of tabs sticks under the bar on phones and tablets (the combat tab's own strip
-    // of columns sticks under it)
-    const tabs = this.host.nativeElement.querySelector('.tabs');
-    if (tabs) style.setProperty('--tabs-h', `${tabs.getBoundingClientRect().height}px`);
+    if (bar) style.setProperty('--bar-h', `${bar.getBoundingClientRect().height}px`);
+    const tabs = this.host.nativeElement.querySelector('.sheet-tabs');
+    if (!tabs) return;
+    style.setProperty('--tabs-h', `${tabs.getBoundingClientRect().height}px`);
+    // phones: the tabs are docked over the app's navigation, and everything else that sits at the
+    // bottom of the screen (the "back to top" seal, the undo line) goes above them
+    const docked = getComputedStyle(tabs).position === 'fixed';
+    const root = document.documentElement.style;
+    if (docked) {
+      style.setProperty('--nav-h', `${nav ? nav.getBoundingClientRect().height : 0}px`);
+      root.setProperty('--dock-h', `${tabs.getBoundingClientRect().height}px`);
+    } else root.removeProperty('--dock-h');
   }
 
   /** The summons tab saved its own change: keep the sheet's copy up to date (no second save). */
@@ -524,17 +505,23 @@ export class CharacterSheet {
 
   /**
    * In-game changes: shown at once (a tap must not wait for the database), saved in order, and
-   * uploaded a few seconds after the last one.
+   * uploaded a few seconds after the last one. A line says what changed and offers to undo it.
    */
-  protected saveState(state: Character['state']): void {
+  protected saveState(next: Character['state']): void {
     const v = this.view.value();
-    if (v) this.saveCharacter({ ...v.record.character, state });
+    if (!v) return;
+    const prev = v.record.character.state;
+    this.saveCharacter({ ...v.record.character, state: next });
+    this.tell(prev);
   }
 
   /** Same as saveState, for other quick changes (prepared spells). */
-  protected saveCharacter(character: Character): void {
+  protected saveCharacter(changed: Character): void {
     const v = this.view.value();
     if (!v) return;
+    // Hex and Hunter's Mark go on and off with their concentration
+    const state = followConcentration(v.record.character.state, changed.state);
+    const character = state === changed.state ? changed : { ...changed, state };
     this.view.set({
       ...v,
       record: { ...v.record, character },
@@ -546,6 +533,79 @@ export class CharacterSheet {
         () => undefined,
         (e) => console.error(e),
       );
+  }
+
+  // -- "−12 HP · Undo" ------------------------------------------------------------------------
+
+  protected readonly toast = signal<{ text: string; undo: boolean } | null>(null);
+  /** The state before the last change and the one it left (undo only while it is still that). */
+  private lastChange: { before: Character['state']; after: Character['state'] } | null = null;
+  private toastTimer: ReturnType<typeof setTimeout> | null = null;
+  /** Set by the bar just before the state of a rest arrives: many changes, one line. */
+  protected restDone: 'short' | 'long' | null = null;
+
+  private tell(before: Character['state']): void {
+    const v = this.view.value();
+    if (!v) return;
+    const { sheet, record } = v;
+    const after = record.character.state;
+    const rest = this.restDone;
+    this.restDone = null;
+    const changes = changesBetween(
+      before,
+      after,
+      sheet.hitPoints.max,
+      sheet.spellcasting.pact?.level ?? 0,
+    );
+    if (!changes.length && !rest) {
+      this.hideToast();
+      return;
+    }
+    const spells = this.allSpells.value() ?? [];
+    const ctx = {
+      sheet,
+      resources: playResources(sheet),
+      spellName: (id: string) => spells.find((s) => s.id === id)?.name,
+    };
+    const text = rest
+      ? this.i18n.t(`sheetx.change.rest.${rest}` as never)
+      : [
+          ...changes
+            .slice(0, changes.length > 3 ? 2 : 3)
+            .map((c) => changeText(c, ctx, this.i18n, this.data)),
+          ...(changes.length > 3
+            ? [this.i18n.t('sheetx.change.more' as never, { n: changes.length - 2 })]
+            : []),
+        ].join(' · ');
+    this.lastChange = { before, after };
+    this.showToast(text, true);
+  }
+
+  private showToast(text: string, undo: boolean): void {
+    if (this.toastTimer) clearTimeout(this.toastTimer);
+    this.toast.set({ text, undo });
+    this.toastTimer = setTimeout(() => this.hideToast(), undo ? TOAST_MS : 2500);
+  }
+
+  private hideToast(): void {
+    if (this.toastTimer) clearTimeout(this.toastTimer);
+    this.toastTimer = null;
+    this.lastChange = null;
+    this.toast.set(null);
+  }
+
+  /** Back to the state before the last change. */
+  protected undo(): void {
+    const v = this.view.value();
+    const last = this.lastChange;
+    if (!v || !last || v.record.character.state !== last.after) {
+      this.hideToast();
+      return;
+    }
+    this.notices.clear();
+    this.saveCharacter({ ...v.record.character, state: last.before });
+    this.hideToast();
+    this.showToast(this.i18n.t('sheetx.undone' as never), false);
   }
 
   protected async remove(): Promise<void> {
@@ -604,6 +664,22 @@ export class CharacterSheet {
       .join(', ');
   }
 
+  /** The mode that gives Advantage on a check, a save or a skill now ('' when none does). */
+  protected advantage(s: Sheet, on: 'check' | 'save', ability: string, skill?: string): string {
+    const from = advantageFrom(s.combat.advantages, on, ability, skill);
+    return from ? this.data.shortName(from) : '';
+  }
+
+  protected resistances(s: Sheet): string {
+    return damageList(s.resistances, this.i18n);
+  }
+
+  /** From the modes in the bar to the place where they are switched off. */
+  protected openModes(id: string): void {
+    if (this.tab() === 'combate') window.scrollTo({ top: 0 });
+    else void this.router.navigate(tabLink(id, 'combate'), { replaceUrl: true });
+  }
+
   /** A list of game terms in the current language. */
   protected terms(values: string[], domain: TermDomain, sep = ', '): string {
     return values.map((v) => term(this.i18n.language(), domain, v)).join(sep);
@@ -651,15 +727,6 @@ export class CharacterSheet {
       0,
   );
 
-  /** Summary on phones: the chips that jump to a part of the (long) page. */
-  protected jumpTo(id: string): void {
-    // the target's margin counts on the whole bar and tabs: they stay while the jump scrolls
-    this.revealChrome(1500);
-    this.host.nativeElement
-      .querySelector(`#${id}`)
-      ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
-
   protected warning(w: SheetWarning): string {
     const params = { ...w.params };
     if (params['what']) params['what'] = this.i18n.t(`sheet.what.${params['what']}` as never);
@@ -668,17 +735,13 @@ export class CharacterSheet {
     return this.i18n.t(w.key, params);
   }
 
-  /** "10 + DEX + shield" with the abbreviations of the current language. */
-  protected formula(f: string): string {
-    return f
-      .replace(/\b(STR|DEX|CON|INT|WIS|CHA)\b/g, (a) => this.i18n.t(`abbr.${a}` as never))
-      .replace(/\bshield\b/, this.i18n.t('sheet.shield'))
-      .replace(/\(max (\d+)\)/, (_, n) => this.i18n.t('sheet.maxN', { n }));
-  }
-
-  protected skillsOf(sheet: Sheet, ability: string) {
-    return sheet.skills.filter((sk) => sk.ability === ability);
-  }
+  /** Every skill, in alphabetical order of its name in this language. */
+  protected readonly skillList = computed(() => {
+    const lang = this.i18n.language();
+    return (this.view.value()?.sheet.skills ?? [])
+      .map((sk) => ({ ...sk, label: this.i18n.t(`skill.${sk.id}` as never) as string }))
+      .sort((a, b) => a.label.localeCompare(b.label, lang));
+  });
 
   /** Uses left of a feat's free cast ("1/1"), from the play state. */
   protected freeLeft(c: Character, sheet: Sheet, key: string | null): string | null {
@@ -695,7 +758,9 @@ export class CharacterSheet {
     return n >= 0 ? `+${n}` : `${n}`;
   }
 
-  /** Actions menu of the header (phones and tablets). */
+  /** The list of what is to review, closed until its flag is pressed. */
+  protected readonly reviewOpen = signal(false);
+  /** Actions menu of the header. */
   protected readonly menuOpen = signal(false);
 
   /** Level up is offered until level 20. */
@@ -758,14 +823,9 @@ export class CharacterSheet {
       .join(' / ');
   }
 
-  protected speeds(sheet: Sheet): { kind: string; value: number }[] {
-    return Object.entries(sheet.speed).map(([kind, value]) => ({ kind, value }));
-  }
-
-  /** Spell slot levels that have at least one slot. */
-  protected slotLevels(sheet: Sheet): { level: number; count: number }[] {
-    return sheet.spellcasting.slots
-      .map((count, i) => ({ level: i + 1, count }))
-      .filter((s) => s.count > 0);
+  /** The Speeds that apply now (Exhaustion and conditions taken off). */
+  protected speeds(sheet: Sheet) {
+    const state = this.view.value()?.record.character.state;
+    return effectiveSpeeds(sheet.speed, state ?? { conditions: [], exhaustion: 0 });
   }
 }

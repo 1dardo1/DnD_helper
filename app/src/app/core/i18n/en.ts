@@ -184,8 +184,6 @@ export const en = {
   'sheet.coinName.cp': 'Copper pieces',
   'sheet.equipment': 'Equipment',
   'sheet.notes': 'Notes',
-  'play.shortRestBar': 'Short',
-  'play.longRestBar': 'Long',
   'sheet.hitPointsShort': 'HP',
   'sheet.armorClassShort': 'AC',
   'sheet.tabs': 'Sheet sections',
@@ -443,7 +441,6 @@ export const en = {
   'compendium.class': 'Class',
 
   // -- in-game state (character sheet) --
-  'play.title': 'In play',
   'play.hp': 'Hit points',
   'play.temp': 'temporary',
   'play.amount': 'Amount',
@@ -457,7 +454,7 @@ export const en = {
   'play.stable': 'Stable.',
   'play.dead': 'Dead.',
   'play.heroicInspiration': 'Heroic Inspiration',
-  'play.slots': 'Spell slots spent',
+  'play.slots': 'Spell slots · mark the spent ones',
   'play.slotLevel': 'Level {level}',
   'play.pact': 'Pact Magic (level {level})',
   'play.slotPip': 'Level {level} slot {n} spent',
@@ -470,7 +467,7 @@ export const en = {
     'Marked as recovered on a Long Rest; it also comes back when you cast a Sorcerer spell with a spell slot.',
   'play.recharge.powerSurge':
     'Counts the ones you have stored: after a Long Rest you have 1 (mark the rest as spent); +1 when you finish a Short Rest with none and +1 when you end a spell with Dispel Magic or Counterspell. One per turn: extra Force damage equal to half your wizard level.',
-  'play.resources': 'Class and feat resources used',
+  'play.resources': 'Resources · mark the used ones',
   'play.res.luckPoints': 'Luck Points',
   'sheet.featSource': 'Feat: {name}',
   'sheet.featSpells': 'Spells from feats and traits',
@@ -554,14 +551,8 @@ export const en = {
   'play.res.warriorOfTheGods': 'Warrior of the Gods dice',
   'play.res.healingLight': 'Healing Light (dice)',
   'play.hitDice': 'Hit Dice',
-  'play.hitDieHint':
-    'Press − when you spend a Hit Die and + to get it back. Each die spent heals the roll + your CON modifier ({con}): add it to your hit points. A long rest recovers all spent dice.',
   'play.shortRest': 'Short rest',
   'play.longRest': 'Long rest',
-  'play.confirmShort':
-    'Finish a Short Rest? Pact Magic slots and short-rest resources come back. Spend Hit Dice to heal.',
-  'play.confirmLong':
-    'Finish a Long Rest? All hit points, spell slots, Hit Dice and resources come back; temporary hit points are lost.',
   // guided level up
   'levelUp.link': 'Level up',
   'compendium.hitDie': 'Hit die',
@@ -813,8 +804,6 @@ export const en = {
 
   // -- conditions --
   'play.conditions': 'Conditions',
-  'play.allConditions': 'All conditions',
-  'play.whatIsIt': 'What is it?',
   'cond.exhaustion': 'Exhaustion',
   'cond.exhaustion.now': 'Level {level}: {d20} to d20 Tests and {speed} feet less Speed.',
   'cond.exhaustion.dead': 'Level 6: you die.',
@@ -1093,7 +1082,6 @@ export const en = {
   'sheet.addItem': 'Add an item (search the compendium)…',
   'sheet.addAsText': '"{name}" as text',
   'sheet.startingEquipment': 'Starting equipment (text)',
-  'sheet.savingThrow': 'Saving throw',
 
   // -- card pickers and compendium cards --
   'picker.filters': 'Filters',
@@ -1102,7 +1090,6 @@ export const en = {
   'picker.change': 'Change',
   'picker.cancel': 'Cancel',
   'picker.more': 'More',
-  'picker.less': 'Less',
   'picker.chosen': 'Chosen',
   'picker.chosenOnly': 'Chosen only',
   'picker.open': 'Open in the compendium',

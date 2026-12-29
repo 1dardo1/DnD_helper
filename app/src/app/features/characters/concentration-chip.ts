@@ -68,7 +68,7 @@ import { ConcentrationNotices } from './concentration-notice';
       align-items: center;
       gap: 0.4rem;
       min-width: 0;
-      padding: 0.1rem 0.2rem 0.1rem 0.6rem;
+      padding: 0 0 0 0.8rem;
       font-size: var(--fs-sm);
       color: var(--ink);
       background: var(--card);
@@ -92,9 +92,9 @@ import { ConcentrationNotices } from './concentration-notice';
     .drop {
       flex: none;
       margin-left: auto;
-      min-height: 1.75rem;
-      padding: 0.05rem 0.6rem;
-      font-size: var(--fs-xs);
+      min-height: 2.75rem;
+      padding: 0.05rem 0.9rem;
+      font-size: var(--fs-sm);
       border-radius: 999px;
     }
 
@@ -128,8 +128,8 @@ import { ConcentrationNotices } from './concentration-notice';
       gap: 0.3rem;
 
       button {
-        min-height: 2.25rem;
-        padding: 0.1rem 0.7rem;
+        min-height: 2.75rem;
+        padding: 0.1rem 0.8rem;
         font-size: var(--fs-sm);
       }
     }

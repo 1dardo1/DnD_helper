@@ -1,5 +1,5 @@
 import { Ability, Item } from '../models/compendium';
-import { stateOn } from './active-states';
+import { activeOnes, stateOn } from './active-states';
 import { Sheet } from './sheet';
 
 /** One line of the attacks table. */
@@ -218,6 +218,10 @@ export function attacksFor(sheet: Sheet, weapons: WeaponEntry[]): Attack[] {
   const unarmedAbility: Ability = combat?.martialArts && mod('DEX') > mod('STR') ? 'DEX' : 'STR';
   const str = mod(unarmedAbility);
   const notes: Attack['notes'] = [];
+  // states that change the Unarmed Strike (Arms of the Astral Self: Wisdom and Force damage;
+  // Hybrid Transformation: Dexterity and 1d6): the better ability and die
+  let fistAbility: Ability = unarmedAbility;
+  let fistType = combat?.unarmedType ?? 'bludgeoning';
   // Martial Arts die, or Unarmed Fighting (1d6, 1d8 with no weapon or shield), or 1 + STR
   let unarmedDie: string | null = null;
   if (combat?.martialArts) {
@@ -228,15 +232,24 @@ export function attacksFor(sheet: Sheet, weapons: WeaponEntry[]): Attack[] {
     unarmedDie = '1d6';
     notes.push({ id: 'unarmedFighting' });
   }
+  for (const state of activeOnes(combat?.states))
+    for (const { unarmed } of state.changes) {
+      if (!unarmed) continue;
+      if (unarmed.ability && mod(unarmed.ability) > mod(fistAbility)) fistAbility = unarmed.ability;
+      if (unarmed.die && faces(unarmed.die) > faces(unarmedDie ?? '1d1')) unarmedDie = unarmed.die;
+      if (unarmed.type) fistType = unarmed.type;
+      notes.push({ id: 'stateUnarmed', params: { from: state.source } });
+    }
+  const fist = mod(fistAbility);
   out.push({
     entryId: '',
     name: 'Unarmed Strike',
     nameKey: 'sheet.unarmedStrike',
-    ability: unarmedAbility,
-    bonus: str + pb,
+    ability: fistAbility,
+    bonus: fist + pb,
     proficient: true,
-    damage: unarmedDie ? `${unarmedDie}${signed(str)}` : `${Math.max(0, 1 + str)}`,
-    damageType: combat?.unarmedType ?? 'bludgeoning',
+    damage: unarmedDie ? `${unarmedDie}${signed(fist)}` : `${Math.max(0, 1 + fist)}`,
+    damageType: fistType,
     versatile: null,
     reach: 5,
     range: null,
@@ -306,6 +319,7 @@ export function attacksFor(sheet: Sheet, weapons: WeaponEntry[]): Attack[] {
   }
   out.push(...psychicBladesFor(sheet, weapons));
   addRowNotes(sheet, out);
+  addStateChanges(sheet, out);
   return out;
 }
 
@@ -339,6 +353,64 @@ function addRowNotes(sheet: Sheet, rows: Attack[]): void {
         id: 'pactBlade',
         params: { hit: signed(hit) || '+0', dmg: shiftDamage(a.damage, cha - own) },
       });
+    }
+  }
+}
+
+/**
+ * What the states that are on change in each attack: the numbers go in the line, with a note that
+ * says which state they come from; what is rolled apart or has a limit per turn is only a note.
+ */
+function addStateChanges(sheet: Sheet, rows: Attack[]): void {
+  for (const state of activeOnes(sheet.combat?.states)) {
+    const from = state.source;
+    // of several reaches of the same state, the longest (Demiurgic Colossus over Giant's Havoc)
+    const reach = Math.max(0, ...state.changes.map((c) => c.reach ?? 0));
+    // the weapon picked, or the only melee one held
+    const held = rows.filter((a) => a.entryId && a.equipped && a.reach !== null);
+    const picked =
+      held.find((a) => a.entryId === state.weapon) ?? (held.length === 1 ? held[0] : null);
+    for (const a of rows) {
+      const melee = a.reach !== null;
+      const unarmed = a.nameKey === 'sheet.unarmedStrike';
+      if (reach && a.reach !== null) {
+        a.reach += reach;
+        a.notes.push({ id: 'stateReach', params: { n: reach, from } });
+      }
+      for (const c of state.changes) {
+        if (c.meleeDamage && melee) {
+          a.damage = addFlat(a.damage, c.meleeDamage);
+          if (a.versatile) a.versatile = addFlat(a.versatile, c.meleeDamage);
+          a.notes.push({ id: 'stateDamage', params: { n: c.meleeDamage, from } });
+        }
+        if (unarmed && c.unarmedReach) {
+          a.reach! += c.unarmedReach;
+          a.notes.push({ id: 'stateReach', params: { n: c.unarmedReach, from } });
+        }
+        if (unarmed && c.unarmedHit) {
+          a.bonus += c.unarmedHit;
+          a.notes.push({ id: 'stateHit', params: { n: c.unarmedHit, from } });
+        }
+        if (c.meleeCrit && melee && !a.notes.some((n) => n.id === 'crit'))
+          a.notes.push({ id: 'crit', params: { n: c.meleeCrit } });
+        const adv = c.advantage?.attacks;
+        if (adv && (adv === 'STR' ? a.ability === 'STR' : !!a.entryId))
+          a.notes.push({ id: 'stateAdvantage', params: { from } });
+        if (c.extra && (c.extra.on === 'any' || melee))
+          a.notes.push({
+            id: c.extra.type ? 'stateExtraType' : 'stateExtra',
+            params: { dice: c.extra.dice, from, ...(c.extra.type ? { type: c.extra.type } : {}) },
+          });
+        if (c.weapon && a === picked) {
+          if (c.weapon.hit) {
+            a.bonus += c.weapon.hit;
+            a.notes.push({ id: 'stateHit', params: { n: c.weapon.hit, from } });
+          }
+          if (c.weapon.extra)
+            a.notes.push({ id: 'stateWeaponExtra', params: { dice: c.weapon.extra, from } });
+          if (c.weapon.range) a.range ??= c.weapon.range;
+        }
+      }
     }
   }
 }
