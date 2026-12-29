@@ -4905,7 +4905,7 @@
     "name": "Pack Fighting",
     "edition": "2024",
     "source": "D&D Beyond Drops - July 2026",
-    "description": "When you make a melee attack with a weapon or an Unarmed Strike against a creature, you gain a +1 bonus to the damage roll if at least one of your allies is within 5 feet of the creature and the ally doesn't have the Incapacitated condition. If at least one ally within 5 feet of the creature also has this feat and doesn't have the Incapacitated condition, this bonus increases to +2.",
+    "description": "When you damage a creature with a melee attack, you gain a bonus to the damage equal to half your Proficiency Bonus if at least one of your allies is within 5 feet of the creature and that ally doesn't have the Incapacitated condition. If at least one ally within 5 feet of your target also has this feat, and that ally doesn't have the Incapacitated condition, this bonus is instead equal to your Proficiency Bonus.",
     "url": "https://dnd2024.wikidot.com/feat:pack-fighting",
     "category": "fighting-style",
     "prerequisites": {
@@ -5930,7 +5930,7 @@
     "name": "Shifting Combatant",
     "edition": "2024",
     "source": "DND Beyond Drops - July 2026",
-    "description": "You gain the following benefits.\n\n**Ability Score Increase.** Increase your Strength or Dexterity score by 1, to a maximum of 20.\n\n**Domino Strike.** When you hit a creature with a weapon and activate the Push mastery property to push that creature into a space occupied by a Large or smaller creature, you can force the creatures to collide. Each creature makes a Dexterity saving throw (DC 8 plus the ability modifier of the score increased by this feat and your Proficiency Bonus), taking 1d10 Bludgeoning damage on a failed save.\n\n**Fearless Leap.** When you make a Long Jump, moving at least 10 feet immediately before the jump, and land in a space within 5 feet of two or more enemies, attack rolls made against you have Disadvantage until the start of your next turn.",
+    "description": "You gain the following benefits.\n\n**Ability Score Increase.** Increase your Strength or Dexterity score by 1, to a maximum of 20.\n\n**Domino Strike.** When you hit a creature with a weapon and activate the Push mastery property to push that creature into a space occupied by a Large or smaller creature, you can force the creatures to collide. Each creature makes a Dexterity saving throw (DC 8 plus the ability modifier of the score increased by this feat and your Proficiency Bonus), taking 1d10 Bludgeoning damage on a failed save.\n\n**Fearless Leap.** When you make a Long Jump and land in a space within 5 feet of two or more enemies, attack rolls made against you have Disadvantage until the start of your next turn.",
     "url": "https://dnd2024.wikidot.com/feat:shifting-combatant",
     "category": "general",
     "prerequisites": {

@@ -462,6 +462,28 @@
     "equipment": "Choose A or B: (A) Mace, Smith's Tools, Fine Clothes, Manacles, Portable Ram, 4 GP; or (B) 50 GP"
   },
   {
+    "id": "flaming-fist-outcast",
+    "type": "background",
+    "name": "Flaming Fist Outcast",
+    "edition": "2024",
+    "source": "D&D Beyond Drops - December 2026",
+    "description": "Whether you joined the Flaming Fist's ranks or only aspired to don the red and gold heraldry, you are unwelcome within that mercenary company. You might have been rejected for political disagreements with those leading in Ulder Ravengard's absence or even with the grand duke himself; you might have been deemed incapable of following orders. Turned away by the Flaming Fist, you now must find a different path to survive.",
+    "url": "https://dnd2024.wikidot.com/background:flaming-fist-outcast",
+    "abilityScores": [
+      "STR",
+      "DEX",
+      "INT"
+    ],
+    "feat": "Savage Attacker",
+    "featId": "savage-attacker",
+    "skills": [
+      "athletics",
+      "history"
+    ],
+    "tools": "Smith's Tools",
+    "equipment": "Choose A or B: (A) Mace, Smith's Tools, Blanket, Lamp, Oil (5 flasks), Tinderbox, Traveler's Clothes, 21 GP; or (B) 50 GP"
+  },
+  {
     "id": "genie-touched",
     "type": "background",
     "name": "Genie Touched",
@@ -526,6 +548,28 @@
     ],
     "tools": "Cartographer's Tools",
     "equipment": "Choose A or B: (A) Shortbow, 20 Arrows, Cartographer's Tools, Bedroll, Quiver, Tent, Traveler's Clothes, 3 GP; or (B) 50 GP"
+  },
+  {
+    "id": "guild-debtor",
+    "type": "background",
+    "name": "Guild Debtor",
+    "edition": "2024",
+    "source": "D&D Beyond Drops - December 2026",
+    "description": "You owe the Guild, a criminal syndicate that runs the Lower City of Baldur's Gate. The Guild might have granted you something valuable, such as an important item or the life of a loved one. Or maybe you borrowed money from a kingpin, who now demands your service or coin, whichever you can provide. Until you settle things with The Guild, you have concealed your identity and live in fear of premature discovery.",
+    "url": "https://dnd2024.wikidot.com/background:guild-debtor",
+    "abilityScores": [
+      "DEX",
+      "WIS",
+      "CHA"
+    ],
+    "feat": "Skilled",
+    "featId": "skilled",
+    "skills": [
+      "stealth",
+      "survival"
+    ],
+    "tools": "Disguise Kit",
+    "equipment": "Choose A or B: (A) Dagger, Disguise Kit, Costume, Traveler's Clothes, 16 GP; or (B) 50 GP"
   },
   {
     "id": "harper",

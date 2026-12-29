@@ -4095,7 +4095,7 @@
       {
         "name": "Druida Subclase",
         "level": 3,
-        "description": "Obtienes una subclase Druida de tu elección. Las subclases Círculo de la Tierra, Círculo de la Luna, Círculo del Mar y Círculo de las Estrellas se detallan después de la descripción de esta clase. Una subclase es una especialización que te otorga funciones en ciertos niveles Druida. Durante el resto de tu carrera, obtienes cada una de las características de tu subclase que sean de tu nivel Druida o inferior.\n\n##### Druida Subclases\n\n| Nombre |\n|---|\n| Círculo de la Tierra |\n| Círculo de la Luna |\n| Círculo del Mar |\n| Círculo de las Estrellas |"
+        "description": "Obtienes una subclase Druida de tu elección. Las subclases Círculo de la Tierra, Círculo de la Luna, Círculo del Mar y Círculo de las Estrellas se detallan después de la descripción de esta clase. Una subclase es una especialización que te otorga funciones en ciertos niveles Druida. Durante el resto de tu carrera, obtienes cada una de las características de tu subclase que sean de tu nivel Druida o inferior.\n\n##### Druida Subclases\n\n| Nombre |\n|---|\n| Círculo de la Tierra |\n| Círculo de la Luna |\n| Círculo del Mar |\n| Círculo de las Estrellas |\n| Círculo de alimañas |"
       },
       {
         "name": "Mejora de característica",
@@ -6786,7 +6786,7 @@
       {
         "name": "Pericia",
         "level": 1,
-        "description": "Obtienes Pericia en dos de tus competencias de habilidad de tu elección. Se recomiendan juegos de manos y sigilo si los dominas.\n\nEn Pícaro Nivel 6, obtienes Pericia en dos habilidades más de tu elección."
+        "description": "Obtienes Pericia en dos de tus competencias de habilidad de tu elección. Se recomiendan juegos de manos y sigilo si los dominas.\n\nEn Pícaro Nivel 6, obtienes Pericia en dos competencias más de tus habilidades de tu elección."
       },
       {
         "name": "Ataque furtivo",

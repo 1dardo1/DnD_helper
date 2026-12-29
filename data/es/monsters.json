@@ -12422,7 +12422,7 @@
     "name": "Saga verde",
     "edition": "2024",
     "source": "SRD 5.2",
-    "description": "### Rasgos\n\n**Anfibio.** La bruja puede respirar aire y agua.\n\n**Mimetismo.** La bruja puede imitar sonidos de animales y voces humanoides. Una criatura que escucha los sonidos puede decir que son imitaciones solo con una prueba exitosa de CD 14 de Sabiduría (Perspicacia).\n\n### Acciones\n\n**Ataque múltiple.** La bruja realiza dos ataques con Garras.\n\n**Garra.** Tirada de ataque cuerpo a cuerpo: +6, alcance 5 pies. Impacto: 8 (1d8 + 4) de daño cortante más 3 (1d6) de daño por veneno.\n\n**Lanzamiento de conjuros.** La bruja lanza uno de los siguientes conjuros, que no requieren componentes materiales y usa Sabiduría como aptitud mágica (CD de salvación de conjuros 12, +4 para golpear con ataques de conjuros):\n\n- **A voluntad:** Luces danzantes, Disfraz, Invisibilidad, Ilusión menor, Rayo de enfermedad",
+    "description": "### Rasgos\n\n**Anfibio.** La bruja puede respirar aire y agua.\n\n**Magia del aquelarre.** Mientras esté a 30 pies de al menos dos brujas aliadas, la bruja puede lanzar uno de los siguientes conjuros, que no requieren componentes materiales, usando el tiempo de lanzamiento normal del conjuro y usando la Inteligencia como aptitud mágica (CD de salvación de conjuros 11): Augurio, Encontrar familiar, Identificar, Localizar objeto, Adivinación o Sirviente invisible. La bruja debe terminar un descanso largo antes de usar este rasgo para lanzar ese conjuro nuevamente.\n\n**Mimetismo.** La bruja puede imitar sonidos de animales y voces humanoides. Una criatura que escucha los sonidos puede decir que son imitaciones solo con una prueba exitosa de CD 14 de Sabiduría (Perspicacia).\n\n### Acciones\n\n**Ataque múltiple.** La bruja realiza dos ataques con Garras.\n\n**Garra.** Tirada de ataque cuerpo a cuerpo: +6, alcance 5 pies. Impacto: 8 (1d8 + 4) de daño cortante más 3 (1d6) de daño por veneno.\n\n**Lanzamiento de conjuros.** La bruja lanza uno de los siguientes conjuros, que no requieren componentes materiales y usa Sabiduría como aptitud mágica (CD de salvación de conjuros 12, +4 para golpear con ataques de conjuros):\n\n- **A voluntad:** Luces danzantes, Disfraz, Invisibilidad, Ilusión menor, Rayo de enfermedad",
     "url": "https://open5e.com/monsters/srd-2024_green-hag",
     "category": "monster",
     "size": [
@@ -12473,6 +12473,10 @@
       {
         "name": "Anfibio",
         "description": "La bruja puede respirar aire y agua."
+      },
+      {
+        "name": "Magia del aquelarre",
+        "description": "Mientras esté a 30 pies de al menos dos brujas aliadas, la bruja puede lanzar uno de los siguientes conjuros, que no requieren componentes materiales, usando el tiempo de lanzamiento normal del conjuro y usando la Inteligencia como aptitud mágica (CD de salvación de conjuros 11): Augurio, Encontrar familiar, Identificar, Localizar objeto, Adivinación o Sirviente invisible. La bruja debe terminar un descanso largo antes de usar este rasgo para lanzar ese conjuro nuevamente."
       },
       {
         "name": "Mimetismo",
@@ -13567,7 +13571,7 @@
     "alignment": "lawful evil",
     "ac": 17,
     "armor": [
-      "Half-Plate Armor"
+      "Half Plate Armor"
     ],
     "hp": 58,
     "hitDice": "9d8 + 18",
@@ -13647,7 +13651,7 @@
     "alignment": "lawful evil",
     "ac": 18,
     "armor": [
-      "Half-Plate Armor",
+      "Half Plate Armor",
       "Shield"
     ],
     "hp": 11,
@@ -16866,7 +16870,7 @@
     "name": "Saga nocturna",
     "edition": "2024",
     "source": "SRD 5.2",
-    "description": "### Rasgos\n\n**Resistencia mágica.** La bruja tiene Ventaja en tiradas de salvación contra conjuros y otros efectos mágicos.\n\n**Bolsa de alma.** La bruja tiene una bolsa para el alma. Mientras sostiene o lleva la bolsa, la bruja puede usar su acción Nightmare Haunting. La bolsa tiene CA 15, HP 20 y Resistencia a todo daño. La bolsa se convierte en polvo si se reduce a 0 puntos de golpe. Si la bolsa se destruye, se liberan todas las almas que contenga. La bruja puede crear una nueva bolsa después de 7 días.\n\n### Acciones\n\n**Ataque múltiple.** La bruja realiza dos ataques con Garras.\n\n**Garra.** Tirada de ataque cuerpo a cuerpo: +7, alcance 5 pies. Impacto: 13 (2d8 + 4) Daño cortante.\n\n**Lanzamiento de conjuros.** La bruja lanza uno de los siguientes conjuros, que no requieren componentes materiales y usan Inteligencia como aptitud mágica (CD de salvación de conjuros 14):\n\n- **A voluntad:** Detectar magia, etérea, proyectil mágico\n- **2/día cada uno:** Asesino fantasmal, cambio de avión\n\n**Nightmare Haunting (1/día; requiere bolsa de alma).** Mientras está en el Plano Etéreo, la bruja lanza Sueño, usando el mismo aptitud mágica que Lanzamiento de Conjuros. Sólo la bruja puede servir como mensajera del conjuro, y el objetivo debe ser una criatura que la bruja pueda ver en el Plano Material. El conjuro falla y se desperdicia si el objetivo está bajo el efecto del conjuro Protección contra el mal y el bien o dentro de un conjuro de Círculo Mágico. Si el objetivo recibe daño del conjuro Sueño, el máximo de puntos de golpe del objetivo disminuye en una cantidad igual a ese daño. Si el conjuro mata al objetivo, su alma queda atrapada en la bolsa de almas de la bruja y el objetivo no puede resucitar de entre los muertos hasta que su alma sea liberada.\n\n- **A voluntad:**\n- **1/día cada uno:** Sueño, Protección contra el mal y el bien, Círculo mágico\n\n### Acciones adicionales\n\n**Cambio de forma.** La bruja cambia de forma a un humanoide pequeño o mediano, o regresa a su verdadera forma. Aparte de su tamaño, las estadísticas de su juego son las mismas en cada forma. Cualquier equipo que lleve o lleve puesto no se transforma.",
+    "description": "### Rasgos\n\n**Magia del aquelarre.** Mientras esté a 30 pies de al menos dos brujas aliadas, la bruja puede lanzar uno de los siguientes conjuros, que no requieren componentes materiales, usando el tiempo de lanzamiento normal del conjuro y usando la Inteligencia como aptitud mágica (CD de salvación de conjuros 14): Augurio, Encontrar familiar, Identificar, Localizar objeto, Adivinación o Sirviente invisible. La bruja debe terminar un descanso largo antes de usar este rasgo para lanzar ese conjuro nuevamente.\n\n**Resistencia mágica.** La bruja tiene Ventaja en tiradas de salvación contra conjuros y otros efectos mágicos.\n\n**Bolsa de alma.** La bruja tiene una bolsa para el alma. Mientras sostiene o lleva la bolsa, la bruja puede usar su acción Nightmare Haunting. La bolsa tiene CA 15, HP 20 y Resistencia a todo daño. La bolsa se convierte en polvo si se reduce a 0 puntos de golpe. Si la bolsa se destruye, se liberan todas las almas que contenga. La bruja puede crear una nueva bolsa después de 7 días.\n\n### Acciones\n\n**Ataque múltiple.** La bruja realiza dos ataques con Garras.\n\n**Garra.** Tirada de ataque cuerpo a cuerpo: +7, alcance 5 pies. Impacto: 13 (2d8 + 4) Daño cortante.\n\n**Lanzamiento de conjuros.** La bruja lanza uno de los siguientes conjuros, que no requieren componentes materiales y usan Inteligencia como aptitud mágica (CD de salvación de conjuros 14):\n\n- **A voluntad:** Detectar magia, etérea, proyectil mágico\n- **2/día cada uno:** Asesino fantasmal, cambio de avión\n\n**Nightmare Haunting (1/día; requiere bolsa de alma).** Mientras está en el Plano Etéreo, la bruja lanza Sueño, usando el mismo aptitud mágica que Lanzamiento de Conjuros. Sólo la bruja puede servir como mensajera del conjuro, y el objetivo debe ser una criatura que la bruja pueda ver en el Plano Material. El conjuro falla y se desperdicia si el objetivo está bajo el efecto del conjuro Protección contra el mal y el bien o dentro de un conjuro de Círculo Mágico. Si el objetivo recibe daño del conjuro Sueño, el máximo de puntos de golpe del objetivo disminuye en una cantidad igual a ese daño. Si el conjuro mata al objetivo, su alma queda atrapada en la bolsa de almas de la bruja y el objetivo no puede resucitar de entre los muertos hasta que su alma sea liberada.\n\n- **A voluntad:**\n- **1/día cada uno:** Sueño, Protección contra el mal y el bien, Círculo mágico\n\n### Acciones adicionales\n\n**Cambio de forma.** La bruja cambia de forma a un humanoide pequeño o mediano, o regresa a su verdadera forma. Aparte de su tamaño, las estadísticas de su juego son las mismas en cada forma. Cualquier equipo que lleve o lleve puesto no se transforma.",
     "url": "https://open5e.com/monsters/srd-2024_night-hag",
     "category": "monster",
     "size": [
@@ -16916,6 +16920,10 @@
     "proficiencyBonus": 3,
     "gear": [],
     "traits": [
+      {
+        "name": "Magia del aquelarre",
+        "description": "Mientras esté a 30 pies de al menos dos brujas aliadas, la bruja puede lanzar uno de los siguientes conjuros, que no requieren componentes materiales, usando el tiempo de lanzamiento normal del conjuro y usando la Inteligencia como aptitud mágica (CD de salvación de conjuros 14): Augurio, Encontrar familiar, Identificar, Localizar objeto, Adivinación o Sirviente invisible. La bruja debe terminar un descanso largo antes de usar este rasgo para lanzar ese conjuro nuevamente."
+      },
       {
         "name": "Resistencia mágica",
         "description": "La bruja tiene Ventaja en tiradas de salvación contra conjuros y otros efectos mágicos."
@@ -17220,15 +17228,12 @@
     "abilities": {
       "STR": 4,
       "DEX": 15,
-      "CON": 0,
+      "CON": 10,
       "INT": 3,
       "WIS": 10,
-      "CHA": -3
+      "CHA": 4
     },
-    "saves": {
-      "CON": 30,
-      "CHA": -3
-    },
+    "saves": {},
     "skills": {
       "perception": 2,
       "stealth": 6
@@ -18600,7 +18605,7 @@
     "name": "Sacerdote",
     "edition": "2024",
     "source": "SRD 5.2",
-    "description": "### Acciones\n\n**Ataque múltiple.** El sacerdote realiza dos ataques, usando Mace o Radiant Flame en cualquier combinación.\n\n**Maza.** Tirada de ataque cuerpo a cuerpo: +5, alcance 5 pies. Impacto: 6 (1d6 + 3) de daño contundente más 5 (2d4) de daño radiante.\n\n**Llama radiante.** Tirada de ataque a distancia: +5, alcance 60 pies. Impacto: 11 (2d10) Daño radiante.\n\n**Lanzamiento de conjuros.** El sacerdote lanza uno de los siguientes conjuros, usando Sabiduría como aptitud mágica:\n\n- **A voluntad:** Luz, Taumaturgia\n- **1/día cada uno:** Guardianes espirituales\n\n### Acciones adicionales\n\n**Ayuda Divina (3/Día).** El sacerdote lanza Bendecir, Disipar Magia, Palabra Curativa o Restauración Menor, usando el mismo aptitud mágica que Lanzar Conjuros.",
+    "description": "### Acciones\n\n**Ataque múltiple.** El sacerdote realiza dos ataques, usando Mace o Radiant Flame en cualquier combinación.\n\n**Maza.** Tirada de ataque cuerpo a cuerpo: +5, alcance 5 pies. Impacto: 6 (1d6 + 3) de daño contundente más 5 (2d4) de daño radiante.\n\n**Llama radiante.** Tirada de ataque a distancia: +5, alcance 60 pies. Impacto: 11 (2d10) Daño radiante.\n\n**Lanzamiento de conjuros.** El sacerdote lanza uno de los siguientes conjuros, usando Sabiduría como aptitud mágica (CD de salvación de conjuros 13):\n\n- **A voluntad:** Luz, Taumaturgia\n- **1/Día:** Guardianes espirituales\n\n### Acciones adicionales\n\n**Ayuda Divina (3/Día).** El sacerdote lanza Bendecir, Disipar Magia, Palabra Curativa o Restauración Menor, usando el mismo aptitud mágica que Lanzar Conjuros.",
     "url": "https://open5e.com/monsters/srd-2024_priest",
     "category": "monster",
     "size": [
@@ -18666,7 +18671,7 @@
       },
       {
         "name": "Lanzamiento de conjuros",
-        "description": "El sacerdote lanza uno de los siguientes conjuros, usando Sabiduría como aptitud mágica:\n\n- **A voluntad:** Luz, Taumaturgia\n- **1/día cada uno:** Guardianes espirituales"
+        "description": "El sacerdote lanza uno de los siguientes conjuros, usando Sabiduría como aptitud mágica (CD de salvación de conjuros 13):\n\n- **A voluntad:** Luz, Taumaturgia\n- **1/Día:** Guardianes espirituales"
       }
     ],
     "bonusActions": [
@@ -20358,7 +20363,7 @@
     "name": "Saga marina",
     "edition": "2024",
     "source": "SRD 5.2",
-    "description": "### Rasgos\n\n**Anfibio.** La bruja puede respirar aire y agua.\n\n**Apariencia vil.** Sabiduría tirada de salvación: CD 11, cualquier Bestia o Humanoide que comience su turno a 30 pies de la bruja y pueda ver la verdadera forma de la bruja. Fallo: El objetivo tiene la condición Asustado hasta el inicio de su siguiente turno. Éxito: El objetivo es inmune a la apariencia vil de esta bruja durante 24 horas.\n\n### Acciones\n\n**Garra.** Tirada de ataque cuerpo a cuerpo: +5, alcance 5 pies. Impacto: 10 (2d6 + 3) de daño cortante.\n\n**Mirada mortal (recarga 5-6).** Sabiduría tirada de salvación: CD 11, una criatura asustada que la bruja puede ver en un radio de 30 pies. Fallo: si el objetivo tiene 20 puntos de golpe o menos, baja a 0 puntos de golpe. De lo contrario, el objetivo sufre 13 (3d8) de daño psíquico.\n\n**Apariencia ilusoria.** La bruja lanza Disguise Self, usando Constitución como aptitud mágica (CD de salvación de conjuros 13). La duración del conjuro es de 24 horas.",
+    "description": "### Rasgos\n\n**Anfibio.** La bruja puede respirar aire y agua.\n\n**Magia del aquelarre.** Mientras esté a 30 pies de al menos dos brujas aliadas, la bruja puede lanzar uno de los siguientes conjuros, que no requieren componentes materiales, usando el tiempo de lanzamiento normal del conjuro y usando la Inteligencia como aptitud mágica (CD de salvación de conjuros 11): Augurio, Encontrar familiar, Identificar, Localizar objeto, Adivinación o Sirviente invisible. La bruja debe terminar un descanso largo antes de usar este rasgo para lanzar ese conjuro nuevamente.\n\n**Apariencia vil.** Sabiduría tirada de salvación: CD 11, cualquier Bestia o Humanoide que comience su turno a 30 pies de la bruja y pueda ver la verdadera forma de la bruja. Fallo: El objetivo tiene la condición Asustado hasta el inicio de su siguiente turno. Éxito: El objetivo es inmune a la apariencia vil de esta bruja durante 24 horas.\n\n### Acciones\n\n**Garra.** Tirada de ataque cuerpo a cuerpo: +5, alcance 5 pies. Impacto: 10 (2d6 + 3) de daño cortante.\n\n**Mirada mortal (recarga 5-6).** Sabiduría tirada de salvación: CD 11, una criatura asustada que la bruja puede ver en un radio de 30 pies. Fallo: si el objetivo tiene 20 puntos de golpe o menos, baja a 0 puntos de golpe. De lo contrario, el objetivo sufre 13 (3d8) de daño psíquico.\n\n**Apariencia ilusoria.** La bruja lanza Disguise Self, usando Constitución como aptitud mágica (CD de salvación de conjuros 13). La duración del conjuro es de 24 horas.",
     "url": "https://open5e.com/monsters/srd-2024_sea-hag",
     "category": "monster",
     "size": [
@@ -20404,6 +20409,10 @@
       {
         "name": "Anfibio",
         "description": "La bruja puede respirar aire y agua."
+      },
+      {
+        "name": "Magia del aquelarre",
+        "description": "Mientras esté a 30 pies de al menos dos brujas aliadas, la bruja puede lanzar uno de los siguientes conjuros, que no requieren componentes materiales, usando el tiempo de lanzamiento normal del conjuro y usando la Inteligencia como aptitud mágica (CD de salvación de conjuros 11): Augurio, Encontrar familiar, Identificar, Localizar objeto, Adivinación o Sirviente invisible. La bruja debe terminar un descanso largo antes de usar este rasgo para lanzar ese conjuro nuevamente."
       },
       {
         "name": "Apariencia vil",
