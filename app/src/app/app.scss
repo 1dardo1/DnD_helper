@@ -97,8 +97,9 @@ $wide: 60rem;
 nav {
   grid-area: nav;
   display: flex;
-  align-items: flex-start;
-  gap: 0.4rem;
+  align-items: start;
+  // close enough for the last one to fit on small tablets upright
+  gap: 0.2rem;
   min-width: 0;
   // ribbons hang over the edge of the strap
   margin-bottom: -2.2rem;
@@ -207,7 +208,7 @@ nav {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: end;
   // the state's row keeps its height while its code arrives (no jump of the page)
   min-height: 2rem;
   min-width: 0;
@@ -370,13 +371,6 @@ main {
 }
 
 // Phone: header scrolls away; navigation becomes a leather strap at the bottom.
-// small tablets upright: the ribbons a little closer, so that the last one fits
-@media (min-width: 45rem) and (max-width: 53rem) {
-  nav {
-    gap: 0.2rem;
-  }
-}
-
 @media (max-width: $phone) {
   .topbar {
     // still a positioning context (not sticky any more): keeps its ::after stitch under its own
@@ -395,12 +389,8 @@ main {
     // select)
     min-height: 2.75rem;
     margin-block: -0.25rem;
-    font-size: 1.65rem;
-
     // 320 px: the name gives way so that the language fits
-    @media (max-width: 23rem) {
-      font-size: 1.3rem;
-    }
+    font-size: min(1.65rem, 6.8vw);
   }
 
   .sync {
@@ -441,7 +431,7 @@ main {
       flex: 1 1 0;
       flex-direction: column;
       // icons on one line even when a label takes two ("Nuevo personaje")
-      justify-content: flex-start;
+      justify-content: start;
       gap: 0.15rem;
       line-height: 1.05;
       min-width: 0;
