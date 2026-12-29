@@ -196,6 +196,11 @@ export const ACTIVE_STATES: readonly ActiveStateDef[] = [
         anchor: /You have Advantage on Strength checks and Strength saving throws/,
         change: { advantage: { checks: ['STR'], saves: ['STR'] } },
       },
+      {
+        from: 'Radiant Rage',
+        anchor: /While your Rage is active, you have Resistance to Radiant damage/,
+        change: { resist: ['radiant'] },
+      },
       // the longer of the two reaches: Demiurgic Colossus raises Giant's Havoc's
       { from: "Giant's Havoc", anchor: /Your reach increases by 5 feet/, change: { reach: 5 } },
       {
@@ -373,15 +378,6 @@ export const ACTIVE_STATES: readonly ActiveStateDef[] = [
   },
   // -- Cleric ---------------------------------------------------------------------------------
   {
-    id: 'avatarOfFreedom',
-    feature: { cls: 'cleric', sub: 'cleric/freedom-domain-ua', name: 'Avatar of Freedom' },
-    anchor: /30-foot Emanation that surrounds you for 10 minutes/,
-    spends: 'Avatar of Freedom',
-    endsOn: BOTH,
-    lasts: 'tenMinutes',
-    ends: 'incapacitated',
-  },
-  {
     id: 'verminForm',
     feature: { cls: 'cleric', sub: 'cleric/pestilence-domain-ua', name: 'Vermin Form' },
     anchor: /You revert to your true form after 10 minutes/,
@@ -430,6 +426,23 @@ export const ACTIVE_STATES: readonly ActiveStateDef[] = [
     anchor: /You stay in that form for a number of hours equal to half your Druid level/,
     spends: 'Wild Shape',
     endsOn: [],
+  },
+  {
+    id: 'verminProtectors',
+    feature: { cls: 'druid', sub: 'druid/circle-of-vermin', name: 'Vermin Protectors' },
+    anchor: /swarm of intangible nature spirits .* that surrounds you for 10 minutes/,
+    spends: 'Vermin Protectors',
+    endsOn: BOTH,
+    lasts: 'tenMinutes',
+    ends: 'incapacitated',
+    effects: [
+      {
+        from: 'Vermin Dominion',
+        anchor:
+          /While Vermin Protectors is active, you gain Resistance to Bludgeoning, Piercing, and Slashing damage/,
+        change: { resist: RAGE_RESISTANCES },
+      },
+    ],
   },
   {
     id: 'wrathOfTheSea',

@@ -213,6 +213,16 @@ describe('other modes that change the numbers', () => {
     expect(Object.values(on.state.resources)).toEqual([1]);
   });
 
+  it('Radiant Rage and Swarm Defense: a Resistance only while the mode is on', () => {
+    const irradiant = hero('barbarian', 3, 'barbarian/path-of-irradiance-ua');
+    expect(sheetFor(irradiant).resistances).not.toContain('radiant');
+    expect(sheetFor(press(irradiant, 'rage')).resistances).toContain('radiant');
+    const swarm = (level: number) =>
+      press(hero('druid', level, 'druid/circle-of-vermin'), 'verminProtectors');
+    expect(sheetFor(swarm(10)).resistances).not.toContain('slashing');
+    expect(sheetFor(swarm(14)).resistances).toContain('slashing');
+  });
+
   it('Superior Defense costs 3 Focus Points and leaves out Force', () => {
     const ch = hero('monk', 18);
     const on = press(ch, 'superiorDefense');
