@@ -2,6 +2,7 @@ import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { CompendiumService } from '../../core/compendium/compendium.service';
+import { fakeCompendium } from '../../core/compendium/compendium.testing';
 import { Character } from '../../core/models/character';
 import { computeSheet } from '../../core/rules/engine';
 import { REAL, hero } from '../../core/rules/real-data.testing';
@@ -48,7 +49,7 @@ describe('BlockSummary: species block with Human and Lucky', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [Host],
-      providers: [{ provide: CompendiumService, useValue: { all: async () => [] } }],
+      providers: [{ provide: CompendiumService, useValue: fakeCompendium() }],
     });
     // the texts are read in English, whatever language the machine running the tests has
     TestBed.inject(SettingsService).update({ language: 'en' });
@@ -93,7 +94,7 @@ describe('BlockSummary: background feat with its own choices', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [BgHost],
-      providers: [{ provide: CompendiumService, useValue: { all: async () => [] } }],
+      providers: [{ provide: CompendiumService, useValue: fakeCompendium() }],
     });
     // the texts are read in English, whatever language the machine running the tests has
     TestBed.inject(SettingsService).update({ language: 'en' });

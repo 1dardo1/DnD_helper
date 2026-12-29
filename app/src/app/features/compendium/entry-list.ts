@@ -126,8 +126,11 @@ export class EntryList {
   protected readonly entries = resource({
     // the revision: the user's own backgrounds or items changed
     params: () => ({ type: this.entryType(), revision: this.homebrew.revision() }),
-    loader: async ({ params }) =>
-      ((await this.compendium.all(params.type)) as Entry[]).filter(isCurrent),
+    loader: async ({ params }) => {
+      const entries = (await this.compendium.all(params.type)) as Entry[];
+      await this.data.drawOnce();
+      return entries.filter(isCurrent);
+    },
   });
   /** The "create your own background" form is open. */
   protected readonly creating = signal(false);

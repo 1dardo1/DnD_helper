@@ -2,6 +2,7 @@ import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { CompendiumService } from '../../core/compendium/compendium.service';
+import { fakeCompendium } from '../../core/compendium/compendium.testing';
 import { Character } from '../../core/models/character';
 import { promptRestChoices } from '../../core/play/rest-choices';
 import { computeSheet } from '../../core/rules/engine';
@@ -65,7 +66,7 @@ describe('TraitRestDialog: the feat damage types after a rest', () => {
       imports: [Host],
       providers: [
         { provide: RulesDataService, useValue: { load: async () => REAL } },
-        { provide: CompendiumService, useValue: { all: async () => [] } },
+        { provide: CompendiumService, useValue: fakeCompendium() },
       ],
     });
     // the card names are read in English, whatever language the machine running the tests has

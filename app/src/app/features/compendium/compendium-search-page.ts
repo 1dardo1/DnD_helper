@@ -186,13 +186,16 @@ export class CompendiumSearchPage {
   protected readonly expanded = signal(new Set<EntryType>());
 
   protected readonly all = resource({
-    loader: () =>
-      Promise.all(
+    loader: async () => {
+      const groups = await Promise.all(
         ENTRY_TYPES.map(async (type) => ({
           type,
           entries: ((await this.compendium.all(type)) as Entry[]).filter(isCurrent),
         })),
-      ),
+      );
+      await this.data.drawOnce();
+      return groups;
+    },
   });
 
   private readonly classNames = computed(() => {

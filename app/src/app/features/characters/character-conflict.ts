@@ -41,6 +41,7 @@ export class CharacterConflict {
         this.rules.load(),
         this.compendium.all('spell'),
       ]);
+      await this.dataText.settled(); // the texts are read once, here
       const spellNames = new Map(spells.map((s) => [s.id, s.name]));
       if (!record || record.status !== 'conflict' || !record.remote) return null;
       return {

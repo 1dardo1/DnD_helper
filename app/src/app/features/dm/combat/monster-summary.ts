@@ -104,6 +104,10 @@ export class MonsterSummary {
   /** Where changes go; by default the combat tracker. */
   readonly mutator = input<CombatMutator | null>(null);
 
+  constructor() {
+    this.data.need('spell'); // the names of the ones it casts
+  }
+
   private readonly parsed = computed(() => parseMonster(this.monster()));
   /** The translated monster (same structure and order), or the English one. */
   private readonly shown = computed(() => {
