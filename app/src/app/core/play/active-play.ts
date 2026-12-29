@@ -1,6 +1,8 @@
-import { ACTIVE_STATES, ActiveStateId } from '../rules/active-states';
+import { effectContext } from '../rules/active-states';
+import { ACTIVE_STATES, ActiveStateDef, ActiveStateId, stateDef } from '../rules/state-defs';
 import { Sheet } from '../rules/sheet';
 import { WildShapeRules } from '../rules/wild-shape';
+import { dropConcentration } from './concentration';
 import { PlayResource, PlayState, leaveForm, setResourceUsed } from './play-state';
 import { restKey } from './rest-rules';
 
@@ -9,17 +11,28 @@ import { restKey } from './rest-rules';
  * Shape form. Pure: each function returns the new play state (the same one when nothing changes).
  */
 
-/** The counter a state spends when switched on (Rages, Innate Sorcery, Wild Shape). */
+/**
+ * The counter a state spends when switched on (Rages, Innate Sorcery, Wild Shape). A use read
+ * from the feature's own text (Bladesong, Form of Dread) counts as well; one of a feat doesn't.
+ */
 export function counterOf(
   id: ActiveStateId,
   resources: readonly PlayResource[],
 ): PlayResource | null {
-  const spends = ACTIVE_STATES.find((d) => d.id === id)?.spends;
+  const def = stateDef(id);
+  const spends = def?.spends;
   if (!spends) return null;
-  return resources.find((r) => !r.feat && restKey(r.name) === restKey(spends)) ?? null;
+  const same = resources.filter((r) => !r.feat && restKey(r.name) === restKey(spends));
+  return (
+    // Channel Divinity of a Cleric / Paladin: the one of the class of the mode
+    same.find((r) => r.classId === def.feature?.cls) ??
+    same[0] ??
+    resources.find((r) => /^trait:/.test(r.key) && [r.name, r.feat].includes(spends)) ??
+    null
+  );
 }
 
-/** Uses left of the counter of a state (Infinity when it spends none). */
+/** How many times a state can still be switched on (Infinity when it spends nothing). */
 export function usesLeftFor(
   state: PlayState,
   id: ActiveStateId,
@@ -27,27 +40,36 @@ export function usesLeftFor(
 ): number {
   const r = counterOf(id, resources);
   if (!r) return Infinity;
-  return r.max - Math.min(state.resources[r.key] ?? 0, r.max);
+  const left = r.max - Math.min(state.resources[r.key] ?? 0, r.max);
+  return Math.floor(left / (stateDef(id)?.cost ?? 1));
 }
 
-function spendOne(state: PlayState, r: PlayResource | null): PlayState | null {
+/** Null when there aren't enough uses left. */
+function spendUses(state: PlayState, r: PlayResource | null, n = 1): PlayState | null {
   if (!r) return state;
   const used = Math.min(state.resources[r.key] ?? 0, r.max);
-  return used >= r.max ? null : setResourceUsed(state, r.key, used + 1, r.max);
+  return used + n > r.max ? null : setResourceUsed(state, r.key, used + n, r.max);
 }
 
 /** Temporary Hit Points don't add up: the higher of the two amounts stays. */
 const withTemp = (state: PlayState, thp: number): PlayState =>
   thp > state.hpTemp ? { ...state, hpTemp: thp } : state;
 
-/**
- * Switches a state on (spending a use of its counter; nothing happens when none is left) or off.
- * Rage of a World Tree Barbarian also gives Vitality Surge's Temporary Hit Points ("When you
- * activate your Rage, you gain a number of Temporary Hit Points equal to your Barbarian level").
- * Wild Shape is switched with assumeForm / leaveForm.
- */
 export { leaveForm };
 
+const withActive = (state: PlayState, active: string[]): PlayState => {
+  const next: PlayState = { ...state, active };
+  if (!active.length) delete next.active;
+  return next;
+};
+
+/**
+ * Switches a state on (spending the uses of its counter; nothing happens when there aren't enough,
+ * or when it needs another state that is off) or off, with what was chosen in it and the states
+ * that only last while it does. Entering a Rage ends the Concentration ("You can't maintain
+ * Concentration"), and some states give Temporary Hit Points when switched on. Wild Shape is
+ * switched with assumeForm / leaveForm.
+ */
 export function switchState(
   state: PlayState,
   sheet: Sheet,
@@ -56,23 +78,69 @@ export function switchState(
   on: boolean,
 ): PlayState {
   if (id === 'wildShape') return on ? state : leaveForm(state);
+  const def = stateDef(id);
   const list = state.active ?? [];
   if (on === list.includes(id)) return state;
   if (!on) {
-    const rest = list.filter((x) => x !== id);
-    const next: PlayState = { ...state, active: rest };
-    if (!rest.length) delete next.active;
-    return next;
+    const gone = new Set([
+      id,
+      ...ACTIVE_STATES.filter((d) => d.bound && d.during === id).map((d) => d.id),
+    ]);
+    return withActive(
+      state,
+      list.filter((x) => !gone.has(x.split(':')[0])),
+    );
   }
-  const paid = spendOne(state, counterOf(id, resources));
+  if (def?.during && !list.includes(def.during)) return state;
+  const paid = spendUses(state, counterOf(id, resources), def?.cost);
   if (!paid) return state;
   let next: PlayState = { ...paid, active: [...list, id] };
   if (id === 'rage') {
+    next = dropConcentration(next);
+    // Vitality Surge (World Tree): "When you activate your Rage, you gain a number of Temporary
+    // Hit Points equal to your Barbarian level"
     const vitality = sheet.combat.stats?.find((n) => n.id === 'vitalityOfTheTree');
-    const n = Number(vitality?.params?.['n'] ?? 0);
-    if (n > 0) next = withTemp(next, n);
+    next = withTemp(next, Number(vitality?.params?.['n'] ?? 0));
   }
+  if (def?.tempHp) next = withTemp(next, def.tempHp.n(contextOf(def, sheet)));
   return next;
+}
+
+const contextOf = (def: ActiveStateDef, sheet: Sheet) =>
+  effectContext(def, {
+    classes: sheet.classes,
+    totalLevel: sheet.totalLevel,
+    pb: sheet.proficiencyBonus,
+    mod: (a) => sheet.abilities[a].modifier,
+    column: () => undefined,
+  });
+
+/**
+ * Picks (or lets go of) something inside a state that is on: an option ("bear") or a weapon. Of a
+ * set with one to choose, it replaces the one before; when several fit (Revelation in Flesh: one
+ * benefit per point spent), each one after the first spends another use.
+ */
+export function chooseInState(
+  state: PlayState,
+  resources: readonly PlayResource[],
+  id: ActiveStateId,
+  choice: string,
+  set: { ids: readonly string[]; multi?: boolean },
+): PlayState {
+  const list = state.active ?? [];
+  if (!list.includes(id)) return state;
+  const entry = `${id}:${choice}`;
+  const mine = set.ids.map((x) => `${id}:${x}`);
+  if (list.includes(entry))
+    return withActive(
+      state,
+      list.filter((x) => x !== entry),
+    );
+  if (!set.multi) return withActive(state, [...list.filter((x) => !mine.includes(x)), entry]);
+  const paid = list.some((x) => mine.includes(x))
+    ? spendUses(state, counterOf(id, resources))
+    : state;
+  return paid ? withActive(paid, [...list, entry]) : state;
 }
 
 /**
@@ -87,7 +155,7 @@ export function assumeForm(
   rules: WildShapeRules,
   now = new Date(),
 ): PlayState {
-  const paid = spendOne(state, counterOf('wildShape', resources));
+  const paid = spendUses(state, counterOf('wildShape', resources));
   if (!paid) return state;
   return withTemp(
     { ...paid, wildShape: { formId, since: now.toISOString(), hours: rules.hours } },

@@ -75,27 +75,49 @@
 @if (hp() === 0) {
   <app-play-panel part="death" [sheet]="sheet()" [state]="st" (changed)="changed.emit($event)" />
 }
-@if (tags()) {
-  <button
-    type="button"
-    class="tags"
-    aria-haspopup="dialog"
-    (click)="conditionsOpen.set(true)"
-    data-testid="bar-tags"
-  >
-    @if (st.heroicInspiration) {
-      <span class="insp">★ {{ 'play.heroicInspiration' | t }}</span>
-    }
-    @if (st.exhaustion; as ex) {
-      <span
-        >{{ 'cond.exhaustion' | t }} {{ ex }} ·
-        {{ 'sheetx.bar.d20' | t: { n: exhaustion().d20 } }}</span
+@if (modes().length || tags()) {
+  <div class="under">
+    @if (modes().length) {
+      <button
+        type="button"
+        class="tags modes"
+        [attr.aria-label]="'sheetx.bar.modes' | t"
+        (click)="openModes.emit()"
+        data-testid="bar-modes"
       >
+        @for (m of modes(); track m.id) {
+          <span
+            >{{ m.source | dataName: true }}
+            @for (o of m.options; track o) {
+              · {{ o | t }}
+            }
+          </span>
+        }
+      </button>
     }
-    @for (c of conditions(); track c) {
-      <span>{{ 'cond.' + c | t }}</span>
+    @if (tags()) {
+      <button
+        type="button"
+        class="tags"
+        aria-haspopup="dialog"
+        (click)="conditionsOpen.set(true)"
+        data-testid="bar-tags"
+      >
+        @if (st.heroicInspiration) {
+          <span class="insp">★ {{ 'play.heroicInspiration' | t }}</span>
+        }
+        @if (st.exhaustion; as ex) {
+          <span
+            >{{ 'cond.exhaustion' | t }} {{ ex }} ·
+            {{ 'sheetx.bar.d20' | t: { n: exhaustion().d20 } }}</span
+          >
+        }
+        @for (c of conditions(); track c) {
+          <span>{{ 'cond.' + c | t }}</span>
+        }
+      </button>
     }
-  </button>
+  </div>
 }
 
 <app-bottom-panel [title]="'play.hp' | t" [(open)]="hpOpen">

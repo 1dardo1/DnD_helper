@@ -69,6 +69,8 @@ export const combatEn = {
   'combat.head.saves': 'Saving throws',
   'combat.col.other': 'Other',
   'combat.colLong.other': 'No action, facts and out of combat',
+  'combat.own.species': 'Species and feats',
+  'combat.own.pact': 'Pact (level {level})',
   'combat.reserves': 'Slots and uses',
   'combat.inspiration': 'Inspiration',
   'combat.formSheet': '{name}: stat block',

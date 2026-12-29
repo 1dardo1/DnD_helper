@@ -208,16 +208,22 @@ button {
   display: none;
 }
 
+// conditions and modes share a line when they fit
+.under {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.5rem;
+}
+
 .tags {
   display: flex;
-  flex: none;
+  flex: 0 1 auto;
   flex-wrap: wrap;
   align-items: center;
   justify-content: flex-start;
   gap: 0.25rem;
-  width: 100%;
   min-height: 2.75rem;
-  margin-top: 0.3rem;
+  margin-bottom: -0.35rem;
   padding: 0.2rem 0;
   text-align: left;
   background: none;
@@ -238,6 +244,14 @@ button {
 
   .insp {
     color: var(--accent);
+  }
+
+  // filled: a mode is on and is changing the numbers
+  &.modes span {
+    font-weight: 700;
+    color: var(--paper);
+    background: var(--accent);
+    border-color: var(--accent);
   }
 }
 

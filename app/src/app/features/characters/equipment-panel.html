@@ -79,8 +79,10 @@
                     {{ a.mastery | term: 'mastery' }}</small
                   >
                 }
-                @for (n of a.notes; track n.id) {
-                  <small class="note"> · {{ 'combat.note.' + n.id | t: n.params }}</small>
+                @for (n of a.notes; track $index) {
+                  <small class="note">
+                    · {{ 'combat.note.' + n.id | t: termParams(n.params) }}</small
+                  >
                 }
               </td>
             </tr>

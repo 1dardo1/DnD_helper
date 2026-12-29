@@ -3,6 +3,7 @@ import type { SpeciesPick } from './species-picks';
 import type { SpellPoolCost } from './feat-effects';
 import type { HpLevelRow } from '../creation/hp-levels';
 import type { ActiveStateId, SheetActiveState } from './active-states';
+import type { StateAdvantage } from './state-effects';
 import { Ability } from '../models/compendium';
 import type { FeatureNote } from './feature-stats';
 import type { BeastWeapon, NaturalWeapon } from './natural-weapons';
@@ -187,6 +188,8 @@ export interface CombatInfo {
    * which are on. Absent in sheets built by hand (tests): none.
    */
   states?: SheetActiveState[];
+  /** Advantage on checks, saves and skills given by the states that are on. */
+  advantages?: StateAdvantage[];
 }
 
 export interface SheetFeatureChoice {

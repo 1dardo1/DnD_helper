@@ -7,10 +7,15 @@
       <div [class.prof]="sv.proficient" [title]="'ability.' + sv.ability | t">
         <small>{{ 'abbr.' + sv.ability | t }}</small>
         <strong>{{ signed(sv.n) }}</strong>
+        @if (sv.advantage; as from) {
+          <span class="adv" [title]="'state.advFrom' | t: { name: (from | dataName: true) }">{{
+            'state.adv' | t
+          }}</span>
+        }
       </div>
     }
   </div>
-  <div class="tools">
+  <div class="tools" [class.spare]="hasOwn()">
     <button
       type="button"
       aria-haspopup="dialog"
@@ -31,14 +36,16 @@
       {{ 'combat.inspiration' | t }}
     </button>
   </div>
-  <!-- Rage, Wild Shape, Hex...: switches, and the sheet of the form the Druid is in -->
-  <app-active-states-bar
+  <!-- What each class gives: its counters and its modes (Rage, Wild Shape, Sacred Weapon...) -->
+  <app-class-panel
     [character]="character()"
     [sheet]="s"
+    [weapons]="heldWeapons()"
     [forms]="knownForms()"
     [current]="currentForm()"
     [rules]="wildRules()"
     (changed)="emit($event)"
+    (reserves)="reservesOpen.set(true)"
   />
 </section>
 @if (form(); as f) {
@@ -110,6 +117,7 @@
     [concentration]="concentrates(r)"
     [favorite]="favorites().has(r.id)"
     [dim]="dimmed(r)"
+    [blocked]="blocked(r)"
     [active]="running(r)"
     [showKind]="!!showKind"
     [chip]="!!chip"

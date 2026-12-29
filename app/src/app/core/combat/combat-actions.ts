@@ -571,7 +571,9 @@ function featureRows(input: CombatInput): CombatRow[] {
   const rows: CombatRow[] = [];
   for (const f of sheet.features) {
     const state =
-      f.source.type === 'feat' ? undefined : ACTIVE_STATES.find((d) => d.feature?.name === f.name);
+      f.source.type === 'feat'
+        ? undefined
+        : ACTIVE_STATES.find((d) => (d.feature ?? d.species)?.name === f.name);
     const switches = (cost: Cost | null): Partial<CombatRow> =>
       state && cost?.k === 'resource' && cost.name === state.spends ? { activates: state.id } : {};
     if (STRUCTURED.has(f.name.toLowerCase())) continue;

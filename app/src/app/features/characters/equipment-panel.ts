@@ -57,6 +57,7 @@ import { displayOrder, groupEntries, moveGroup } from '../../core/characters/inv
 import { SpellItemPicker } from '../../shared/spell-item-picker';
 import { defaultOrder } from '../../shared/picker/entry-order';
 import { normalise, rankName } from '../compendium/compendium-search';
+import { noteParams } from '../../core/i18n/note-params';
 
 /** Attacks with the carried weapons, and the inventory (add, equip, remove). */
 @Component({
@@ -165,8 +166,7 @@ export class EquipmentPanel {
 
   /** Parameters of a cantrip note, with the damage type in the UI language. */
   protected termParams(params?: Record<string, string | number>) {
-    if (!params || typeof params['type'] !== 'string') return params;
-    return { ...params, type: term(this.i18n.language(), 'damage', params['type']) };
+    return noteParams(params, this.i18n.language(), this.dataText);
   }
 
   // -- Weapon Mastery (Barbarian, Fighter, Paladin, Ranger, Rogue) --------------------------

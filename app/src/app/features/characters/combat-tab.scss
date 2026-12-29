@@ -16,10 +16,10 @@ summary {
   gap: var(--space-2);
   margin-bottom: var(--space-2);
 
-  @media (min-width: 64rem) {
+  @media (min-width: 45rem) {
     grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
 
-    app-active-states-bar {
+    app-class-panel {
       grid-column: 1 / -1;
     }
   }
@@ -68,15 +68,31 @@ summary {
   }
 }
 
+.adv {
+  padding: 0 0.3rem;
+  font-size: var(--fs-xs);
+  line-height: 1.3;
+  color: var(--paper);
+  background: var(--accent);
+  border-radius: 999px;
+}
+
 .tools {
   display: flex;
   gap: 0.5rem;
 
+  // phones: the line of each class opens the same panel, and Inspiration is in the conditions one
+  &.spare {
+    @media (max-width: 44.99rem) {
+      display: none;
+    }
+  }
+
   button {
-    flex: 1 1 0;
+    flex: 1 1 auto;
     min-width: 0;
     min-height: var(--tap, 2.75rem);
-    padding: 0.2rem 0.5rem;
+    padding: 0.2rem 0.4rem;
     line-height: 1.1;
   }
 

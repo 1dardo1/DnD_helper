@@ -59,6 +59,18 @@ export function changeText(
     case 'death':
       return t(`sheetx.change.death.${c.kind}`, { n: signed(c.n) });
     case 'active': {
+      // what was chosen inside a mode: "Oso", "ácido"; a weapon, by the mode it's for
+      const [id, choice] = c.id.split(':');
+      if (choice) {
+        const state = ctx.sheet.combat.states?.find((s) => s.id === id);
+        const set = state?.options?.find((o) => o.ids.includes(choice));
+        const name = !set
+          ? data.shortName(state?.source ?? id)
+          : set.damage && choice !== 'presence'
+            ? term(i18n.language(), 'damage', choice)
+            : t(`state.opt.${choice}`);
+        return t(c.on ? 'sheetx.change.on' : 'sheetx.change.off', { name });
+      }
       const source = ctx.sheet.combat.states?.find((s) => s.id === c.id)?.source ?? c.id;
       return t(c.on ? 'sheetx.change.on' : 'sheetx.change.off', { name: data.shortName(source) });
     }

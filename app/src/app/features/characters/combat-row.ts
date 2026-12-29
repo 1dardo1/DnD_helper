@@ -6,6 +6,7 @@ import { CombatRow, Cost, LinePart } from '../../core/combat/combat-actions';
 import { CastOption, castOptions, leftOf } from '../../core/combat/spend';
 import { DataNamePipe, DataTextService } from '../../core/i18n/data-text.service';
 import { term } from '../../core/i18n/glossary';
+import { noteParams } from '../../core/i18n/note-params';
 import { I18nService, TranslatePipe } from '../../core/i18n/i18n.service';
 import { PlayState } from '../../core/play/play-state';
 import { Sheet } from '../../core/rules/sheet';
@@ -40,6 +41,8 @@ export class CombatRowItem {
   readonly favorite = input(false);
   /** It only works with a state that is off. */
   readonly dim = input(false);
+  /** A state forbids it, or it needs one that is off: its buttons don't work. */
+  readonly blocked = input(false);
   /** The state it switches on is on already: nothing to press. */
   readonly active = input(false);
   /** Says which kind of action it is (the favorites mix them). */
@@ -170,13 +173,8 @@ export class CombatRowItem {
         return t('combat.line.concentration');
       case 'ritual':
         return t('combat.line.ritual');
-      case 'ui': {
-        const type = p.params?.['type'];
-        return t(
-          p.key,
-          typeof type === 'string' ? { ...p.params, type: term(lang, 'damage', type) } : p.params,
-        );
-      }
+      case 'ui':
+        return t(p.key, noteParams(p.params, lang, this.dataText));
       case 'sentence':
         return translatedSentence(p, this.dataText.text(p.of), this.row().timing);
     }

@@ -50,7 +50,7 @@
     <button
       type="button"
       class="go"
-      [disabled]="!use.left"
+      [disabled]="!use.left || blocked()"
       (click)="spend.emit(undefined)"
       data-testid="use"
     >
@@ -61,7 +61,7 @@
     <button
       type="button"
       class="go"
-      [disabled]="!slots.length"
+      [disabled]="!slots.length || blocked()"
       (click)="cast(slots[0])"
       data-testid="cast"
     >
@@ -72,12 +72,12 @@
         {{ 'combat.cast.none' | t }}
       }
     </button>
-  } @else if (concentration() && !concentrating()) {
+  } @else if (concentration() && !concentrating() && !blocked()) {
     <button type="button" class="go" (click)="concentrate.emit()">
       {{ 'sheetx.conc.start' | t }}
     </button>
   }
-  @if (slots.length > 1 || (use?.left && slots.length)) {
+  @if (!blocked() && (slots.length > 1 || (use?.left && slots.length))) {
     <button
       type="button"
       class="other"
@@ -92,7 +92,7 @@
   }
 </div>
 
-@if (picking()) {
+@if (picking() && !blocked()) {
   <div class="levels" role="group" [attr.aria-label]="'combat.cast.other' | t: { name: name() }">
     <span>{{ 'combat.cast.otherShort' | t }}</span>
     @for (o of slots; track o.source + o.level) {
@@ -106,6 +106,13 @@
 
 @if (opened()) {
   <div class="detail">
+    @if (blocked()) {
+      <p>
+        <strong>{{
+          (r.id.startsWith('spell:') ? 'state.noCasting' : 'state.ended.parent') | t
+        }}</strong>
+      </p>
+    }
     @if (chip()) {
       <p>{{ words() }}</p>
     }
@@ -142,7 +149,7 @@
         <button type="button" class="btn-ghost" (click)="release.emit()">
           {{ 'combat.conc.release' | t }}
         </button>
-      } @else if (concentration() && r.cost) {
+      } @else if (concentration() && r.cost && !blocked()) {
         <button type="button" class="btn-ghost" (click)="concentrate.emit()">
           {{ 'combat.conc.only' | t }}
         </button>

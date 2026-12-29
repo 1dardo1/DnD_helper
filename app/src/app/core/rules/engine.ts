@@ -36,13 +36,8 @@ import { hpBreakdown } from '../creation/hp-levels';
 import { expandsSpellList } from './expanded-spells';
 import { COUNTED_FEATURES } from '../play/play-state';
 import { featureNumbers } from './feature-stats';
-import {
-  ACTIVE_STATES,
-  RAGE_RESISTANCES,
-  activeStatesOf,
-  stateOn,
-  tagNotes,
-} from './active-states';
+import { ACTIVE_STATES, activeStatesOf, stateOn, tagNotes } from './active-states';
+import { applyStates } from './state-effects';
 import { NaturalWeapon, beastFormsOf, naturalWeaponOf, unarmedTypeOf } from './natural-weapons';
 import { poolFor } from './pools';
 import { proficientWith } from './attacks';
@@ -712,6 +707,13 @@ export function computeSheet(ch: Character, data: RulesData): Sheet {
   combat.states = activeStatesOf({
     features,
     classes: classes.map((c) => ({ id: c.cls.id, level: c.level })),
+    totalLevel,
+    pb,
+    mod,
+    column: (id, name) => {
+      const c = classes.find((x) => x.cls.id === id);
+      return c?.cls.progression.rows[c.level - 1]?.values[name]?.toLowerCase();
+    },
     spells: new Set([...(ch.choices.spells ?? []), ...granted.spells.map((x) => x.id)]),
     active: ch.state.active,
     wildShape: ch.state.wildShape,
@@ -719,14 +721,14 @@ export function computeSheet(ch: Character, data: RulesData): Sheet {
     heavyArmor: armor?.kind === 'heavy',
     armor: !!armor && armor.kind !== 'shield',
     shield: shield > 0,
+    down: ch.state.hpCurrent === 0,
+    concentrating: !!ch.state.concentration,
   });
   tagNotes(combat.notes);
   tagNotes(combat.stats);
-  // Rage: "You have Resistance to Bludgeoning, Piercing, and Slashing damage"
   const rageImmunities: string[] = [];
   const rageConditions: string[] = [];
   if (stateOn(combat.states, 'rage')) {
-    for (const r of RAGE_RESISTANCES) if (!resistances.includes(r)) resistances.push(r);
     // subclass features that hold "while your Rage is active" (Otherworldly Anguish: Resistance to
     // Cold and Necrotic; Mindless Rage: Immunity to the Charmed and Frightened conditions)
     for (const f of features)
@@ -739,16 +741,6 @@ export function computeSheet(ch: Character, data: RulesData): Sheet {
           rageImmunities.push(...r.immunities);
           rageConditions.push(...r.conditionImmunities);
         }
-  }
-  // Innate Sorcery: "The spell save DC of your Sorcerer spells increases by 1"
-  if (stateOn(combat.states, 'innateSorcery'))
-    for (const sc of spellClasses) if (sc.classId === 'sorcerer') sc.saveDc += 1;
-  // Bladesong: "a bonus to your AC equal to your Intelligence modifier (minimum of +1), and your
-  // Speed increases by 10 feet"
-  if (stateOn(combat.states, 'bladesong')) {
-    const bonus = Math.max(1, mod('INT'));
-    armorClass = { value: armorClass.value + bonus, formula: `${armorClass.formula} + INT` };
-    speed['walk'] += 10;
   }
   // forms whose features only hold while they're on (Stormborn, Superior Dread...): their speeds,
   // resistances and immunities, read from the text as if unconditional
@@ -767,6 +759,19 @@ export function computeSheet(ch: Character, data: RulesData): Sheet {
           formImmunities.push(...r.immunities);
           formConditions.push(...r.conditionImmunities);
         }
+
+  const advantages = applyStates(combat.states, {
+    armorClass,
+    speed,
+    resistances,
+    conditionImmunities: formConditions,
+    savingThrows,
+    skills,
+    senses,
+    casters: spellClasses,
+    mod,
+  });
+  if (advantages.length) combat.advantages = advantages;
 
   // -- class resources -----------------------------------------------------------------
   const resources = classes.flatMap((c) =>

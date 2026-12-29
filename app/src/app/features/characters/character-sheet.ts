@@ -73,6 +73,8 @@ import { TraitRestDialog } from './trait-rest-dialog';
 import { pickValueLabel } from '../../shared/trait-picks';
 import { HomebrewBadge } from '../homebrew/homebrew-badge';
 import { SummonsPage } from '../summons/summons-page';
+import { damageList } from '../../core/i18n/damage-list';
+import { advantageFrom } from '../../core/rules/state-effects';
 
 /** The sheet's own UI texts (core/i18n/sheet.*.ts), loaded with its chunk. */
 const SHEET_TEXTS = { en: sheetEn, es: sheetEs };
@@ -640,6 +642,22 @@ export class CharacterSheet {
         ),
       )
       .join(', ');
+  }
+
+  /** The mode that gives Advantage on a check, a save or a skill now ('' when none does). */
+  protected advantage(s: Sheet, on: 'check' | 'save', ability: string, skill?: string): string {
+    const from = advantageFrom(s.combat.advantages, on, ability, skill);
+    return from ? this.data.shortName(from) : '';
+  }
+
+  protected resistances(s: Sheet): string {
+    return damageList(s.resistances, this.i18n);
+  }
+
+  /** From the modes in the bar to the place where they are switched off. */
+  protected openModes(id: string): void {
+    if (this.tab() === 'combate') window.scrollTo({ top: 0 });
+    else void this.router.navigate(tabLink(id, 'combate'), { replaceUrl: true });
   }
 
   /** A list of game terms in the current language. */

@@ -237,7 +237,8 @@ describe('Active states: Rage and the others', () => {
   };
 
   it('each state is backed by its text', () => {
-    for (const d of ACTIVE_STATES) {
+    // (the traits of a species, and the effects of each state: state-effects.spec.ts)
+    for (const d of ACTIVE_STATES.filter((x) => !x.species)) {
       const t = d.spell
         ? REAL_SPELLS.find((s) => s.id === d.spell)!.description
         : text(d.feature!.sub ?? d.feature!.cls, d.feature!.name);
@@ -262,7 +263,10 @@ describe('Active states: Rage and the others', () => {
 
   it('off: Strength attacks as usual, no resistances; the Rage note is marked as "while raging"', () => {
     const { sheet, attacks } = rows(barbarian());
-    expect(sheet.combat.states?.map((s) => [s.id, s.on])).toEqual([['rage', false]]);
+    expect(sheet.combat.states?.map((s) => [s.id, s.on])).toEqual([
+      ['rage', false],
+      ['recklessAttack', false],
+    ]);
     expect(attacks.find((a) => a.name === 'Greataxe')!.damage).toBe('1d12+3');
     expect(sheet.resistances).not.toContain('slashing');
     expect(sheet.combat.notes.find((n) => n.id === 'rage')?.while).toBe('rage');
@@ -326,7 +330,7 @@ describe('Active states: Rage and the others', () => {
 
   it('Wild Shape is on while state.wildShape says a form', () => {
     const ch = hero('druid', 2);
-    expect(computeSheet(ch, REAL).combat.states).toEqual([
+    expect(computeSheet(ch, REAL).combat.states).toMatchObject([
       { id: 'wildShape', source: 'Wild Shape', on: false, ended: null, spends: 'Wild Shape' },
     ]);
     ch.state.wildShape = { formId: 'wolf' };

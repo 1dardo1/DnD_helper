@@ -32,6 +32,8 @@
               {{ 'sheetx.conc.drop' | t }}
             </button>
           </p>
+        } @else if (raging()) {
+          <p class="conc-line">{{ 'state.noCasting' | t }}</p>
         } @else {
           <p class="conc-line">
             <button type="button" class="mini" (click)="concentrate(s)">

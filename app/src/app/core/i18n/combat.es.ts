@@ -68,6 +68,8 @@ export const combatEs: Record<keyof typeof combatEn, string> = {
   'combat.head.saves': 'Tiradas de salvación',
   'combat.col.other': 'Otros',
   'combat.colLong.other': 'Sin acción, datos y fuera de combate',
+  'combat.own.species': 'Especie y dotes',
+  'combat.own.pact': 'Pacto (nivel {level})',
   'combat.reserves': 'Espacios y usos',
   'combat.inspiration': 'Inspiración',
   'combat.formSheet': 'Ficha de {name}',

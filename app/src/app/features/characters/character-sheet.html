@@ -195,6 +195,7 @@
       [form]="form()"
       (changed)="saveState($event)"
       (rested)="restDone = $event"
+      (openModes)="openModes(c.id)"
     />
     <app-concentration-chip [state]="c.state" [notices]="true" (changed)="saveState($event)" />
   </div>
@@ -228,10 +229,22 @@
                   @for (a of abilities; track a) {
                     <div [title]="'ability.' + a | t">
                       <small class="ab">{{ 'abbr.' + a | t }}</small>
-                      <strong>{{ signed(s.abilities[a].modifier) }}</strong>
+                      <strong
+                        >{{ signed(s.abilities[a].modifier) }}
+                        @if (advantage(s, 'check', a); as from) {
+                          <small class="adv" [title]="'state.advFrom' | t: { name: from }">{{
+                            'state.adv' | t
+                          }}</small>
+                        }
+                      </strong>
                       <span class="score">{{ s.abilities[a].score }}</span>
                       <span class="save" [class.prof]="s.savingThrows[a].proficient">
                         {{ 'sheetx.save' | t }} <b>{{ signed(s.savingThrows[a].modifier) }}</b>
+                        @if (advantage(s, 'save', a); as from) {
+                          <small class="adv" [title]="'state.advFrom' | t: { name: from }">{{
+                            'state.adv' | t
+                          }}</small>
+                        }
                       </span>
                     </div>
                   }
@@ -252,6 +265,11 @@
                               : '○'
                       }}</span>
                       <span class="sk">{{ sk.label }}</span>
+                      @if (advantage(s, 'check', sk.ability, sk.id); as from) {
+                        <span class="adv" [title]="'state.advFrom' | t: { name: from }">{{
+                          'state.adv' | t
+                        }}</span>
+                      }
                       <small>{{ 'abbr.' + sk.ability | t }}</small>
                       <strong>{{ signed(sk.modifier) }}</strong>
                     </li>
@@ -462,7 +480,7 @@
                   <dd>{{ terms(s.languages, 'language') }}</dd>
                   @if (s.resistances.length) {
                     <dt>{{ 'sheet.resistances' | t }}</dt>
-                    <dd>{{ terms(s.resistances, 'damage') }}</dd>
+                    <dd>{{ resistances(s) }}</dd>
                   }
                   @if (s.immunities?.length) {
                     <dt>{{ 'sheet.immunities' | t }}</dt>

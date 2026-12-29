@@ -1,8 +1,11 @@
-import { Component, computed, input, output, signal } from '@angular/core';
+import { Component, computed, inject, input, output, signal } from '@angular/core';
 
-import { TranslatePipe } from '../../core/i18n/i18n.service';
+import { DataNamePipe } from '../../core/i18n/data-text.service';
+import { I18nService, TranslatePipe } from '../../core/i18n/i18n.service';
+import { STATES_TEXTS } from '../../core/i18n/states.es';
 import { CONDITIONS, effectiveSpeeds, exhaustionEffects } from '../../core/play/conditions';
 import { PlayState, currentHp } from '../../core/play/play-state';
+import { activeOnes } from '../../core/rules/active-states';
 import { Sheet } from '../../core/rules/sheet';
 import { FormView } from '../../core/rules/wild-shape';
 import { BottomPanel } from './bottom-panel';
@@ -16,7 +19,7 @@ import { PlayPanel } from './play-panel';
  */
 @Component({
   selector: 'app-vitals-bar',
-  imports: [TranslatePipe, PlayPanel, BottomPanel],
+  imports: [TranslatePipe, DataNamePipe, PlayPanel, BottomPanel],
   templateUrl: './vitals-bar.html',
   styleUrl: './vitals-bar.scss',
 })
@@ -27,6 +30,12 @@ export class VitalsBar {
   readonly form = input<FormView | null>(null);
   readonly changed = output<PlayState>();
   readonly rested = output<'short' | 'long'>();
+  /** Tapping an active mode: to the place where it is switched off. */
+  readonly openModes = output<void>();
+
+  constructor() {
+    inject(I18nService).extend(STATES_TEXTS);
+  }
 
   protected readonly hpOpen = signal(false);
   protected readonly conditionsOpen = signal(false);
@@ -47,6 +56,17 @@ export class VitalsBar {
   });
   protected readonly conditions = computed(() =>
     CONDITIONS.filter((c) => this.state().conditions.includes(c)),
+  );
+  /** The modes that are on and apply, with what was chosen in them. */
+  protected readonly modes = computed(() =>
+    activeOnes(this.sheet().combat.states).map((s) => ({
+      id: s.id,
+      source: s.source,
+      options: (s.options ?? [])
+        .filter((o) => !o.damage)
+        .flatMap((o) => o.chosen)
+        .map((id) => `state.opt.${id}`),
+    })),
   );
   protected readonly exhaustion = computed(() => exhaustionEffects(this.state().exhaustion));
   protected readonly tags = computed(

@@ -1,92 +1,148 @@
-@if (states().length) {
-  <section class="states" data-testid="active-states" [attr.aria-label]="'state.title' | t">
-    <ul>
-      @for (s of states(); track s.id) {
-        @let live = s.on && !s.ended;
-        <li class="state" [class.on]="live" [class.ended]="!!s.ended" [attr.data-state]="s.id">
-          <div class="top">
-            <!-- what it does: always there while it's on, one tap away while it's off -->
+@if (switches().length) {
+  <div class="switches" role="group" [attr.aria-label]="'state.title' | t">
+    @for (s of switches(); track s.id) {
+      <button
+        type="button"
+        class="switch"
+        [class.on]="s.on && !s.ended"
+        [class.ended]="!!s.ended"
+        [disabled]="!s.on && left(s) === 0"
+        [attr.aria-pressed]="s.on"
+        [attr.aria-label]="pressLabel(s)"
+        [attr.data-testid]="'switch-' + s.id"
+        [attr.data-state]="s.id"
+        (click)="set(s, !s.on)"
+      >
+        <span class="sw" aria-hidden="true">{{ s.on ? '✓' : '' }}</span>
+        <span>
+          {{ s.source | dataName: true }}
+          @if (leftText(s); as left) {
+            <small>{{ left }}</small>
+          }
+        </span>
+      </button>
+    }
+  </div>
+}
+@for (s of lines(); track s.id) {
+  <div class="line" [class.ended]="!!s.ended" [attr.data-line]="s.id">
+    @if (s.ended) {
+      <p class="warn" role="status">
+        <strong>{{ s.source | dataName: true }}.</strong> {{ 'state.ended.' + s.ended | t }}
+      </p>
+    } @else {
+      @for (o of s.options ?? []; track o.feature) {
+        <div class="opts" role="group" [attr.aria-label]="o.feature | dataName: true">
+          @for (id of o.ids; track id) {
             <button
               type="button"
-              class="name"
-              [attr.aria-expanded]="shown() === s.id"
-              (click)="shown.set(shown() === s.id ? null : s.id)"
+              [class.on]="o.chosen.includes(id)"
+              [attr.aria-pressed]="o.chosen.includes(id)"
+              [attr.data-option]="id"
+              (click)="choose(s, o, id)"
             >
-              {{ s.source | dataName: true }}
-              @if (live) {
-                <span class="badge on">{{ 'state.on' | t }}</span>
-              }
+              {{ optionName(o, id) }}
             </button>
-            <span class="spacer"></span>
-            @if (s.id === 'wildShape') {
-              @if (s.on) {
-                <button type="button" (click)="set(s, false)" data-testid="ws-revert">
-                  {{ 'ws.revert' | t }}
-                </button>
-              }
-            } @else if (s.on) {
-              <button type="button" (click)="set(s, false)">{{ 'state.end' | t }}</button>
-            } @else {
-              <button
-                type="button"
-                class="act"
-                [disabled]="left(s) === 0"
-                (click)="set(s, true)"
-                [attr.data-testid]="'switch-' + s.id"
-              >
-                {{ switchLabel(s) }}
-              </button>
-            }
-          </div>
-          @if (s.ended) {
-            <p class="warn" role="status">{{ 'state.ended.' + s.ended | t }}</p>
           }
-          @if (s.id === 'wildShape') {
-            @if (s.on) {
-              <p class="form">
-                {{
-                  'ws.current' | t: { name: current() ? (current()!.name | dataName: true) : '…' }
-                }}
-              </p>
-            } @else if (forms().length) {
-              <div class="pick">
-                <label>
-                  <span class="visually-hidden">{{ 'ws.pickForm' | t }}</span>
-                  <select [value]="picked()" (change)="pick($event)" data-testid="ws-pick">
-                    @for (f of forms(); track f.id) {
-                      <option [value]="f.id">{{ f.name | dataName: true }}</option>
-                    }
-                  </select>
-                </label>
-                <button
-                  type="button"
-                  class="act"
-                  [disabled]="left(s) === 0 || !picked()"
-                  (click)="transform()"
-                  data-testid="ws-transform"
-                >
-                  {{ switchLabel(s) }}
-                </button>
-              </div>
-            } @else {
-              <p class="soft">
-                {{ 'ws.noForms' | t }}
-                <a [routerLink]="['/characters', character().id, 'invocaciones']" replaceUrl>{{
-                  'ws.goForms' | t
-                }}</a>
-              </p>
-            }
-          }
-          @if ((live && s.id !== 'wildShape') || shown() === s.id) {
-            <p class="fx" [class.short]="shown() !== s.id">{{ effects(s) }}</p>
-          }
-          @if (shown() === s.id) {
-            @if (duration(s); as d) {
-              <p class="dur">{{ d }}</p>
-            }
-          }
-        </li>
+        </div>
       }
-    </ul>
-  </section>
+      @if (s.weapon !== undefined) {
+        <div class="opts" role="group" [attr.aria-label]="'state.pickWeapon' | t">
+          @for (w of weapons(); track w.id) {
+            <button
+              type="button"
+              [class.on]="pickedWeapon(s) === w.id"
+              [attr.aria-pressed]="pickedWeapon(s) === w.id"
+              (click)="chooseWeapon(s, w.id)"
+            >
+              {{ w.name | dataName: true }}
+            </button>
+          } @empty {
+            <p class="soft">{{ 'state.noWeapon' | t }}</p>
+          }
+        </div>
+      }
+      <!-- what it does, in a line; tapping it, the whole text and how long it lasts -->
+      <button
+        type="button"
+        class="fx"
+        [class.short]="shown() !== s.id"
+        [attr.aria-expanded]="shown() === s.id"
+        (click)="shown.set(shown() === s.id ? null : s.id)"
+      >
+        <span
+          ><strong>{{ s.source | dataName: true }}:</strong> {{ effects(s) }}</span
+        >
+      </button>
+      @if (shown() === s.id) {
+        @if (duration(s); as d) {
+          <p class="soft">{{ d }}</p>
+        }
+        @if (textOf(s); as text) {
+          <div class="md" [innerHTML]="text | dataText | markdown"></div>
+        }
+      }
+    }
+  </div>
+}
+@if (wild(); as s) {
+  <div class="card" [class.on]="s.on" data-state="wildShape">
+    <div class="top">
+      <button
+        type="button"
+        class="name"
+        [attr.aria-expanded]="shown() === s.id"
+        (click)="shown.set(shown() === s.id ? null : s.id)"
+      >
+        {{ s.source | dataName: true }}
+        @if (s.on) {
+          <span class="badge on">{{ 'state.on' | t }}</span>
+        }
+      </button>
+      @if (s.on) {
+        <button type="button" (click)="set(s, false)" data-testid="ws-revert">
+          {{ 'ws.revert' | t }}
+        </button>
+      } @else if (forms().length) {
+        <button
+          type="button"
+          class="act"
+          [disabled]="left(s) === 0 || !picked()"
+          (click)="transform()"
+          data-testid="ws-transform"
+        >
+          {{ 'ws.transform' | t }}
+          @if (leftText(s); as left) {
+            <small>{{ left }}</small>
+          }
+        </button>
+      }
+    </div>
+    @if (s.on) {
+      <p class="form">
+        {{ 'ws.current' | t: { name: current() ? (current()!.name | dataName: true) : '…' } }}
+      </p>
+    } @else if (forms().length) {
+      <div class="pick">
+        <label>
+          <span class="visually-hidden">{{ 'ws.pickForm' | t }}</span>
+          <select [value]="picked()" (change)="pick($event)" data-testid="ws-pick">
+            @for (f of forms(); track f.id) {
+              <option [value]="f.id">{{ f.name | dataName: true }}</option>
+            }
+          </select>
+        </label>
+      </div>
+    } @else {
+      <p class="soft">
+        {{ 'ws.noForms' | t }}
+        <a [routerLink]="['/characters', character().id, 'invocaciones']" replaceUrl>{{
+          'ws.goForms' | t
+        }}</a>
+      </p>
+    }
+    @if (shown() === s.id) {
+      <p class="soft">{{ effects(s) }}</p>
+    }
+  </div>
 }

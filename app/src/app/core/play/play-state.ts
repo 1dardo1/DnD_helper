@@ -1,6 +1,6 @@
 import type { RechargeNote } from '../rules/feat-effects';
 import { Character } from '../models/character';
-import { ACTIVE_STATES } from '../rules/active-states';
+import { stateDef } from '../rules/state-defs';
 import { Sheet } from '../rules/sheet';
 import { poolsOf } from '../rules/pools';
 import { Recovery, recover, restKey, restRule } from './rest-rules';
@@ -83,7 +83,8 @@ export const FEATURE_USES: {
     name: 'Hybrid Transformation',
     labelKey: 'play.res.hybridTransformation',
     from: 3,
-    uses: () => 1,
+    // Advanced Transformation (11): twice; Hybrid Transformation Mastery (18): without limit
+    uses: (level) => (level >= 18 ? 0 : level >= 11 ? 2 : 1),
   },
   {
     classId: 'cleric',
@@ -373,6 +374,9 @@ function superiorityDie(sheet: Sheet): string | undefined {
   return die;
 }
 
+/** Uses read from a text that FEATURE_USES counts already: the same pool, not another one. */
+const SHARED_USES = new Set(['hybrid transformation', 'advanced transformation']);
+
 /**
  * The countable resources of a sheet: the class table columns with a number of uses (Rages,
  * Channel Divinity, Focus Points...) plus a few uses defined only in a feature's text.
@@ -443,7 +447,8 @@ export function playResources(sheet: Sheet): PlayResource[] {
   for (const p of poolsOf(sheet.features ?? [], sheet.classes))
     resources.push(make(p.classId, p.def.name, p.count, p.def.labelKey, p.die));
   // free casts and benefits of feats (Find Familiar once per Long Rest, Luck Points...)
-  for (const u of sheet.featUses ?? [])
+  for (const u of sheet.featUses ?? []) {
+    if (SHARED_USES.has(u.label.toLowerCase())) continue;
     resources.push({
       key: u.key,
       classId: FEAT_CLASS,
@@ -454,6 +459,7 @@ export function playResources(sheet: Sheet): PlayResource[] {
       feat: u.feat,
       ...(u.recharge ? { recharge: u.recharge } : {}),
     });
+  }
   return resources;
 }
 
@@ -643,7 +649,7 @@ const REST_HOURS = { short: 1, long: 8 } as const;
 export function endStatesOnRest(state: PlayState, rest: 'short' | 'long'): PlayState {
   let next = state;
   const list = state.active ?? [];
-  const kept = list.filter((id) => !ACTIVE_STATES.find((d) => d.id === id)?.endsOn.includes(rest));
+  const kept = list.filter((id) => !stateDef(id)?.endsOn.includes(rest));
   if (kept.length !== list.length) {
     next = { ...next, active: kept };
     if (!kept.length) delete next.active;

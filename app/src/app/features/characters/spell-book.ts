@@ -37,6 +37,7 @@ import { EntryDetails } from '../../shared/picker/entry-details';
 import { defaultOrder } from '../../shared/picker/entry-order';
 import { SwipeDirective, stepOf } from '../../shared/swipe.directive';
 import { ConcentrationNotices } from './concentration-notice';
+import { stateOn } from '../../core/rules/active-states';
 
 interface Caster {
   classId: string;
@@ -221,6 +222,9 @@ export class SpellBook {
   protected isConcentrating(id: string): boolean {
     return this.character().state.concentration?.spellId === id;
   }
+
+  /** "You can't maintain Concentration, and you can't cast spells" (Rage). */
+  protected readonly raging = computed(() => stateOn(this.sheet()?.combat.states, 'rage'));
 
   /** Marks the spell as the one being concentrated on (replacing, and saying so, any other). */
   protected concentrate(spell: Spell): void {

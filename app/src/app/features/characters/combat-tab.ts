@@ -15,6 +15,7 @@ import {
 import { NgTemplateOutlet } from '@angular/common';
 
 import { weaponEntriesOf } from '../../core/characters/weapons';
+import { damageList } from '../../core/i18n/damage-list';
 import { translatedSentence } from '../../core/combat/action-text';
 import {
   ACTION_COLUMNS,
@@ -49,6 +50,7 @@ import { effectiveSpeeds } from '../../core/play/conditions';
 import { PlayState, playResources, setHeroicInspiration } from '../../core/play/play-state';
 import { STATES_TEXTS } from '../../core/i18n/states.es';
 import { stateOn } from '../../core/rules/active-states';
+import { advantageFrom } from '../../core/rules/state-effects';
 import { attacksFor } from '../../core/rules/attacks';
 import { RulesData } from '../../core/rules/engine';
 import { Sheet } from '../../core/rules/sheet';
@@ -68,9 +70,10 @@ import { MonsterCard } from '../dm/combat/monster-card';
 import { MarkdownPipe } from '../../shared/markdown.pipe';
 import { SpellLinksPipe } from '../../shared/spell-links/spell-links.pipe';
 import { SwipeDirective, stepOf } from '../../shared/swipe.directive';
-import { ActiveStatesBar } from '../states/active-states-bar';
+import { HeldWeapon } from '../states/active-states-bar';
 import { WildShapeForm } from '../states/wild-shape-form';
 import { BottomPanel } from './bottom-panel';
+import { ClassPanel, ownGroups } from './class-panel';
 import { CombatRowItem } from './combat-row';
 import { ConcentrationNotices } from './concentration-notice';
 import { PlayPanel } from './play-panel';
@@ -135,7 +138,7 @@ interface Jump {
     MarkdownPipe,
     SpellLinksPipe,
     SwipeDirective,
-    ActiveStatesBar,
+    ClassPanel,
     WildShapeForm,
     BottomPanel,
     PlayPanel,
@@ -278,6 +281,16 @@ export class CombatTab {
   protected readonly state = computed(() => this.character().state);
   protected readonly resources = computed(() => playResources(this.sheet()));
 
+  protected readonly attacks = computed(() =>
+    attacksFor(this.sheet(), weaponEntriesOf(this.character().inventory, this.data().items)),
+  );
+  /** The melee weapons held, for the modes that imbue one of them. */
+  protected readonly heldWeapons = computed<HeldWeapon[]>(() =>
+    this.attacks()
+      .filter((a) => a.entryId && a.equipped && a.reach !== null)
+      .map((a) => ({ id: a.entryId, name: a.name })),
+  );
+
   protected readonly rows = computed<CombatRow[]>(() => {
     const l = this.lists.value();
     if (!l) return [];
@@ -287,7 +300,7 @@ export class CombatTab {
       sheet,
       character: ch,
       data: this.data(),
-      attacks: attacksFor(sheet, weaponEntriesOf(ch.inventory, this.data().items)),
+      attacks: this.attacks(),
       spells: l.spells,
       rules: l.rules,
       resources: this.resources(),
@@ -371,8 +384,12 @@ export class CombatTab {
       ability,
       n: form ? form.saves[ability].modifier : own[ability].modifier,
       proficient: own[ability].proficient,
+      advantage: advantageFrom(this.sheet().combat.advantages, 'save', ability),
     }));
   });
+
+  /** Some class line to open the reserves from (a Rogue 1 has none). */
+  protected readonly hasOwn = computed(() => ownGroups(this.sheet(), this.state()).length > 0);
 
   protected toggleInspiration(): void {
     this.emit(setHeroicInspiration(this.state(), !this.state().heroicInspiration));
@@ -411,7 +428,7 @@ export class CombatTab {
     const terms = (values: readonly string[], domain: 'damage' | 'condition') =>
       values.map((v) => term(lang, domain, v)).join(', ');
     if (s.resistances.length)
-      out.push({ label: t('sheet.resistances'), text: terms(s.resistances, 'damage') });
+      out.push({ label: t('sheet.resistances'), text: damageList(s.resistances, this.i18n) });
     if (s.immunities?.length)
       out.push({ label: t('sheet.immunities'), text: terms(s.immunities, 'damage') });
     if (s.conditionImmunities?.length)
@@ -492,6 +509,7 @@ export class CombatTab {
    */
   protected use(r: CombatRow, option: CastOption | undefined): void {
     const st = this.state();
+    if (this.blocked(r)) return;
     if (r.activates === 'wildShape') return this.showForms();
     if (r.activates) {
       const on = switchState(st, this.sheet(), this.resources(), r.activates, true);
@@ -534,8 +552,18 @@ export class CombatTab {
    */
   protected dimmed(r: CombatRow): boolean {
     const states = this.sheet().combat.states;
-    if (r.while && !stateOn(states, r.while)) return true;
-    return r.id.startsWith('spell:') && stateOn(states, 'rage');
+    return (!!r.while && !stateOn(states, r.while)) || this.blocked(r);
+  }
+
+  /**
+   * Its buttons don't work: a spell while raging ("you can't cast spells"), or a mode that needs
+   * another one that is off (Rage of the Gods out of the Rage).
+   */
+  protected blocked(r: CombatRow): boolean {
+    const states = this.sheet().combat.states;
+    if (r.id.startsWith('spell:') && stateOn(states, 'rage')) return true;
+    const during = states?.find((x) => x.id === r.activates)?.during;
+    return !!during && !stateOn(states, during);
   }
 
   /** A row of a spell that needs concentration (the spell's data says so). */
