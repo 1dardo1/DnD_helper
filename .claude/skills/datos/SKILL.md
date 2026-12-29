@@ -35,6 +35,7 @@ pida; para eso está el workflow `scrape.yml`.
 | Quitar del compendio un contenido entero (dotes de dragonmark, Planar Pact, Psion…) | `dndscraper/pipeline.py` (exclusiones) |
 | Orden por defecto, agrupaciones, campos derivados | `dndscraper/pipeline.py` |
 | Clase sucesora 2014 → 2024 | `successors.yaml` |
+| Ocultar una subclase repetida con otro nombre (borrador de otra), sin quitársela a quien ya la tiene | `superseded.yaml` → `supersededBy` (`python3 -m dndscraper.superseded` offline) |
 | Ganancias de multiclase | `multiclass.yaml` |
 | Planos del Artífice | `dndscraper/plans.py` (`python3 -m dndscraper.plans` offline) |
 | Acciones genéricas (Atacar, Correr... Acción adicional, Reacción, Ataque de oportunidad, Ataque sin armas, propiedad Ligera) | `dndscraper/srd_rules.py`: lee el glosario del PDF del SRD 5.2.1 (caché en `.cache/srd/`; `--offline`) → `data/rules.json` categoría `actions`; su español a mano en `actions.es.yaml` (pasa a la caché de traducciones) y nombres en `names.es.yaml` |

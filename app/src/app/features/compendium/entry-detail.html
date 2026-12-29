@@ -239,6 +239,28 @@
             <a [routerLink]="['/compendium', 'class', sc.classId]">{{ className(sc.classId) }}</a>
           </dd>
         </dl>
+        @if (sc.supersededBy; as current) {
+          <p class="versions" data-testid="current-version">
+            {{ 'browse.supersededBy' | t }}
+            <a [routerLink]="['/compendium', 'subclass', current]">{{ subclassName(current) }}</a>
+          </p>
+        }
+        @let older = olderVersions(sc.id);
+        @if (older.length) {
+          <div class="versions" data-testid="older-versions">
+            {{ 'browse.olderVersions' | t }}
+            <ul>
+              @for (o of older; track o.id) {
+                <li>
+                  <a [routerLink]="['/compendium', 'subclass', o.id]">{{ o.name | dataName }}</a>
+                  @if (o.source) {
+                    <small> ({{ o.source | dataText }})</small>
+                  }
+                </li>
+              }
+            </ul>
+          </div>
+        }
         <div class="md" [innerHTML]="e.description | dataText | markdown | spellLinks"></div>
         @if (sc.spellcasting) {
           <h2>{{ 'compendium.spellcasting' | t }}</h2>

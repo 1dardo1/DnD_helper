@@ -16,6 +16,8 @@ export const browseEs: Record<BrowseKey, string> = {
   'browse.noConnection.text':
     'El compendio se descarga la primera vez que lo abres y después funciona sin conexión. Revisa la conexión y vuelve a intentarlo.',
   'browse.retry': 'Reintentar',
+  'browse.supersededBy': 'Versión anterior. La actual es',
+  'browse.olderVersions': 'Reúne también estas versiones anteriores:',
 };
 
 /** Both languages, for I18nService.extend (once per page that shows them). */
