@@ -303,6 +303,16 @@
               + {{ 'sheet.addAsText' | t: { name: query().trim() } }}
             </button>
           </li>
+          <li>
+            <button
+              type="button"
+              class="btn-ghost"
+              (click)="createItem()"
+              data-testid="item-create-named"
+            >
+              ✎ {{ 'hbitem.createNamed' | t: { name: query().trim() } }}
+            </button>
+          </li>
         </ul>
       }
     </div>
@@ -369,6 +379,13 @@
                 >
               }
             </div>
+            @if (!reordering()) {
+              <app-item-entry-marks
+                [entry]="r.entry"
+                [item]="r.item"
+                (attuned)="attune(r.entry, $event)"
+              />
+            }
             @if (r.magic; as m) {
               <div class="gear">
                 @if (m.bases.length > 1) {

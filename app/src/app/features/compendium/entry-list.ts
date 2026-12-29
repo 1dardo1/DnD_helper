@@ -26,6 +26,7 @@ import {
   isCurrent,
 } from '../../core/models/compendium';
 import { BackgroundEditor } from '../homebrew/background-editor';
+import { OwnItems } from '../homebrew/own-items.service';
 import { ClassThemeDirective } from '../../shared/theme/class-theme.directive';
 import { EntryCard } from '../../shared/picker/entry-card';
 import { ENTRY_FACETS, FacetKey, facetValues, sortByPrice } from '../../shared/picker/entry-facets';
@@ -123,13 +124,20 @@ export class EntryList {
   );
 
   protected readonly entries = resource({
-    // the revision: the user's own backgrounds changed
+    // the revision: the user's own backgrounds or items changed
     params: () => ({ type: this.entryType(), revision: this.homebrew.revision() }),
     loader: async ({ params }) =>
       ((await this.compendium.all(params.type)) as Entry[]).filter(isCurrent),
   });
   /** The "create your own background" form is open. */
   protected readonly creating = signal(false);
+  private readonly ownItems = inject(OwnItems);
+
+  /** The form of the user's own items; once saved, the page of the new one. */
+  protected async createItem(): Promise<void> {
+    const saved = await this.ownItems.open({ name: this.query() });
+    if (saved) await this.router.navigate(['/compendium', 'item', saved.id]);
+  }
 
   /** Sorted by the name shown (spells by level, feats by ability...), with the names to search by. */
   private readonly sorted = computed(() => {
@@ -168,6 +176,10 @@ export class EntryList {
       !this.params().get('all') &&
       !this.query() &&
       !Object.values(this.selected()).some(Boolean),
+  );
+  /** How many items of the user's own there are: they get a card of their own. */
+  protected readonly mine = computed(() =>
+    this.entryType() === 'item' ? (this.entries.value() ?? []).filter((e) => e.custom).length : 0,
   );
   protected readonly groups = computed(() => {
     const key = this.groupKey();

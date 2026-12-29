@@ -15,7 +15,12 @@ import { Item } from '../models/compendium';
 import { attacksFor } from '../rules/attacks';
 import { computeSheet } from '../rules/engine';
 import { REAL, hero } from '../rules/real-data.testing';
-import { itemIndex, shopCatalog, shopPriceCp } from '../rules/starting-equipment';
+import {
+  applyStartingEquipment,
+  itemIndex,
+  shopCatalog,
+  shopPriceCp,
+} from '../rules/starting-equipment';
 import { spellBinding } from '../spell-items/spell-items';
 import {
   ARMOR_KINDS,
@@ -407,6 +412,24 @@ describe('a character with an own item that is not here', () => {
     const other = carrying(ch, [item('chain-mail')], REAL);
     expect(other.equipped.armorId).toBe('chain-mail');
     expect(other.inventory[0].equipped).toBe(false);
+  });
+});
+
+describe('an own item bought in the shop of the wizard', () => {
+  it('is carried with its name, and is not lost where the item is not here', () => {
+    const w = make({ ...sword(), cost: { amount: 1, unit: 'gp' } });
+    const start = (ch: Character, items: Map<string, Item>) =>
+      applyStartingEquipment(
+        ch,
+        { class: null, background: null, bought: [{ itemId: w.id, qty: 1 }] },
+        { class: null, background: null },
+        items,
+        { class: [], background: [] },
+        itemIndex(items.values()),
+      );
+    const ch = start(hero('fighter', 1), withItems(w).items);
+    expect(ch.inventory).toMatchObject([{ itemId: w.id, name: 'Hoja del alba', source: 'start' }]);
+    expect(start(ch, REAL.items).inventory).toEqual(ch.inventory);
   });
 });
 

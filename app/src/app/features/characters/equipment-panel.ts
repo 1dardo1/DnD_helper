@@ -2,11 +2,13 @@ import {
   Component,
   DestroyRef,
   computed,
+  effect,
   inject,
   input,
   output,
   resource,
   signal,
+  untracked,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
@@ -14,6 +16,7 @@ import {
   addItem,
   canEquip,
   removeEntry,
+  setAttuned,
   setGear,
   setQty,
   toggleEquip,
@@ -56,12 +59,23 @@ import { weaponEntriesOf } from '../../core/characters/weapons';
 import { displayOrder, groupEntries, moveGroup } from '../../core/characters/inventory-order';
 import { SpellItemPicker } from '../../shared/spell-item-picker';
 import { defaultOrder } from '../../shared/picker/entry-order';
+import { HomebrewStore } from '../../core/homebrew/homebrew-store.service';
+import { ItemEntryMarks } from '../homebrew/item-entry-marks';
+import { OwnItems } from '../homebrew/own-items.service';
 import { normalise, rankName } from '../compendium/compendium-search';
 
 /** Attacks with the carried weapons, and the inventory (add, equip, remove). */
 @Component({
   selector: 'app-equipment-panel',
-  imports: [RouterLink, TranslatePipe, TermPipe, PhrasePipe, DataNamePipe, SpellItemPicker],
+  imports: [
+    RouterLink,
+    TranslatePipe,
+    TermPipe,
+    PhrasePipe,
+    DataNamePipe,
+    SpellItemPicker,
+    ItemEntryMarks,
+  ],
   templateUrl: './equipment-panel.html',
   styleUrl: './equipment-panel.scss',
 })
@@ -328,6 +342,20 @@ export class EquipmentPanel {
     this.query.set('');
   }
 
+  // -- the user's own items ----------------------------------------------------------------------
+  private readonly homebrew = inject(HomebrewStore);
+  private readonly ownItems = inject(OwnItems);
+
+  /** The form to make an item (with the name typed); once saved, it is added like any other. */
+  protected async createItem(): Promise<void> {
+    const saved = await this.ownItems.open({ name: this.query().trim() });
+    if (saved) this.add(saved);
+  }
+
+  protected attune(e: InventoryEntry, on: boolean): void {
+    this.changed.emit(setAttuned(this.character(), e.id, on));
+  }
+
   protected confirmPending(): void {
     const p = this.pending();
     if (!p || (p.bases.length > 1 && !p.baseId)) return;
@@ -380,6 +408,13 @@ export class EquipmentPanel {
   constructor() {
     this.i18n.extend(STATES_TEXTS);
     inject(DestroyRef).onDestroy(() => this.clearRemoved());
+    // the user's own items changed (made here, edited, synced)
+    let seen = this.homebrew.items.revision();
+    effect(() => {
+      const now = this.homebrew.items.revision();
+      if (now !== seen) untracked(() => this.items.reload());
+      seen = now;
+    });
   }
 
   /** Rage as the sheet computes it (only Barbarians have it): the switch above the attacks. */

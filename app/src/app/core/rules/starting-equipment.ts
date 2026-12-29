@@ -1,5 +1,6 @@
 import { Character, Coins, InventoryEntry } from '../models/character';
 import { Item } from '../models/compendium';
+import { isCustomId } from '../homebrew/custom-background';
 import { toggleEquip } from '../characters/inventory';
 import { GearChoice, armorSlot, bonusOptions } from '../characters/magic-base';
 
@@ -262,7 +263,9 @@ export function applyStartingEquipment(
   chosenTools: { class: string[]; background: string[] },
   index: Map<string, Item>,
 ): Character {
-  const inventory: InventoryEntry[] = ch.inventory.filter((e) => e.source !== 'start');
+  // an own item bought here that isn't on this device (deleted, not synced yet) is kept
+  const lost = (e: InventoryEntry) => !!e.itemId && isCustomId(e.itemId) && !items.has(e.itemId);
+  const inventory: InventoryEntry[] = ch.inventory.filter((e) => e.source !== 'start' || lost(e));
   // the weapon each bought upgrade goes on, until the whole inventory is there
   const hosts = new Map<string, HostRef>();
   const add = (
@@ -291,7 +294,7 @@ export function applyStartingEquipment(
     inventory.push({
       id,
       itemId,
-      name: itemId ? '' : name,
+      name: itemId ? (items.get(itemId)?.custom ? items.get(itemId)!.name : '') : name,
       qty,
       equipped: false,
       source: 'start',
