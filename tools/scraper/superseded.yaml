@@ -1,0 +1,87 @@
+# Subclases repetidas: el mismo concepto de personaje publicado varias veces con nombres distintos
+# (casi siempre un borrador de Unearthed Arcana y la versión que se publicó después).
+#
+# No se borran: puede haber personajes guardados que las usen. Se quedan en data/subclasses.json
+# con `supersededBy` = id de la que las sustituye, y la app no las ofrece ni las lista
+# (dndscraper/superseded.py; `python3 -m dndscraper.superseded` aplica este fichero sin red).
+# Una subclase de 2014 cuya versión de 2024 es la misma (mismo nombre o renombrada) va en
+# successors.yaml, que sí la quita.
+#
+# Criterio: misma clase, misma fantasía y misma mecánica central. Compartir tema no basta; en caso
+# de duda NO se pone aquí (lista de dudosas al final). Se queda la mejor versión, por este orden:
+# publicada de 2024 > UA de 2024 > publicada de 2014 > UA de 2014.
+#
+# clase → nombre (en inglés) de la que se queda → `replaces`: las que sustituye, y `why`: el motivo.
+
+subclass:
+  cleric:
+    Peace Domain:
+      replaces: [Unity Domain]
+      why: Borrador (UA 68) del dominio de la paz; Emboldening Bond y Protective Bond en los mismos niveles.
+  fighter:
+    Cavalier:
+      replaces: [Knight]
+      why: Borrador (UA 23); Born to the Saddle, la marca del nivel 3, Hold the Line y la reacción extra del 18.
+    Psi Warrior:
+      replaces: [Psi Knight, Psychic Warrior]
+      why: >-
+        Dos borradores (UA 66 y UA 71) del guerrero psiónico, con golpes psíquicos, empujón telequinético y
+        barrera de fuerza; Psi Knight ya tenía Telekinetic Adept, Bulwark of Force y Telekinetic Master.
+  monk:
+    Warrior of Intoxication:
+      replaces: [Way of the Drunken Master]
+      why: >-
+        Versión de 2024 (UA 10) del maestro borracho; conserva Drunken Technique, Tipsy Sway e Intoxicated
+        Frenzy y añade Mystic Brew.
+  paladin:
+    Oath of Glory:
+      replaces: [Oath of Heroism]
+      why: Borrador (UA 62); Peerless Athlete, Glorious Defense y Living Myth (hoy Living Legend).
+  ranger:
+    Gloom Stalker:
+      replaces: [Deep Stalker]
+      why: Borrador (UA 10); emboscada en el primer turno, visión en la oscuridad, Iron Mind, Stalker's Flurry y esquiva.
+  sorcerer:
+    Aberrant Sorcery:
+      replaces: [Psionic Soul]
+      why: >-
+        El hechicero psiónico (UA 71); mismos orígenes, telepatía a nivel 3 y transformar el cuerpo con puntos
+        de hechicería a nivel 14.
+    Divine Soul:
+      replaces: [Favored Soul Revisited]
+      why: Borrador (UA 28); Divine Magic, Favored by the Gods y Unearthly Recovery son los mismos rasgos.
+  warlock:
+    Celestial Patron:
+      replaces: [The Undying Light]
+      why: >-
+        Borrador (UA 10); Healing Light, Radiant Soul, Searing Vengeance y los puntos de golpe temporales al
+        descansar, en otro orden.
+    Hexblade Patron:
+      replaces: [The Hexblade]
+      why: >-
+        Versión de 2024 (UA 6) del mismo patrón; Hexblade's Curse, Armor of Hexes y Master(ful) Hex. Pierde
+        Hex Warrior (armadura media, escudo, armas marciales y atacar con Carisma) y Accursed Specter.
+    The Fathomless:
+      replaces: [Lurker in the Deep]
+      why: Borrador (UA 61); el mismo tentáculo a nivel 3 que protege a nivel 6.
+    The Genie:
+      replaces: [The Noble Genie]
+      why: Borrador (UA 67) con el mismo patrón, su recipiente mágico, la resistencia elemental y el deseo.
+
+# Dudosas, revisadas y NO unificadas (para juntarlas basta con añadirlas arriba):
+# - cleric: Ambition Domain (Amonkhet) / Trickery Domain: comparten el doble ilusorio, pero es otra fantasía y
+#   añade Warding Flare e invisibilidad. Zeal (Tempest), Solidarity (Life) y Strength (War), de Amonkhet,
+#   también mezclan rasgos de dominios del manual con un concepto propio.
+# - fighter: Purple Dragon Knight (UA) / Banneret: borrador y versión final, pero el borrador gira en torno a un
+#   dragón compañero y montura que la final no tiene.
+# - fighter: Brute / Champion: el guerrero sencillo, con Survivor en común; el bruto suma dados de daño.
+# - monk: Way of Tranquility / Warrior of Mercy: los dos curan; uno evita el combate y el otro no.
+# - paladin: Oath of Treachery / Oathbreaker: el paladín caído, con engaño e ilusiones o con muertos vivientes.
+# - ranger: Primeval Guardian / Hollow Warden: transformarse con poder antiguo de la naturaleza; uno es un
+#   árbol enorme que aguanta y el otro un horror que asusta.
+# - rogue: Revived / Phantom: el usuario decidió que se queden las dos. Rasgos parecidos, pero uno ha muerto y
+#   vuelto (no respira ni duerme, rayo necrótico en vez del ataque furtivo) y el otro trata con espíritus.
+# - sorcerer: Favored Soul / Divine Soul: primer borrador, pero lucha con armadura media y Extra Attack.
+# - warlock: The Undying / Undead Patron: el mismo tipo de patrón (un liche), sin ningún rasgo en común.
+# - wizard: Lore Mastery / Order of Scribes / School of Invention: comparten cambiar el tipo de daño; Lore
+#   Mastery e Invention, además, Alchemical Casting y cambiar un conjuro preparado.

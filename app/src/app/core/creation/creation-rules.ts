@@ -10,6 +10,7 @@ import {
   Spell,
   Spellcasting,
   Subclass,
+  isCurrent,
 } from '../models/compendium';
 import { TOOL_CHOICE, castingOf } from '../rules/engine';
 export {
@@ -229,9 +230,17 @@ export function chosenLanguageLimit(
   );
 }
 
-export function subclassesFor(classId: string, subclasses: Subclass[]): Subclass[] {
+/**
+ * The subclasses a class offers, by name. Older versions of another one are left out, except those
+ * in `keep`: the one the character has (or had when it was opened for editing).
+ */
+export function subclassesFor(
+  classId: string,
+  subclasses: Subclass[],
+  keep: readonly (string | null | undefined)[] = [],
+): Subclass[] {
   return subclasses
-    .filter((s) => s.classId === classId)
+    .filter((s) => s.classId === classId && (isCurrent(s) || keep.includes(s.id)))
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 

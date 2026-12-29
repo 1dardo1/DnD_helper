@@ -37,6 +37,7 @@ import {
   Spell,
   Spellcasting,
   Subclass,
+  isCurrent,
 } from '../../core/models/compendium';
 import { spellBinding } from '../../core/spell-items/spell-items';
 import { MarkdownPipe } from '../../shared/markdown.pipe';
@@ -125,11 +126,11 @@ export class EntryDetail {
       this.compendium.get(params.type, params.id) as Promise<Entry | undefined>,
   });
 
-  /** Subclasses of the class being shown. */
+  /** Subclasses of the class being shown (without the older versions of another one). */
   protected readonly subclasses = resource({
     params: () => (this.entryType() === 'class' ? this.id() : undefined),
     loader: async ({ params }) =>
-      (await this.compendium.all('subclass')).filter((s) => s.classId === params),
+      (await this.compendium.all('subclass')).filter((s) => s.classId === params && isCurrent(s)),
   });
   /** Racial feats this species can take (its own, and those open to its size), by name. */
   protected readonly racialFeats = resource({
@@ -198,6 +199,7 @@ export class EntryDetail {
       return {
         classes: new Map(classes.map((c) => [c.id, c.name])),
         subclasses: new Map(subclasses.map((s) => [s.id, s.name])),
+        older: subclasses.filter((s) => !isCurrent(s)),
         spells: new Map(spells.map((s) => [s.name.toLowerCase(), s.id])),
       };
     },
@@ -299,6 +301,11 @@ export class EntryDetail {
 
   protected subclassName(id: string): string {
     return this.data.name(this.lookups.value()?.subclasses.get(id) ?? id);
+  }
+
+  /** The older versions a subclass gathers (drafts published later under its name). */
+  protected olderVersions(id: string): Subclass[] {
+    return this.lookups.value()?.older.filter((s) => s.supersededBy === id) ?? [];
   }
 
   /** The spell's id for a name in the data ("Faerie Fire" → "faerie-fire"), if it's in the compendium. */

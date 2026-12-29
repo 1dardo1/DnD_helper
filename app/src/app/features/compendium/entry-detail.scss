@@ -80,6 +80,16 @@
   }
 }
 
+.versions {
+  max-width: 48rem;
+  font-size: var(--fs-sm);
+  color: var(--ink-soft);
+
+  ul {
+    margin: var(--space-1) 0 var(--space-3);
+  }
+}
+
 .fields {
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);

@@ -336,7 +336,11 @@ export class CharacterCreate implements LeaveCheck {
         index,
         entry,
         cls,
-        subclasses: subclassesFor(cls.id, [...d.rules.subclasses.values()]),
+        subclasses: subclassesFor(
+          cls.id,
+          [...d.rules.subclasses.values()],
+          [entry.subclassId, this.editBase()?.classes.find((k) => k.id === cls.id)?.subclassId],
+        ),
         slots: featSlots(cls, entry.level),
         // by level required, then by the name shown
         optionGroups: optionGroupsFor(cls, entry.level, entry.subclassId, d.options, sub).map(

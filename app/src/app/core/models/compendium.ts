@@ -112,7 +112,15 @@ export interface Subclass extends Entry {
   spells: { classLevel: number; spells: string[] }[] | null;
   /** Subclasses that cast on their own (Eldritch Knight, Arcane Trickster, Profane Soul...). */
   spellcasting?: Spellcasting | null;
+  /**
+   * An older version of the same concept (usually an Unearthed Arcana draft): the id of the
+   * subclass that replaces it. Kept for the characters that have it; see `isCurrent`.
+   */
+  supersededBy?: string;
 }
+
+/** Whether an entry is offered and listed: an older version of a subclass isn't. */
+export const isCurrent = (e: Entry): boolean => !(e as Partial<Subclass>).supersededBy;
 
 export interface Prerequisites {
   raw: string;
@@ -338,5 +346,6 @@ export interface DataMeta {
   generatedAt: string;
   /** Last run of the translator (data/es/*.json). */
   translatedAt?: string;
+  /** What the compendium lists of each type. */
   counts: Partial<Record<EntryType, number>>;
 }

@@ -19,6 +19,8 @@ export const browseEn = {
   'browse.noConnection.text':
     'The compendium is downloaded the first time you open it, and then it works offline. Check your connection and try again.',
   'browse.retry': 'Retry',
+  'browse.supersededBy': 'Earlier version. The current one is',
+  'browse.olderVersions': 'Also gathers these earlier versions:',
 };
 
 /** A key of these texts. */
