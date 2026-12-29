@@ -48,6 +48,7 @@ fijada en `.github/workflows/{pages,apk}.yml` y en `app/src/app/core/settings/se
 | `desplegar` | Publicar, comprobar CI, APK, Pages, revertir |
 | `datos` | Tocar el compendio, el scraper, traducciones o nombres |
 | `reglas` | Añadir/arreglar mecánicas en la hoja (dotes, rasgos, elecciones, ataques) |
+| `disenar-ui` | Diseñar o rediseñar una pantalla de juego y criticar el resultado |
 | `probar-ui` | Ver la app en Playwright (móvil/tablet/escritorio, modo oscuro, scroll) |
 | `retratos` | Generar imágenes con IA cuando existan los secretos de Cloudflare |
 
