@@ -50,12 +50,12 @@ import { computeSheet } from '../../core/rules/engine';
 import { RulesDataService } from '../../core/rules/rules-data.service';
 import { Sheet, SheetFeature, SheetFeatureChoice, SheetWarning } from '../../core/rules/sheet';
 import { FeatureChoice } from './feature-choice';
-import { summonSourcesOf } from '../../core/summons/catalog';
-import { SummonCatalogService } from '../../core/summons/summon-catalog.service';
+import { buildCatalog, summonNeedsOf, summonSourcesOf } from '../../core/summons/catalog';
 import { ABILITIES } from '../../core/rules/tables';
 import { formView, wildShapeRules } from '../../core/rules/wild-shape';
 import { MarkdownPipe } from '../../shared/markdown.pipe';
 import { SpellLinksPipe, SpellRef } from '../../shared/spell-links/spell-links.pipe';
+import { SpellLinksService } from '../../shared/spell-links/spell-links.service';
 import { EquipmentPanel } from './equipment-panel';
 import { ExportPdfButton } from './export-pdf-button';
 import { SpellBook } from './spell-book';
@@ -146,6 +146,7 @@ export class CharacterSheet {
 
   constructor() {
     this.i18n.extend(SHEET_TEXTS);
+    inject(SpellLinksService).linker(); // the names to link arrive along with the rest
     this.initTabs();
     this.initCombatTab();
     // another character: what was said about the last one goes away
@@ -171,6 +172,14 @@ export class CharacterSheet {
   protected readonly combatLoaded = signal(false);
 
   private initCombatTab(): void {
+    // opening on it: its code and the rules' actions arrive along with the character's data
+    const early = effect(() => {
+      if ((this.requested() ?? readLastTab(browserStorage(), this.id())) === 'combate') {
+        this.data.preload(['rule']);
+        import('./combat-tab').catch(() => undefined);
+      }
+      early.destroy();
+    });
     let loading = false;
     effect(() => {
       const slot = this.combatSlot();
@@ -235,7 +244,9 @@ export class CharacterSheet {
   protected readonly view = resource({
     params: () => ({ id: this.id(), present: this.present() }),
     loader: async ({ params }) => {
-      const [record, data] = await Promise.all([this.store.get(params.id), this.rules.load()]);
+      const [, data] = await Promise.all([this.store.load(), this.rules.load()]);
+      await this.data.drawOnce();
+      const record = await this.store.get(params.id); // after the waits: the sync may change it
       return record ? { record, data, sheet: computeSheet(record.character, data) } : null;
     },
   });
@@ -275,12 +286,39 @@ export class CharacterSheet {
     return sheet && monster && rules ? formView(sheet, monster, rules) : null;
   });
 
-  /** The stat blocks of the summoning spells, read once (the button to the summons screen). */
-  private readonly summonCatalogs = inject(SummonCatalogService);
-  private readonly summonCatalog = resource({ loader: () => this.summonCatalogs.load() });
+  /** What the character's summons take from the compendium: usually no monsters. */
+  private readonly summonNeeds = computed(
+    () => {
+      const v = this.view.value();
+      return v && this.allSpells.hasValue()
+        ? summonNeedsOf(v.record.character, v.sheet, v.data.subclasses, this.allSpells.value())
+        : null;
+    },
+    // the same while the character has the same spells: the stat blocks are read once
+    {
+      equal: (a, b) =>
+        a === b ||
+        (a?.monsters === b?.monsters &&
+          a?.spells.length === b?.spells.length &&
+          !!a?.spells.every((s, i) => s === b?.spells[i])),
+    },
+  );
+  private readonly summonMonsters = resource({
+    params: () => this.summonNeeds()?.monsters || undefined,
+    loader: () => this.compendium.all('monster'),
+  });
+  /** The stat blocks of the character's summoning spells (the button to the summons screen). */
+  private readonly summonCatalog = computed(() => {
+    const needs = this.summonNeeds();
+    if (!needs) return null;
+    if (!needs.monsters) return buildCatalog(needs.spells, []);
+    return this.summonMonsters.hasValue()
+      ? buildCatalog(needs.spells, this.summonMonsters.value())
+      : null;
+  });
   private readonly summonSources = computed(() => {
     const v = this.view.value();
-    const catalog = this.summonCatalog.value();
+    const catalog = this.summonCatalog();
     if (!v || !catalog) return [];
     return summonSourcesOf(v.record.character, v.sheet, v.data.subclasses, catalog);
   });
@@ -352,7 +390,7 @@ export class CharacterSheet {
   protected readonly allTabs = SHEET_TABS;
   private readonly loaded = computed(() => !!this.view.value());
   private readonly tabsReady = computed(
-    () => !!this.view.value() && !this.summonCatalog.isLoading(),
+    () => !!this.view.value() && !this.allSpells.isLoading() && !this.summonMonsters.isLoading(),
   );
 
   private initTabs(): void {

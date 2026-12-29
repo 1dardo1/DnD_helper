@@ -374,7 +374,7 @@ export class CharacterList implements OnInit {
   }
 
   /** The compendium tables for the HP/AC chips, loaded once for the whole list (null: not yet). */
-  protected readonly rules = resource({ loader: () => this.rulesData.load() });
+  protected readonly rules = resource({ loader: () => this.rulesData.load({ shown: false }) });
 
   private readonly folderPrefs = new FolderPrefs('dnd-helper.characterFolders');
   protected readonly newFolderOption = NEW_FOLDER;

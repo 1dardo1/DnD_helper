@@ -321,6 +321,10 @@ const EXCLUDED_FEATURES: Record<string, string> = {
   'artificer/artillerist-ua': 'Eldritch Cannon',
 };
 
+/** Wild Companion: Find Familiar as a Fey, with no slot. */
+const isWildCompanion = (f: SheetFeature) =>
+  f.source.type === 'class' && f.source.id === 'druid' && f.name === 'Wild Companion';
+
 function featureSource(f: SheetFeature, catalog: SummonCatalog): SummonSource | null {
   if (f.source.type === 'subclass' && EXCLUDED_FEATURES[f.source.id] === f.name) return null;
   const refType = f.source.type === 'background' ? 'species' : f.source.type;
@@ -341,8 +345,7 @@ function featureSource(f: SheetFeature, catalog: SummonCatalog): SummonSource | 
       ? { ...base, coverage: 'structured', fixedType: null, options }
       : { ...base, coverage: 'text', fixedType: null, options: [] };
   }
-  // Wild Companion: Find Familiar as a Fey, with no slot
-  if (f.source.type === 'class' && f.source.id === 'druid' && f.name === 'Wild Companion') {
+  if (isWildCompanion(f)) {
     const options = monsterOptions(MONSTER_SPELLS['find-familiar'], catalog.monsters);
     return options.length ? { ...base, coverage: 'monsters', fixedType: 'fey', options } : null;
   }
@@ -362,18 +365,20 @@ function chainSource(catalog: SummonCatalog): SummonSource | null {
     id: 'option:pact-of-the-chain',
     kind: 'feature',
     name: 'Pact of the Chain',
-    ref: { type: 'option', id: 'eldritch-invocation/pact-of-the-chain' },
+    ref: { type: 'option', id: PACT_OF_THE_CHAIN },
     typeChoices: [],
     fixedType: null,
     options: [...extra, ...base.options.filter((o) => !extra.some((e) => e.key === o.key))],
   };
 }
 
+type SubclassSpells = Map<string, { spells: { classLevel: number; spells: string[] }[] | null }>;
+
 /** Ids of the spells the character has: chosen, granted by the subclass, by a feat or an option. */
 export function spellIdsOf(
   character: Character,
-  subclasses: Map<string, { spells: { classLevel: number; spells: string[] }[] | null }>,
-  catalog: SummonCatalog,
+  subclasses: SubclassSpells,
+  catalog: Pick<SummonCatalog, 'spellByName'>,
 ): Set<string> {
   const ids = new Set<string>(character.choices.spells);
   for (const c of character.classes) {
@@ -397,11 +402,42 @@ export function spellIdsOf(
   return ids;
 }
 
+/** Eldritch Invocation: Find Familiar with more forms. */
+const PACT_OF_THE_CHAIN = 'eldritch-invocation/pact-of-the-chain';
+
+/** The part of the compendium that `summonSourcesOf` looks at for one character. */
+export interface SummonNeeds {
+  /** The character's summoning spells: a catalog of them is all it takes. */
+  spells: Spell[];
+  /** Some of the creatures are monsters of the compendium. */
+  monsters: boolean;
+}
+
+/**
+ * What to load and read for a character, to not go through the text of every spell (and download
+ * every monster) for the few summoning spells it has, usually none.
+ */
+export function summonNeedsOf(
+  character: Character,
+  sheet: Pick<Sheet, 'features'>,
+  subclasses: SubclassSpells,
+  spells: Spell[],
+): SummonNeeds {
+  const ids = spellIdsOf(character, subclasses, {
+    spellByName: new Map(spells.map((s) => [s.name.toLowerCase(), s.id])),
+  });
+  if (character.choices.options.includes(PACT_OF_THE_CHAIN)) ids.add('find-familiar');
+  return {
+    spells: spells.filter((s) => ids.has(s.id)),
+    monsters: [...ids].some((id) => id in MONSTER_SPELLS) || sheet.features.some(isWildCompanion),
+  };
+}
+
 /** Everything the character can summon, spells first. */
 export function summonSourcesOf(
   character: Character,
   sheet: Pick<Sheet, 'features'>,
-  subclasses: Map<string, { spells: { classLevel: number; spells: string[] }[] | null }>,
+  subclasses: SubclassSpells,
   catalog: SummonCatalog,
 ): SummonSource[] {
   const out: SummonSource[] = [];
@@ -410,7 +446,7 @@ export function summonSourcesOf(
     if (s) out.push(s);
   }
   out.sort((a, b) => a.minSlot - b.minSlot || a.name.localeCompare(b.name));
-  if (character.choices.options.includes('eldritch-invocation/pact-of-the-chain')) {
+  if (character.choices.options.includes(PACT_OF_THE_CHAIN)) {
     const chain = chainSource(catalog);
     if (chain) out.unshift(chain);
   }
