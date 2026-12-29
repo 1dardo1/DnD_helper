@@ -225,9 +225,11 @@ button {
   box-shadow: none;
 
   span {
-    padding: 0 0.55rem;
+    padding: 0 0.5rem;
+    font-family: var(--font-body);
     font-size: var(--fs-sm);
-    line-height: 1.6;
+    font-variant-numeric: lining-nums;
+    line-height: 1.4;
     color: var(--danger);
     background: var(--card);
     border: 1px solid currentcolor;

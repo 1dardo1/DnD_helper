@@ -155,6 +155,13 @@
   }
 }
 
+// the on-screen keyboard is out (the app's window shrinks): the little room left is for writing
+@media (max-width: 44.99rem) and (max-height: 32rem) {
+  .sheet-tabs {
+    display: none;
+  }
+}
+
 @media (max-width: 23rem) {
   .sheet-tabs a {
     font-size: 0.64rem;

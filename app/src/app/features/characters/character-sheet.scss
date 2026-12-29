@@ -56,6 +56,12 @@
     line-height: 1.1;
     overflow-wrap: anywhere;
 
+    // a very long name: three lines at most (whole, in the edit form and for screen readers)
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+
     // no flourish here, and the class seal only where there is room for it
     &::after {
       display: none;
@@ -318,10 +324,6 @@
     padding-top: 0.15rem;
     font-size: var(--fs-sm);
     border-top: 1px dotted var(--line);
-
-    &.prof b {
-      color: var(--accent);
-    }
 
     &.prof::before {
       content: '● ';

@@ -4,9 +4,13 @@
   min-width: 0;
 }
 
+:host(.dim) .name {
+  font-weight: 400;
+}
+
 :host(.dim) .text,
 :host(.dim) .figs {
-  opacity: 0.6;
+  opacity: 0.86;
 }
 
 .main {
