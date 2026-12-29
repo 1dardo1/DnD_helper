@@ -12422,7 +12422,7 @@
     "name": "Green Hag",
     "edition": "2024",
     "source": "SRD 5.2",
-    "description": "### Traits\n\n**Amphibious.** The hag can breathe air and water.\n\n**Mimicry.** The hag can mimic animal sounds and humanoid voices. A creature that hears the sounds can tell they are imitations only with a successful DC 14 Wisdom (Insight) check.\n\n### Actions\n\n**Multiattack.** The hag makes two Claw attacks.\n\n**Claw.** Melee Attack Roll: +6, reach 5 ft. Hit: 8 (1d8 + 4) Slashing damage plus 3 (1d6) Poison damage.\n\n**Spellcasting.** The hag casts one of the following spells, requiring no Material components and using Wisdom as the spellcasting ability (spell save DC 12, +4 to hit with spell attacks):\n\n- **At Will:** Dancing Lights, Disguise Self, Invisibility, Minor Illusion, Ray of Sickness",
+    "description": "### Traits\n\n**Amphibious.** The hag can breathe air and water.\n\n**Coven Magic.** While within 30 feet of at least two hag allies, the hag can cast one of the following spells, requiring no Material components, using the spell's normal casting time, and using Intelligence as the spellcasting ability (spell save DC 11): Augury, Find Familiar, Identify, Locate Object, Scrying, or Unseen Servant. The hag must finish a Long Rest before using this trait to cast that spell again.\n\n**Mimicry.** The hag can mimic animal sounds and humanoid voices. A creature that hears the sounds can tell they are imitations only with a successful DC 14 Wisdom (Insight) check.\n\n### Actions\n\n**Multiattack.** The hag makes two Claw attacks.\n\n**Claw.** Melee Attack Roll: +6, reach 5 ft. Hit: 8 (1d8 + 4) Slashing damage plus 3 (1d6) Poison damage.\n\n**Spellcasting.** The hag casts one of the following spells, requiring no Material components and using Wisdom as the spellcasting ability (spell save DC 12, +4 to hit with spell attacks):\n\n- **At Will:** Dancing Lights, Disguise Self, Invisibility, Minor Illusion, Ray of Sickness",
     "url": "https://open5e.com/monsters/srd-2024_green-hag",
     "category": "monster",
     "size": [
@@ -12473,6 +12473,10 @@
       {
         "name": "Amphibious",
         "description": "The hag can breathe air and water."
+      },
+      {
+        "name": "Coven Magic",
+        "description": "While within 30 feet of at least two hag allies, the hag can cast one of the following spells, requiring no Material components, using the spell's normal casting time, and using Intelligence as the spellcasting ability (spell save DC 11): Augury, Find Familiar, Identify, Locate Object, Scrying, or Unseen Servant. The hag must finish a Long Rest before using this trait to cast that spell again."
       },
       {
         "name": "Mimicry",
@@ -13567,7 +13571,7 @@
     "alignment": "lawful evil",
     "ac": 17,
     "armor": [
-      "Half-Plate Armor"
+      "Half Plate Armor"
     ],
     "hp": 58,
     "hitDice": "9d8 + 18",
@@ -13647,7 +13651,7 @@
     "alignment": "lawful evil",
     "ac": 18,
     "armor": [
-      "Half-Plate Armor",
+      "Half Plate Armor",
       "Shield"
     ],
     "hp": 11,
@@ -16866,7 +16870,7 @@
     "name": "Night Hag",
     "edition": "2024",
     "source": "SRD 5.2",
-    "description": "### Traits\n\n**Magic Resistance.** The hag has Advantage on saving throws against spells and other magical effects.\n\n**Soul Bag.** The hag has a soul bag. While holding or carrying the bag, the hag can use its Nightmare Haunting action. The bag has AC 15, HP 20, and Resistance to all damage. The bag turns to dust if reduced to 0 Hit Points. If the bag is destroyed, any souls the bag is holding are released. The hag can create a new bag after 7 days.\n\n### Actions\n\n**Multiattack.** The hag makes two Claw attacks.\n\n**Claw.** Melee Attack Roll: +7, reach 5 ft. Hit: 13 (2d8 + 4) Slashing damage.\n\n**Spellcasting.** The hag casts one of the following spells, requiring no Material components and using Intelligence as the spellcasting ability (spell save DC 14):\n\n- **At Will:** Detect Magic, Etherealness, Magic Missile\n- **2/Day Each:** Phantasmal Killer, Plane Shift\n\n**Nightmare Haunting (1/Day; Requires Soul Bag).** While on the Ethereal Plane, the hag casts Dream, using the same spellcasting ability as Spellcasting. Only the hag can serve as the spell's messenger, and the target must be a creature the hag can see on the Material Plane. The spell fails and is wasted if the target is under the effect of the Protection from Evil and Good spell or within a Magic Circle spell. If the target takes damage from the Dream spell, the target's Hit Point maximum decreases by an amount equal to that damage. If the spell kills the target, its soul is trapped in the hag's soul bag, and the target can't be raised from the dead until its soul is released.\n\n- **At Will:**\n- **1/Day Each:** Dream, Protection from Evil and Good, Magic Circle\n\n### Bonus Actions\n\n**Shape-Shift.** The hag shape-shifts into a Small or Medium Humanoid, or it returns to its true form. Other than its size, its game statistics are the same in each form. Any equipment it is wearing or carrying isn't transformed.",
+    "description": "### Traits\n\n**Coven Magic.** While within 30 feet of at least two hag allies, the hag can cast one of the following spells, requiring no Material components, using the spell's normal casting time, and using Intelligence as the spellcasting ability (spell save DC 14): Augury, Find Familiar, Identify, Locate Object, Scrying, or Unseen Servant. The hag must finish a Long Rest before using this trait to cast that spell again.\n\n**Magic Resistance.** The hag has Advantage on saving throws against spells and other magical effects.\n\n**Soul Bag.** The hag has a soul bag. While holding or carrying the bag, the hag can use its Nightmare Haunting action. The bag has AC 15, HP 20, and Resistance to all damage. The bag turns to dust if reduced to 0 Hit Points. If the bag is destroyed, any souls the bag is holding are released. The hag can create a new bag after 7 days.\n\n### Actions\n\n**Multiattack.** The hag makes two Claw attacks.\n\n**Claw.** Melee Attack Roll: +7, reach 5 ft. Hit: 13 (2d8 + 4) Slashing damage.\n\n**Spellcasting.** The hag casts one of the following spells, requiring no Material components and using Intelligence as the spellcasting ability (spell save DC 14):\n\n- **At Will:** Detect Magic, Etherealness, Magic Missile\n- **2/Day Each:** Phantasmal Killer, Plane Shift\n\n**Nightmare Haunting (1/Day; Requires Soul Bag).** While on the Ethereal Plane, the hag casts Dream, using the same spellcasting ability as Spellcasting. Only the hag can serve as the spell's messenger, and the target must be a creature the hag can see on the Material Plane. The spell fails and is wasted if the target is under the effect of the Protection from Evil and Good spell or within a Magic Circle spell. If the target takes damage from the Dream spell, the target's Hit Point maximum decreases by an amount equal to that damage. If the spell kills the target, its soul is trapped in the hag's soul bag, and the target can't be raised from the dead until its soul is released.\n\n- **At Will:**\n- **1/Day Each:** Dream, Protection from Evil and Good, Magic Circle\n\n### Bonus Actions\n\n**Shape-Shift.** The hag shape-shifts into a Small or Medium Humanoid, or it returns to its true form. Other than its size, its game statistics are the same in each form. Any equipment it is wearing or carrying isn't transformed.",
     "url": "https://open5e.com/monsters/srd-2024_night-hag",
     "category": "monster",
     "size": [
@@ -16916,6 +16920,10 @@
     "proficiencyBonus": 3,
     "gear": [],
     "traits": [
+      {
+        "name": "Coven Magic",
+        "description": "While within 30 feet of at least two hag allies, the hag can cast one of the following spells, requiring no Material components, using the spell's normal casting time, and using Intelligence as the spellcasting ability (spell save DC 14): Augury, Find Familiar, Identify, Locate Object, Scrying, or Unseen Servant. The hag must finish a Long Rest before using this trait to cast that spell again."
+      },
       {
         "name": "Magic Resistance",
         "description": "The hag has Advantage on saving throws against spells and other magical effects."
@@ -17220,15 +17228,12 @@
     "abilities": {
       "STR": 4,
       "DEX": 15,
-      "CON": 0,
+      "CON": 10,
       "INT": 3,
       "WIS": 10,
-      "CHA": -3
+      "CHA": 4
     },
-    "saves": {
-      "CON": 30,
-      "CHA": -3
-    },
+    "saves": {},
     "skills": {
       "perception": 2,
       "stealth": 6
@@ -18600,7 +18605,7 @@
     "name": "Priest",
     "edition": "2024",
     "source": "SRD 5.2",
-    "description": "### Actions\n\n**Multiattack.** The priest makes two attacks, using Mace or Radiant Flame in any combination.\n\n**Mace.** Melee Attack Roll: +5, reach 5 ft. Hit: 6 (1d6 + 3) Bludgeoning damage plus 5 (2d4) Radiant damage.\n\n**Radiant Flame.** Ranged Attack Roll: +5, range 60 ft. Hit: 11 (2d10) Radiant damage.\n\n**Spellcasting.** The priest casts one of the following spells, using Wisdom as the spellcasting ability:\n\n- **At Will:** Light, Thaumaturgy\n- **1/Day Each:** Spirit Guardians\n\n### Bonus Actions\n\n**Divine Aid (3/Day).** The priest casts Bless, Dispel Magic, Healing Word, or Lesser Restoration, using the same spellcasting ability as Spellcasting.",
+    "description": "### Actions\n\n**Multiattack.** The priest makes two attacks, using Mace or Radiant Flame in any combination.\n\n**Mace.** Melee Attack Roll: +5, reach 5 ft. Hit: 6 (1d6 + 3) Bludgeoning damage plus 5 (2d4) Radiant damage.\n\n**Radiant Flame.** Ranged Attack Roll: +5, range 60 ft. Hit: 11 (2d10) Radiant damage.\n\n**Spellcasting.** The priest casts one of the following spells, using Wisdom as the spellcasting ability (spell save DC 13):\n\n- **At Will:** Light, Thaumaturgy\n- **1/Day:** Spirit Guardians\n\n### Bonus Actions\n\n**Divine Aid (3/Day).** The priest casts Bless, Dispel Magic, Healing Word, or Lesser Restoration, using the same spellcasting ability as Spellcasting.",
     "url": "https://open5e.com/monsters/srd-2024_priest",
     "category": "monster",
     "size": [
@@ -18666,7 +18671,7 @@
       },
       {
         "name": "Spellcasting",
-        "description": "The priest casts one of the following spells, using Wisdom as the spellcasting ability:\n\n- **At Will:** Light, Thaumaturgy\n- **1/Day Each:** Spirit Guardians"
+        "description": "The priest casts one of the following spells, using Wisdom as the spellcasting ability (spell save DC 13):\n\n- **At Will:** Light, Thaumaturgy\n- **1/Day:** Spirit Guardians"
       }
     ],
     "bonusActions": [
@@ -20358,7 +20363,7 @@
     "name": "Sea Hag",
     "edition": "2024",
     "source": "SRD 5.2",
-    "description": "### Traits\n\n**Amphibious.** The hag can breathe air and water.\n\n**Vile Appearance.** Wisdom Saving Throw: DC 11, any Beast or Humanoid that starts its turn within 30 feet of the hag and can see the hag's true form. Failure: The target has the Frightened condition until the start of its next turn. Success: The target is immune to this hag's Vile Appearance for 24 hours.\n\n### Actions\n\n**Claw.** Melee Attack Roll: +5, reach 5 ft. Hit: 10 (2d6 + 3) Slashing damage.\n\n**Death Glare (Recharge 5–6).** Wisdom Saving Throw: DC 11, one Frightened creature the hag can see within 30 feet. Failure: If the target has 20 Hit Points or fewer, it drops to 0 Hit Points. Otherwise, the target takes 13 (3d8) Psychic damage.\n\n**Illusory Appearance.** The hag casts Disguise Self, using Constitution as the spellcasting ability (spell save DC 13). The spell's duration is 24 hours.",
+    "description": "### Traits\n\n**Amphibious.** The hag can breathe air and water.\n\n**Coven Magic.** While within 30 feet of at least two hag allies, the hag can cast one of the following spells, requiring no Material components, using the spell's normal casting time, and using Intelligence as the spellcasting ability (spell save DC 11): Augury, Find Familiar, Identify, Locate Object, Scrying, or Unseen Servant. The hag must finish a Long Rest before using this trait to cast that spell again.\n\n**Vile Appearance.** Wisdom Saving Throw: DC 11, any Beast or Humanoid that starts its turn within 30 feet of the hag and can see the hag's true form. Failure: The target has the Frightened condition until the start of its next turn. Success: The target is immune to this hag's Vile Appearance for 24 hours.\n\n### Actions\n\n**Claw.** Melee Attack Roll: +5, reach 5 ft. Hit: 10 (2d6 + 3) Slashing damage.\n\n**Death Glare (Recharge 5–6).** Wisdom Saving Throw: DC 11, one Frightened creature the hag can see within 30 feet. Failure: If the target has 20 Hit Points or fewer, it drops to 0 Hit Points. Otherwise, the target takes 13 (3d8) Psychic damage.\n\n**Illusory Appearance.** The hag casts Disguise Self, using Constitution as the spellcasting ability (spell save DC 13). The spell's duration is 24 hours.",
     "url": "https://open5e.com/monsters/srd-2024_sea-hag",
     "category": "monster",
     "size": [
@@ -20404,6 +20409,10 @@
       {
         "name": "Amphibious",
         "description": "The hag can breathe air and water."
+      },
+      {
+        "name": "Coven Magic",
+        "description": "While within 30 feet of at least two hag allies, the hag can cast one of the following spells, requiring no Material components, using the spell's normal casting time, and using Intelligence as the spellcasting ability (spell save DC 11): Augury, Find Familiar, Identify, Locate Object, Scrying, or Unseen Servant. The hag must finish a Long Rest before using this trait to cast that spell again."
       },
       {
         "name": "Vile Appearance",

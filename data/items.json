@@ -588,7 +588,7 @@
     "type": "item",
     "name": "Amulet of Retributive Healing",
     "edition": "2024",
-    "source": "Source: D&D Beyond Drops - June 2026",
+    "source": "D&D Beyond Drops - June 2026",
     "description": "This amulet has 3 charges and regains 1d4 charges daily at dawn. When you restore Hit Points to one other creature, you can expend 1 charge to regain the same amount of Hit Points.",
     "url": "https://dnd2024.wikidot.com/magic-item:amulet-of-retributive-healing",
     "category": "other",
@@ -1597,7 +1597,7 @@
     "name": "Bag of Tricks",
     "edition": "2024",
     "source": "Dungeon Master's Guide",
-    "description": "This bag made from gray, rust, or tan cloth appears empty. Reaching inside the bag, however, reveals the presence of a small, fuzzy object.\n\nYou can take a Magic action to pull the fuzzy object from the bag and throw it up to 20 feet. When the object lands, it transforms into a creature you determine by rolling on the table that corresponds to the bag's color. See the Monster Manual for the creature's stat block. The creature vanishes at the next dawn or when it is reduced to 0 Hit Points.\n\nThe creature is Friendly to you and your allies, and it acts immediately after you on your Initiative count. You can take a Bonus Action to command how the creature moves and what action it takes on its next turn, such as attacking an enemy. In the absence of such orders, the creature acts in a fashion appropriate to its nature.\n\nOnce three fuzzy objects have been pulled from the bag, the bag can't be used again until the next dawn.\n\n#### Gray Bag of Tricks\n\n| 1d8 | Creature |\n|---|---|\n| 1 | Weasel |\n| 2 | Giant Rat |\n| 3 | Badger |\n| 4 | Boar |\n| 5 | Panther |\n| 6 | Giant Badger |\n| 7 | Dire Wolf |\n| 8 | Giant Elk |\n\n#### Rust Bag of Tricks\n\n| 1d8 | Creature |\n|---|---|\n| 1 | Rat |\n| 2 | Owl |\n| 3 | Mastiff |\n| 4 | Goat |\n| 5 | Giant Goat |\n| 6 | Giant Boar |\n| 7 | Lion |\n| 8 | Brown Boar |\n\n#### Tan Bag of Tricks\n\n| 1d8 | Creature |\n|---|---|\n| 1 | Jackal |\n| 2 | Ape |\n| 3 | Baboon |\n| 4 | Axe Beak |\n| 5 | Black Bear |\n| 6 | Giant Weasel |\n| 7 | Giant Hyena |\n| 8 | Tiger |",
+    "description": "This bag made from gray, rust, or tan cloth appears empty. Reaching inside the bag, however, reveals the presence of a small, fuzzy object.\n\nYou can take a Magic action to pull the fuzzy object from the bag and throw it up to 20 feet. When the object lands, it transforms into a creature you determine by rolling on the table that corresponds to the bag's color. See the Monster Manual for the creature's stat block. The creature vanishes at the next dawn or when it is reduced to 0 Hit Points.\n\nThe creature is Friendly to you and your allies, and it acts immediately after you on your Initiative count. You can take a Bonus Action to command how the creature moves and what action it takes on its next turn, such as attacking an enemy. In the absence of such orders, the creature acts in a fashion appropriate to its nature.\n\nOnce three fuzzy objects have been pulled from the bag, the bag can't be used again until the next dawn.\n\n#### Gray Bag of Tricks\n\n| 1d8 | Creature |\n|---|---|\n| 1 | Weasel |\n| 2 | Giant Rat |\n| 3 | Badger |\n| 4 | Boar |\n| 5 | Panther |\n| 6 | Giant Badger |\n| 7 | Dire Wolf |\n| 8 | Giant Elk |\n\n#### Rust Bag of Tricks\n\n| 1d8 | Creature |\n|---|---|\n| 1 | Rat |\n| 2 | Owl |\n| 3 | Mastiff |\n| 4 | Goat |\n| 5 | Giant Goat |\n| 6 | Giant Boar |\n| 7 | Lion |\n| 8 | Brown Bear |\n\n#### Tan Bag of Tricks\n\n| 1d8 | Creature |\n|---|---|\n| 1 | Jackal |\n| 2 | Ape |\n| 3 | Baboon |\n| 4 | Axe Beak |\n| 5 | Black Bear |\n| 6 | Giant Weasel |\n| 7 | Giant Hyena |\n| 8 | Tiger |",
     "url": "https://dnd2024.wikidot.com/magic-item:bag-of-tricks",
     "category": "other",
     "cost": null,
@@ -4867,7 +4867,7 @@
     "type": "item",
     "name": "Climber's Ammunition",
     "edition": "2024",
-    "source": "DND Beyond Drops - July 2026",
+    "source": "D&D Beyond Drops - July 2026",
     "description": "When you hit a solid surface with this piece of magic ammunition, the ammunition attaches to the surface, and a magic rope trails out from behind it. The rope remains in place for 1 hour or until you dismiss it (no action required). It can support up to 500 pounds at once, breaking if that limit is exceeded. Once the rope vanishes, the ammunition becomes nonmagical.\n\nIf you hit a creature with this ammunition, the ammunition immediately breaks on impact and deals no damage to the target.",
     "url": "https://dnd2024.wikidot.com/magic-item:climber-s-ammunition",
     "category": "weapon",
@@ -7761,10 +7761,10 @@
     "magic": {
       "rarity": "very rare",
       "type": "armor",
-      "subtype": "Half Plate or Plate Armor",
+      "subtype": "Half-Plate Armor or Plate Armor",
       "attunement": false,
       "attunementBy": null,
-      "raw": "Armor (Half Plate or Plate Armor), Very Rare"
+      "raw": "Armor (Half-Plate Armor or Plate Armor), Very Rare"
     },
     "replaced": [
       "https://dnd5e.wikidot.com/wondrous-items:dwarven-plate"
@@ -9383,6 +9383,26 @@
     "weight": null
   },
   {
+    "id": "foiling-wedge",
+    "type": "item",
+    "name": "Foiling Wedge",
+    "edition": "2024",
+    "source": "D&D Beyond Drops - December 2026",
+    "description": "This coin-size wedge is as thin as parchment paper yet appears to be made of impossibly hard wood. As a Magic action, you can insert the wedge into the seam at which an unlocked chest, door, window, or other lockable container or fixture opens. Thereafter, if the wedged object is locked or affected by the Arcane Lock spell, you can remove the wedge to cast the Knock spell, targeting the object. The wedge is destroyed as soon as it is removed.",
+    "url": "https://dnd2024.wikidot.com/magic-item:foiling-wedge",
+    "category": "other",
+    "cost": null,
+    "weight": null,
+    "magic": {
+      "rarity": "common",
+      "type": "wondrous item",
+      "subtype": null,
+      "attunement": false,
+      "attunementBy": null,
+      "raw": "Wondrous Item, common"
+    }
+  },
+  {
     "id": "folding-boat",
     "type": "item",
     "name": "Folding Boat",
@@ -10236,7 +10256,7 @@
     "type": "item",
     "name": "Goggles of Foe-Finding",
     "edition": "2024",
-    "source": "DND Beyond Drops - July 2026",
+    "source": "D&D Beyond Drops - July 2026",
     "description": "While you're wearing these goggles, your ranged attacks with weapons ignore Half Cover and Three-Quarters Cover.",
     "url": "https://dnd2024.wikidot.com/magic-item:goggles-of-foe-finding",
     "category": "other",
@@ -11013,7 +11033,7 @@
       "subtype": null,
       "attunement": true,
       "attunementBy": "a Humanoid",
-      "raw": "Wondrous Item, Uncommon (requires Attunement by a Humanoid)"
+      "raw": "Wondrous Item, Uncommon (Requires Attunement by a Humanoid)"
     },
     "replaced": [
       "https://dnd5e.wikidot.com/wondrous-items:harkon-s-bite"
@@ -14848,7 +14868,7 @@
       "subtype": null,
       "attunement": false,
       "attunementBy": null,
-      "raw": "Wondrous Item, varies"
+      "raw": "Wondrous Item, Varies"
     }
   },
   {
@@ -17851,6 +17871,26 @@
     "replaced": [
       "https://dnd5e.wikidot.com/wondrous-items:portable-hole"
     ]
+  },
+  {
+    "id": "portable-window",
+    "type": "item",
+    "name": "Portable Window",
+    "edition": "2024",
+    "source": "D&D Beyond Drops - December 2026",
+    "description": "As a Magic action, you can attach this flat, circular, 5-inch-diameter disc to a flat surface. The disc then disappears, and the surface it was attached to becomes semipermeable to a depth or thickness of 5 feet. Air, gases, and sound can pass through this opening, but liquids and solids can't. The opening is imperceptible and can't be seen through. After 8 hours, the surface reconstitutes itself.",
+    "url": "https://dnd2024.wikidot.com/magic-item:portable-window",
+    "category": "other",
+    "cost": null,
+    "weight": null,
+    "magic": {
+      "rarity": "common",
+      "type": "wondrous item",
+      "subtype": null,
+      "attunement": false,
+      "attunementBy": null,
+      "raw": "Wondrous Item, common"
+    }
   },
   {
     "id": "portal-compass",
@@ -21467,6 +21507,26 @@
     }
   },
   {
+    "id": "salting-stick",
+    "type": "item",
+    "name": "Salting Stick",
+    "edition": "2024",
+    "source": "D&D Beyond Drops - December 2026",
+    "description": "While holding this sturdy walking stick, you gain the following benefits.\n\n**Spellcasting Focus.** You can use the stick as a Druidic Focus for your spells.\n\n**Thirst Quencher.** You need to drink only one-eighth of a gallon of water per day to avoid gaining Exhaustion levels from dehydration.\n\n**Wounding Salt.** This sturdy walking stick has 6 charges. While holding the stick, you can take a Magic action and expend 1 charge to spray magical salt in a 15-foot Cone. Each creature in the Cone makes a DC 15 Dexterity saving throw, taking 4d8 Acid damage on a failed save or half as much damage on a successful one.\n\nThe stick regains 1d6 + 1 expended charges daily at dawn. If you expend the last charge, roll 1d20. On a 1, the stick crumbles into a pile of salt and is destroyed.",
+    "url": "https://dnd2024.wikidot.com/magic-item:salting-stick",
+    "category": "other",
+    "cost": null,
+    "weight": null,
+    "magic": {
+      "rarity": "rare",
+      "type": "staff",
+      "subtype": null,
+      "attunement": true,
+      "attunementBy": "a Druid or Ranger",
+      "raw": "Staff, rare (requires attunement by a Druid or Ranger)"
+    }
+  },
+  {
     "id": "salubrious-armor",
     "type": "item",
     "name": "Salubrious Armor",
@@ -22737,7 +22797,7 @@
     "type": "item",
     "name": "Silencing Satchel",
     "edition": "2024",
-    "source": "DND Beyond Drops - August 2026",
+    "source": "D&D Beyond Drops - August 2026",
     "description": "This magic satchel has 3 charges and regains 1d3 expended charges daily at dawn. As a Magic action, you can expend 1 charge and tighten the satchel's drawstring to inflict a silencing hex on a creature you can see within 60 feet of yourself. The target must succeed on a DC 15 Charisma saving throw or be cursed for 1 minute. While the target is cursed, its mouth is sealed shut. The target can't cast any spell with a Verbal component, consume potions, or take in food or drink. The target makes a DC 15 Charisma save at the end of each of its turns, ending the curse early on a success.",
     "url": "https://dnd2024.wikidot.com/magic-item:silencing-satchel",
     "category": "other",
@@ -23131,10 +23191,10 @@
     "magic": {
       "rarity": "common",
       "type": "armor",
-      "subtype": "Any Heavy, Medium, or Light",
+      "subtype": "Any Light, Medium, or Heavy",
       "attunement": false,
       "attunementBy": null,
-      "raw": "Armor (Any Heavy, Medium, or Light), Common"
+      "raw": "Armor (Any Light, Medium, or Heavy), Common"
     },
     "replaced": [
       "https://dnd5e.wikidot.com/wondrous-items:smoldering-armor"
@@ -24741,7 +24801,7 @@
     "type": "item",
     "name": "Stormwalker's Cloak",
     "edition": "2024",
-    "source": "DND Beyond Drops - July 2026",
+    "source": "D&D Beyond Drops - July 2026",
     "description": "While wearing this cloak, you gain the following benefits.\n\n**Shocking Feedback.** The cloak has 3 charges and regains all expended charges daily at dawn. You can expend 1 charge to cast Hellish Rebuke from the cloak (DC 13), and the spell deals your choice of Lightning or Thunder damage instead of the usual Fire damage.\n\n**Storm Resistance.** You have Resistance to Lightning and Thunder damage.",
     "url": "https://dnd2024.wikidot.com/magic-item:stormwalker-s-cloak",
     "category": "other",
@@ -25197,7 +25257,7 @@
     "type": "item",
     "name": "Sync Ring",
     "edition": "2024",
-    "source": "DND Beyond Drops - August 2026",
+    "source": "D&D Beyond Drops - August 2026",
     "description": "When you attune to this ring, choose a blank book you are touching. Thereafter, whenever you write something using the hand that wears the ring, a copy of your writing magically appears in the chosen book. Magical writing, such as a spell copied from a Spell Scroll or a glyph inscribed for the Glyph of Warding spell, is transcribed literally but is nonmagical.\n\nIf no blank pages are left in the book or the book is on a different plane of existence than you for more than 24 hours, your Attunement to the ring ends.",
     "url": "https://dnd2024.wikidot.com/magic-item:sync-ring",
     "category": "other",
@@ -26348,7 +26408,7 @@
     "type": "item",
     "name": "Unraveling Cloak",
     "edition": "2024",
-    "source": "DND Beyond Drops - August 2026",
+    "source": "D&D Beyond Drops - August 2026",
     "description": "When you take a Magic action to remove the button from the hood of this cloak, the cloak's fabric unravels behind you wherever you go, leaving a continuous thread. Other creatures can see the thread only if they take the Search action to look for it and succeed on a DC 15 Wisdom (Perception) check.\n\nThe cloak ceases to unravel after 100 miles or if you take a Magic action to rebutton the cloak. If you teleport while the cloak is unraveling, any unraveled thread is immediately destroyed.",
     "url": "https://dnd2024.wikidot.com/magic-item:unraveling-cloak",
     "category": "other",
@@ -26873,7 +26933,7 @@
     "type": "item",
     "name": "Wand of Misdirection",
     "edition": "2024",
-    "source": "DND Beyond Drops - August 2026",
+    "source": "D&D Beyond Drops - August 2026",
     "description": "This wand has 4 charges and regains 1d4 expended charges daily at dawn. While holding the wand, you can expend 1 charge to cast Mislead from it.",
     "url": "https://dnd2024.wikidot.com/magic-item:wand-of-misdirection",
     "category": "other",

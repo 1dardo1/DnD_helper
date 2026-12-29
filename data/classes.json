@@ -4095,7 +4095,7 @@
       {
         "name": "Druid Subclass",
         "level": 3,
-        "description": "You gain a Druid subclass of your choice. The Circle of the Land, Circle of the Moon, Circle of the Sea, and Circle of the Stars subclasses are detailed after this class's description. A subclass is a specialization that grants you features at certain Druid levels. For the rest of your career, you gain each of your subclass's features that are of your Druid level or lower.\n\n##### Druid Subclasses\n\n| Name |\n|---|\n| Circle of the Land |\n| Circle of the Moon |\n| Circle of the Sea |\n| Circle of the Stars |"
+        "description": "You gain a Druid subclass of your choice. The Circle of the Land, Circle of the Moon, Circle of the Sea, and Circle of the Stars subclasses are detailed after this class's description. A subclass is a specialization that grants you features at certain Druid levels. For the rest of your career, you gain each of your subclass's features that are of your Druid level or lower.\n\n##### Druid Subclasses\n\n| Name |\n|---|\n| Circle of the Land |\n| Circle of the Moon |\n| Circle of the Sea |\n| Circle of the Stars |\n| Circle of Vermin |"
       },
       {
         "name": "Ability Score Improvement",
@@ -6786,7 +6786,7 @@
       {
         "name": "Expertise",
         "level": 1,
-        "description": "You gain Expertise in two of your skill proficiencies of your choice. Sleight of Hand and Stealth are recommended if you have proficiency in them.\n\nAt Rogue Level 6, you gain Expertise in two more of your skill proficiencies of your Choice."
+        "description": "You gain Expertise in two of your skill proficiencies of your choice. Sleight of Hand and Stealth are recommended if you have proficiency in them.\n\nAt Rogue Level 6, you gain Expertise in two more of your skill proficiencies of your choice."
       },
       {
         "name": "Sneak Attack",
