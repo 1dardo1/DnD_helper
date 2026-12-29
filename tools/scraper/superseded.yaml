@@ -41,12 +41,6 @@ subclass:
     Gloom Stalker:
       replaces: [Deep Stalker]
       why: Borrador (UA 10); emboscada en el primer turno, visión en la oscuridad, Iron Mind, Stalker's Flurry y esquiva.
-  rogue:
-    Phantom:
-      replaces: [Revived]
-      why: >-
-        Borrador (UA 64) rehecho como Phantom; competencia prestada por los muertos, daño necrótico ligado al
-        ataque furtivo, Speak with Dead y paso fantasmal.
   sorcerer:
     Aberrant Sorcery:
       replaces: [Psionic Soul]
@@ -85,6 +79,8 @@ subclass:
 # - paladin: Oath of Treachery / Oathbreaker: el paladín caído, con engaño e ilusiones o con muertos vivientes.
 # - ranger: Primeval Guardian / Hollow Warden: transformarse con poder antiguo de la naturaleza; uno es un
 #   árbol enorme que aguanta y el otro un horror que asusta.
+# - rogue: Revived / Phantom: el usuario decidió que se queden las dos. Rasgos parecidos, pero uno ha muerto y
+#   vuelto (no respira ni duerme, rayo necrótico en vez del ataque furtivo) y el otro trata con espíritus.
 # - sorcerer: Favored Soul / Divine Soul: primer borrador, pero lucha con armadura media y Extra Attack.
 # - warlock: The Undying / Undead Patron: el mismo tipo de patrón (un liche), sin ningún rasgo en común.
 # - wizard: Lore Mastery / Order of Scribes / School of Invention: comparten cambiar el tipo de daño; Lore

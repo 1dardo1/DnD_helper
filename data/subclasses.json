@@ -9182,8 +9182,7 @@
       }
     ],
     "spells": null,
-    "spellcasting": null,
-    "supersededBy": "rogue/phantom"
+    "spellcasting": null
   },
   {
     "id": "rogue/scion-of-the-three",
