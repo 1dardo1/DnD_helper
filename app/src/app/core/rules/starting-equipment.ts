@@ -1,6 +1,7 @@
 import { Character, Coins, InventoryEntry } from '../models/character';
 import { Item } from '../models/compendium';
 import { toggleEquip } from '../characters/inventory';
+import { packParts } from '../characters/packs';
 import { GearChoice, armorSlot, bonusOptions } from '../characters/magic-base';
 
 /**
@@ -263,12 +264,25 @@ export function applyStartingEquipment(
   const inventory: InventoryEntry[] = ch.inventory.filter((e) => e.source !== 'start');
   // the weapon each bought upgrade goes on, until the whole inventory is there
   const hosts = new Map<string, HostRef>();
+  // packs saved in the starting inventory before they were opened on adding: they stay as packs
+  const closed = new Map(
+    ch.inventory.filter((e) => e.source === 'start').map((e) => [e.itemId, e.qty]),
+  );
   const add = (
     itemId: string | null,
     name: string,
     qty: number,
     gear: Pick<BoughtItem, 'baseId' | 'bonus' | 'host'> = {},
   ) => {
+    // a pack puts what it holds in the inventory (core/characters/packs.ts)
+    const parts = itemId ? packParts(items.get(itemId), index) : null;
+    if (parts) {
+      const kept = Math.min(qty, closed.get(itemId) ?? 0);
+      closed.set(itemId, (closed.get(itemId) ?? 0) - kept);
+      for (const p of qty > kept ? parts : []) add(p.itemId, p.name, p.qty * (qty - kept));
+      if (!kept) return;
+      qty = kept;
+    }
     const same = inventory.find(
       (e) =>
         e.source === 'start' &&

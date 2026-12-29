@@ -29,6 +29,13 @@ import {
   gearKind,
   gearOf,
 } from '../../core/characters/magic-base';
+import {
+  addPack,
+  packLineNotes,
+  packParts,
+  packSummary,
+  unpackEntry,
+} from '../../core/characters/packs';
 import { CompendiumService } from '../../core/compendium/compendium.service';
 import { DataNamePipe, DataTextService } from '../../core/i18n/data-text.service';
 import { PhrasePipe, TermPipe, term } from '../../core/i18n/glossary';
@@ -42,6 +49,7 @@ import { Item, Spell } from '../../core/models/compendium';
 import { attacksFor, proficientWith } from '../../core/rules/attacks';
 import { cantripAttacks, knownCantrips } from '../../core/rules/cantrip-attacks';
 import { RulesDataService } from '../../core/rules/rules-data.service';
+import { itemIndex } from '../../core/rules/starting-equipment';
 import { Sheet } from '../../core/rules/sheet';
 import {
   addSpellItem,
@@ -57,11 +65,20 @@ import { displayOrder, groupEntries, moveGroup } from '../../core/characters/inv
 import { SpellItemPicker } from '../../shared/spell-item-picker';
 import { defaultOrder } from '../../shared/picker/entry-order';
 import { normalise, rankName } from '../compendium/compendium-search';
+import { UnpackPack } from './unpack-pack';
 
 /** Attacks with the carried weapons, and the inventory (add, equip, remove). */
 @Component({
   selector: 'app-equipment-panel',
-  imports: [RouterLink, TranslatePipe, TermPipe, PhrasePipe, DataNamePipe, SpellItemPicker],
+  imports: [
+    RouterLink,
+    TranslatePipe,
+    TermPipe,
+    PhrasePipe,
+    DataNamePipe,
+    SpellItemPicker,
+    UnpackPack,
+  ],
   templateUrl: './equipment-panel.html',
   styleUrl: './equipment-panel.scss',
 })
@@ -86,6 +103,7 @@ export class EquipmentPanel {
       return {
         all,
         byId: new Map(all.map((i) => [i.id, i])),
+        byName: itemIndex(all),
         spells: new Map(spells.map((s) => [s.id, s])),
       };
     },
@@ -137,6 +155,7 @@ export class EquipmentPanel {
         upgrade: spec && state ? { spec, state, hosts, hostBonus } : null,
         armor: gear && gear.kind === 'armor' && magic ? armorStats(gear) : null,
         held: this.held(e),
+        pack: item && this.packText(item, e.qty),
       };
     });
   });
@@ -294,9 +313,36 @@ export class EquipmentPanel {
   /** The upgrade whose weapon is being changed (its selector is shown). */
   protected readonly changingHost = signal<string | null>(null);
 
+  /** What `times` packs of this item hold, as a line of text (null: not a pack). */
+  protected packText(item: Item, times = 1): string | null {
+    const v = this.items.value();
+    const parts = v ? packParts(item, v.byName) : null;
+    return parts && packSummary(parts, (n) => this.dataText.shortName(n), times);
+  }
+
+  protected readonly packNotes = packLineNotes;
+
+  protected unpack(e: InventoryEntry, item: Item): void {
+    const v = this.items.value();
+    if (!v) return;
+    const name = this.dataText.shortName(item.name);
+    const before = this.character().inventory;
+    this.changed.emit(unpackEntry(this.character(), e.id, v.byId, v.byName));
+    this.offerUndo(name, before, this.packText(item, e.qty)!, 'sheetx.pack.unpacked');
+  }
+
   protected add(item: Item | null): void {
     const v = this.items.value();
     if (!v) return;
+    const pack = item ? packParts(item, v.byName) : null;
+    if (item && pack) {
+      const name = this.dataText.shortName(item.name);
+      const before = this.character().inventory;
+      this.changed.emit(addPack(this.character(), pack, v.byId));
+      this.offerUndo(name, before, this.packText(item)!, 'sheetx.pack.added');
+      this.query.set('');
+      return;
+    }
     if (item && spellBinding(item)) {
       this.choosing.set(item);
       return;
@@ -373,8 +419,14 @@ export class EquipmentPanel {
     if (map) this.changed.emit(toggleEquip(this.character(), e.id, map));
   }
 
-  /** The last entry removed, to put it back ("Undo") for a few seconds. */
-  protected readonly removed = signal<{ name: string; inventory: InventoryEntry[] } | null>(null);
+  /** The last entry removed (or pack added or unpacked), to take it back for a few seconds. */
+  protected readonly removed = signal<{
+    name: string;
+    inventory: InventoryEntry[];
+    /** Packs: the notice and what came in. */
+    key?: 'sheetx.pack.added' | 'sheetx.pack.unpacked';
+    items?: string;
+  } | null>(null);
   private removedTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor() {
@@ -405,9 +457,19 @@ export class EquipmentPanel {
     const name = item ? this.dataText.shortName(item.name) : e.name || e.itemId || '';
     const before = this.character().inventory;
     this.changed.emit(removeEntry(this.character(), e.id, map));
+    this.offerUndo(name, before);
+  }
+
+  private offerUndo(
+    name: string,
+    inventory: InventoryEntry[],
+    items?: string,
+    key?: 'sheetx.pack.added' | 'sheetx.pack.unpacked',
+  ): void {
     this.clearRemoved();
-    this.removed.set({ name, inventory: before });
-    this.removedTimer = setTimeout(() => this.removed.set(null), 8000);
+    this.removed.set({ name, inventory, items, key });
+    // a list of contents takes longer to read
+    this.removedTimer = setTimeout(() => this.removed.set(null), key ? 15000 : 8000);
   }
 
   protected undoRemove(): void {

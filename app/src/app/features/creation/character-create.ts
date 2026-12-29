@@ -19,6 +19,7 @@ import { CharacterStore } from '../../core/characters/character-store.service';
 import { Host, enhancementHosts } from '../../core/characters/enhancement';
 import { BonusOption, enhancementOf, gearChoices } from '../../core/characters/magic-base';
 import { SyncService } from '../../core/characters/sync.service';
+import { packParts, packSummary } from '../../core/characters/packs';
 import { CompendiumService } from '../../core/compendium/compendium.service';
 import {
   Note,
@@ -589,8 +590,22 @@ export class CharacterCreate implements LeaveCheck {
     const out = new Map<string, number>();
     for (const e of this.draft().inventory)
       if (e.itemId) out.set(e.itemId, (out.get(e.itemId) ?? 0) + e.qty);
+    // a bought pack is in the inventory as its contents: it still counts as had
+    for (const b of this.startChoice().bought)
+      if (!out.has(b.itemId) && this.packText(b.itemId)) out.set(b.itemId, b.qty);
     return out;
   });
+  /** What a pack holds, as a line of text (null: not a pack). */
+  protected packText(itemId: string | null): string | null {
+    const parts = packParts(this.items.get(itemId ?? ''), this.itemIdx());
+    return parts && packSummary(parts, (n) => this.dataText.shortName(n));
+  }
+  /** The last pack bought in the shop: the notice of what it put in the inventory. */
+  protected readonly boughtPack = signal<string | null>(null);
+  /** Is this pack of a chosen package opened in the inventory (not one saved as a pack)? */
+  protected opened(itemId: string | null): boolean {
+    return !this.draft().inventory.some((e) => e.source === 'start' && e.itemId === itemId);
+  }
   protected readonly ownedIds = computed(() => [...this.owned().keys()]);
   /** Gold-only option of the class and of the background, if they have one. */
   protected readonly goldPackages = computed(() => ({
@@ -1899,10 +1914,12 @@ export class CharacterCreate implements LeaveCheck {
     if (i >= 0) bought[i] = { ...bought[i], qty: bought[i].qty + 1 };
     else bought.push({ itemId, qty: 1, ...gear });
     this.applyStart({ ...this.startChoice(), bought });
+    this.boughtPack.set(this.packText(itemId) ? itemId : null);
   }
 
   /** Gives one back. */
   protected unbuy(line: BoughtItem): void {
+    this.boughtPack.set(null);
     const bought = this.startChoice()
       .bought.map((b) => (sameBought(b, line.itemId, line) ? { ...b, qty: b.qty - 1 } : b))
       .filter((b) => b.qty > 0);

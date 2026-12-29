@@ -803,6 +803,11 @@
                                     } @else {
                                       {{ l.text | dataText }}
                                     }
+                                    @if (packText(l.itemId); as pack) {
+                                      <small>
+                                        {{ 'create.equip.pack.includes' | t: { items: pack } }}
+                                      </small>
+                                    }
                                   </span>
                                 }
                               </span>
@@ -814,6 +819,22 @@
                         </li>
                       }
                     </ul>
+                    @for (p of list; track p.letter) {
+                      @if (sc[kind] === p.letter) {
+                        @for (l of p.lines; track $index) {
+                          @if (packText(l.itemId); as pack) {
+                            @if (opened(l.itemId)) {
+                              <p class="hint" role="status" data-testid="pack-added">
+                                {{
+                                  'create.equip.pack.added'
+                                    | t: { name: (l.name | dataName: true), items: pack }
+                                }}
+                              </p>
+                            }
+                          }
+                        }
+                      }
+                    }
                   } @else {
                     <p class="book-text">
                       {{
@@ -860,6 +881,14 @@
                 </button>
               }
             </section>
+            @if (boughtPack(); as id) {
+              <p class="hint" role="status" data-testid="pack-added">
+                {{
+                  'create.equip.pack.added'
+                    | t: { name: (itemMap().get(id)!.name | dataName: true), items: packText(id)! }
+                }}
+              </p>
+            }
             @if (bought().length) {
               <ul class="basket" [attr.aria-label]="'create.equip.bought' | t">
                 @for (
@@ -989,6 +1018,9 @@
                     @let price = shopPrice(item) ?? 0;
                     <span class="shop-card">
                       <app-entry-card [entry]="item" />
+                      @if (packText(item.id); as pack) {
+                        <small>{{ 'create.equip.pack.includes' | t: { items: pack } }}</small>
+                      }
                       @if (owned().get(item.id); as n) {
                         <span class="owned">{{ 'create.equip.owned' | t: { n } }}</span>
                       }
