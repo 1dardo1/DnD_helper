@@ -12,6 +12,7 @@ import {
   Spellcasting,
   Subclass,
 } from '../models/compendium';
+import { missingOwnItems } from '../characters/inventory';
 import { wornGear } from '../characters/magic-base';
 import { isCustomId } from '../homebrew/custom-background';
 import {
@@ -423,6 +424,8 @@ export function computeSheet(ch: Character, data: RulesData): Sheet {
   // -- armor class and speed -------------------------------------------------------------
   // magic armor (Armor +1, Armor of Resistance...) is worn as the base armor the player chose
   const worn = wornGear(ch, data.items);
+  for (const name of missingOwnItems(ch.inventory, data.items))
+    warnings.push({ key: 'sheet.warn.customItemMissing', params: { name } });
   const armor = worn.armor;
   const shield = worn.shield;
   if (worn.unresolved)

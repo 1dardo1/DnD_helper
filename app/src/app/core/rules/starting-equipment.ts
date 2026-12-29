@@ -82,7 +82,7 @@ export function shopCatalog(items: Iterable<Item>): Item[] {
     norm(i.name)
       .replace(/\s*\([^)]*\)\s*$/, '')
       .replace(/,\s*or\s+/g, ', ');
-  const newer = new Set(all.filter((i) => i.edition === '2024').map(base));
+  const newer = new Set(all.filter((i) => i.edition === '2024' && !i.custom).map(base));
   return all
     .filter((i) => i.edition === '2024' || !newer.has(base(i)))
     .sort((a, b) => a.name.localeCompare(b.name));
@@ -102,6 +102,8 @@ export function itemIndex(items: Iterable<Item>): Map<string, Item> {
   const rank = (i: Item) => (i.magic ? 2 : 0) + (i.edition === '2024' ? 0 : 1);
   const out = new Map<string, Item>();
   for (const i of items) {
+    // the user's own items never stand for the ones the books' texts name
+    if (i.custom) continue;
     // "Lantern, Hooded" is also found as "Hooded Lantern"
     const n = norm(i.name);
     const flipped = /^([^,]+), ([^,]+)$/.exec(n);

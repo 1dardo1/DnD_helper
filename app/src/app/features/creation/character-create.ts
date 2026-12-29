@@ -484,7 +484,7 @@ export class CharacterCreate implements LeaveCheck {
   /** Simple and martial weapons (not magic ones), for "a weapon of your choice". */
   private readonly weaponItems = computed(() =>
     [...this.items.values()]
-      .filter((i) => !!i.weapon?.kind && !i.magic)
+      .filter((i) => !!i.weapon?.kind && !i.magic && !i.custom)
       .sort((a, b) => a.name.localeCompare(b.name)),
   );
   protected readonly weaponNames = computed(() => this.weaponItems().map((i) => i.name));
@@ -526,7 +526,9 @@ export class CharacterCreate implements LeaveCheck {
     const sheet = this.sheet();
     if (!sheet) return [];
     return [...this.items.values()]
-      .filter((i) => i.weapon?.mastery && proficientWith(sheet.proficiencies.weapons, i))
+      .filter(
+        (i) => i.weapon?.mastery && !i.countsAs && proficientWith(sheet.proficiencies.weapons, i),
+      )
       .sort((a, b) => a.name.localeCompare(b.name));
   });
   protected readonly expertiseTotal = computed(() =>

@@ -1,5 +1,6 @@
 import { toJsonText } from '../data/data-source';
 import { CustomBackground, normalizeCustomBackground } from '../homebrew/custom-background';
+import { CustomItem, normalizeCustomItem } from '../homebrew/custom-item';
 import { Character, normalizeCharacter } from '../models/character';
 
 /**
@@ -8,7 +9,8 @@ import { Character, normalizeCharacter } from '../models/character';
  *
  *  - One character: the character JSON exactly as in the repo (characters/<id>.json).
  *  - All of them: { app: 'dnd-helper', kind: 'backup', version: 1, exportedAt, characters: [...],
- *    backgrounds: [...] } (the user's own backgrounds; files from before them lack the field).
+ *    backgrounds: [...], items: [...] } (the user's own backgrounds and items; files from before
+ *    them lack those fields).
  */
 export const BACKUP_APP = 'dnd-helper';
 export const BACKUP_VERSION = 1;
@@ -21,12 +23,15 @@ export interface BackupFile {
   characters: Character[];
   /** The user's own backgrounds (absent in files made before they existed). */
   backgrounds: CustomBackground[];
+  /** The user's own items (absent in files made before they existed). */
+  items: CustomItem[];
 }
 
 export function backupOf(
   characters: Character[],
   now = new Date(),
   backgrounds: CustomBackground[] = [],
+  items: CustomItem[] = [],
 ): BackupFile {
   return {
     app: BACKUP_APP,
@@ -35,6 +40,7 @@ export function backupOf(
     exportedAt: now.toISOString(),
     characters,
     backgrounds,
+    items,
   };
 }
 
@@ -98,6 +104,8 @@ export interface ParsedFile {
   characters: Character[];
   /** Valid custom backgrounds found in the file (backups only). */
   backgrounds: CustomBackground[];
+  /** Valid own items found in the file (backups only). */
+  items: CustomItem[];
   /** Entries that aren't characters (or have an unsafe id). */
   invalid: number;
   /** The file isn't JSON, or isn't a character, a backup or a list of characters. */
@@ -110,26 +118,32 @@ export function parseImportText(text: string): ParsedFile {
   try {
     raw = JSON.parse(text.replace(/^﻿/, ''));
   } catch {
-    return { characters: [], backgrounds: [], invalid: 0, error: 'not-json' };
+    return { characters: [], backgrounds: [], items: [], invalid: 0, error: 'not-json' };
   }
   if (Array.isArray(raw)) return parseEntries(raw);
   if (raw && typeof raw === 'object') {
     const o = raw as Record<string, unknown>;
     if (o['kind'] === 'backup' && Array.isArray(o['characters'])) {
       if (typeof o['version'] === 'number' && o['version'] > BACKUP_VERSION) {
-        return { characters: [], backgrounds: [], invalid: 0, error: 'newer-version' };
+        return { characters: [], backgrounds: [], items: [], invalid: 0, error: 'newer-version' };
       }
       const parsed = parseEntries(o['characters']);
-      const raw = Array.isArray(o['backgrounds']) ? o['backgrounds'] : [];
-      const backgrounds = raw
-        .map((b) => normalizeCustomBackground(b))
-        .filter((b): b is CustomBackground => !!b);
-      return { ...parsed, backgrounds, invalid: parsed.invalid + raw.length - backgrounds.length };
+      const [backgrounds, badBackgrounds] = readAll(o['backgrounds'], normalizeCustomBackground);
+      const [items, badItems] = readAll(o['items'], normalizeCustomItem);
+      const invalid = parsed.invalid + badBackgrounds + badItems;
+      return { ...parsed, backgrounds, items, invalid };
     }
     const c = validCharacter(raw);
-    if (c) return { characters: [c], backgrounds: [], invalid: 0 };
+    if (c) return { characters: [c], backgrounds: [], items: [], invalid: 0 };
   }
-  return { characters: [], backgrounds: [], invalid: 0, error: 'unknown-format' };
+  return { characters: [], backgrounds: [], items: [], invalid: 0, error: 'unknown-format' };
+}
+
+/** The valid entries of a list of own content, and how many weren't. */
+function readAll<T>(raw: unknown, normalize: (x: unknown) => T | null): [T[], number] {
+  const list = Array.isArray(raw) ? raw : [];
+  const valid = list.map((x) => normalize(x)).filter((x): x is T => !!x);
+  return [valid, list.length - valid.length];
 }
 
 function parseEntries(entries: unknown[]): ParsedFile {
@@ -140,7 +154,7 @@ function parseEntries(entries: unknown[]): ParsedFile {
     if (c) characters.push(c);
     else invalid++;
   }
-  return { characters, backgrounds: [], invalid };
+  return { characters, backgrounds: [], items: [], invalid };
 }
 
 function validCharacter(raw: unknown): Character | null {

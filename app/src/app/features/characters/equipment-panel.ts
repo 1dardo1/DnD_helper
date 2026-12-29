@@ -185,7 +185,7 @@ export class EquipmentPanel {
     if (!byId) return [];
     const weapons = this.sheet().proficiencies.weapons;
     return [...byId.values()]
-      .filter((i) => i.weapon?.mastery && proficientWith(weapons, i))
+      .filter((i) => i.weapon?.mastery && !i.countsAs && proficientWith(weapons, i))
       .sort((a, b) => a.name.localeCompare(b.name));
   });
   /** Weapon ids being edited (null = the editor is closed). */

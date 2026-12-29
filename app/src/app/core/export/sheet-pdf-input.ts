@@ -1,13 +1,13 @@
 import { POOL_COST_KEY } from '../rules/feat-effects';
 import { knownPlans } from '../artificer/plans';
-import { enhancementsByHost } from '../characters/enhancement';
 import { gearOf } from '../characters/magic-base';
+import { weaponEntriesOf } from '../characters/weapons';
 import { spellCasters, spellsByClassOf, spellsOf } from '../creation/spell-choices';
 import { TermDomain } from '../i18n/glossary';
 import { TranslationKey } from '../i18n/i18n.service';
-import { Character } from '../models/character';
+import { Character, InventoryEntry } from '../models/character';
 import { Ability, Entry, EntryType, Spell } from '../models/compendium';
-import { WeaponEntry, attacksFor } from '../rules/attacks';
+import { attacksFor } from '../rules/attacks';
 import { RulesData } from '../rules/engine';
 import { Sheet } from '../rules/sheet';
 import { ABILITIES } from '../rules/tables';
@@ -115,6 +115,7 @@ export function buildSheetPdfInput(src: PdfSource): SheetPdfInput {
     languages: join(s.languages.map((l) => src.term('language', l))),
     ...spellsOf_(src),
     equipment: equipmentOf(src),
+    attuned: src.character.inventory.filter((e) => e.attuned).map((e) => entryName(src, e)),
     coins: { cp: 0, sp: 0, ep: 0, gp: 0, pp: 0, ...ch.money },
     notes: ch.notes ?? '',
   };
@@ -122,29 +123,7 @@ export function buildSheetPdfInput(src: PdfSource): SheetPdfInput {
 
 function attacksOf(src: PdfSource): SheetPdfInput['attacks'] {
   const { character: ch, sheet: s, t, shortName } = src;
-  const byId = src.rules.items;
-  const byHost = enhancementsByHost(ch.inventory, byId);
-  const weapons: WeaponEntry[] = [];
-  for (const e of ch.inventory) {
-    const item = e.itemId ? byId.get(e.itemId) : undefined;
-    const gear = gearOf(e, item, byId);
-    if (gear?.kind !== 'weapon' || !gear.base?.weapon) continue;
-    // ammunition (Arrows, Bolts...) is listed as a weapon without damage: it is no attack
-    if (!gear.base.weapon.damage.length && !gear.base.weapon.properties.length) continue;
-    weapons.push({
-      id: e.id,
-      equipped: e.equipped,
-      item: gear.base,
-      magic: item?.magic ? { item, bonus: gear.bonus } : undefined,
-      upgrades: (byHost.get(e.id) ?? []).map((u) => ({
-        item: u.item,
-        bonus: u.spec.bonus,
-        rangedOnly: u.spec.rangedOnly,
-        ignoresLoading: u.spec.ignoresLoading,
-        freeAmmo: u.spec.freeAmmo,
-      })),
-    });
-  }
+  const weapons = weaponEntriesOf(ch.inventory, src.rules.items);
   return attacksFor(s, weapons).map((a) => {
     const notes = [
       `${t(`abbr.${a.ability}` as TranslationKey)}`,
@@ -342,6 +321,13 @@ function spellsOf_(src: PdfSource): Pick<SheetPdfInput, 'spellcasting' | 'spells
   return { spellcasting, spells };
 }
 
+/** An inventory entry's own name, without its base, bonus or quantity. */
+function entryName(src: PdfSource, e: InventoryEntry): string {
+  if (e.source === 'replicate' && e.name) return e.name;
+  const item = e.itemId ? src.rules.items.get(e.itemId) : undefined;
+  return item ? src.shortName(item.name) : e.name || (e.itemId ?? '');
+}
+
 function equipmentOf(src: PdfSource): string[] {
   const { character: ch, t } = src;
   const byId = src.rules.items;
@@ -349,13 +335,8 @@ function equipmentOf(src: PdfSource): string[] {
   return ch.inventory.map((e) => {
     const item = e.itemId ? byId.get(e.itemId) : undefined;
     const gear = gearOf(e, item, byId);
-    let name =
-      e.source === 'replicate' && e.name
-        ? e.name
-        : item
-          ? src.shortName(item.name)
-          : e.name || (e.itemId ?? '');
-    if (item && gear?.base && gear.base.id !== item.id)
+    let name = entryName(src, e);
+    if (item && !item.custom && gear?.base && gear.base.id !== item.id)
       name += ` (${src.shortName(gear.base.name)})`;
     if (gear?.bonus) name += ` +${gear.bonus}`;
     if (e.qty > 1) name += ` ×${e.qty}`;

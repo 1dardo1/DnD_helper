@@ -129,7 +129,8 @@ export function plansTaken(
 /** Whether an item can be learned through a "kind of item" plan: not a Potion, Scroll or cursed. */
 export function isPickable(item: Item, pick: NonNullable<ClassOption['itemPick']>): boolean {
   const m = item.magic;
-  if (!m || m.rarity !== pick.rarity) return false;
+  // the plans are for the books' items, not the user's own
+  if (!m || item.custom || m.rarity !== pick.rarity) return false;
   if (pick.wondrous ? m.type !== 'wondrous item' : m.type === 'potion' || m.type === 'scroll')
     return false;
   return !/\bcurse[ds]?\b/i.test(`${item.description} ${m.subtype ?? ''}`);

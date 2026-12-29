@@ -1,3 +1,4 @@
+import { isCustomId } from '../homebrew/custom-background';
 import { Character, InventoryEntry } from '../models/character';
 import { Item } from '../models/compendium';
 import { GearChoice, armorSlot, gearKind } from './magic-base';
@@ -40,7 +41,8 @@ export function addItem(
         {
           id: uniqueId(ch.inventory, item?.id ?? slug(name)),
           itemId: item?.id ?? null,
-          name: item ? '' : name.trim(),
+          // the user's own items keep their name, in case the item is deleted or not here yet
+          name: item ? (item.custom ? item.name : '') : name.trim(),
           qty: 1,
           equipped: false,
           ...(item && gear.baseId ? { baseId: gear.baseId } : {}),
@@ -49,6 +51,30 @@ export function addItem(
         },
       ];
   return { ...ch, inventory };
+}
+
+/**
+ * Names of the user's own items the character carries that aren't here: deleted, or not synced to
+ * this device yet. Their entry stays, with the name it was added with.
+ */
+export function missingOwnItems(
+  inventory: readonly InventoryEntry[],
+  items: Map<string, Item>,
+): string[] {
+  const lost = inventory.filter((e) => !!e.itemId && isCustomId(e.itemId) && !items.has(e.itemId));
+  return [...new Set(lost.map((e) => e.name || e.itemId!))];
+}
+
+/** Marks a magic item as attuned, or not. */
+export function setAttuned(ch: Character, id: string, on: boolean): Character {
+  return {
+    ...ch,
+    inventory: ch.inventory.map((e) => {
+      if (e.id !== id) return e;
+      const { attuned: _old, ...rest } = e;
+      return on ? { ...rest, attuned: true } : rest;
+    }),
+  };
 }
 
 /** Changes the base, the bonus and/or the host weapon of a magic weapon, armor or upgrade (undefined: leave as is). */
@@ -99,10 +125,12 @@ export function toggleEquip(ch: Character, id: string, items: Map<string, Item>)
     if (e.id === id) return { ...e, equipped: on };
     // putting on an armor (or a shield) takes off the one worn before
     const other = e.itemId ? items.get(e.itemId) : undefined;
+    // an armor of the user's own that isn't here (deleted, not synced yet) is still the one worn
+    const lost = !other && !!e.itemId && e.itemId === ch.equipped.armorId;
     if (
       on &&
       e.equipped &&
-      ((isArmor(item) && isArmor(other)) || (isShield(item) && isShield(other)))
+      ((isArmor(item) && (isArmor(other) || lost)) || (isShield(item) && isShield(other)))
     )
       return { ...e, equipped: false };
     return e;
@@ -110,6 +138,16 @@ export function toggleEquip(ch: Character, id: string, items: Map<string, Item>)
   const equipped = { ...ch.equipped };
   if (isArmor(item)) equipped.armorId = on ? item!.id : null;
   if (isShield(item)) equipped.shield = on;
+  // putting away one of the user's own that isn't here: what it was is only known by what's worn
+  if (!item && !on) {
+    if (entry.itemId === equipped.armorId) equipped.armorId = null;
+    else {
+      // the shield worn is another one, here or not
+      const shield = (e: InventoryEntry) =>
+        !!e.itemId && (isShield(items.get(e.itemId)) || !items.has(e.itemId));
+      if (!inventory.some((e) => e.equipped && shield(e))) equipped.shield = false;
+    }
+  }
   return { ...ch, inventory, equipped };
 }
 
@@ -132,7 +170,10 @@ export function wearArmor(
   const c: Character = {
     ...ch,
     inventory: ch.inventory.map((e) =>
-      isArmor(e.itemId ? items.get(e.itemId) : undefined) ? { ...e, equipped: false } : e,
+      isArmor(e.itemId ? items.get(e.itemId) : undefined) ||
+      (!!e.itemId && e.itemId === ch.equipped.armorId)
+        ? { ...e, equipped: false }
+        : e,
     ),
     equipped: { ...ch.equipped, armorId: null },
   };

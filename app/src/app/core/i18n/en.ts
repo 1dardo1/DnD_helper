@@ -1620,6 +1620,9 @@ export const en = {
   'homebrew.err.gold': 'The gold must be a whole number, 0 or more.',
   'homebrew.err.qty': 'Each quantity must be between 1 and 99.',
   'homebrew.backup.imported': 'Custom backgrounds: {count} imported, {skipped} already up to date.',
+  'homebrew.backup.items': 'Your own items: {count} imported, {skipped} already up to date.',
+  'sheet.warn.customItemMissing':
+    'Your own item “{name}” is not on this device: it was deleted, or has not been synced yet. It stays in the equipment, but its damage, AC or bonus do not count.',
   'sheet.warn.customBackgroundMissing':
     'The custom background “{id}” is not on this device yet. Sync (or import the backup that has it) to see its bonuses.',
 

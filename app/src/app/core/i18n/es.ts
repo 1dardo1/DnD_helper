@@ -1647,6 +1647,9 @@ export const es: Record<keyof typeof en, string> = {
   'homebrew.err.qty': 'Cada cantidad debe estar entre 1 y 99.',
   'homebrew.backup.imported':
     'Trasfondos propios: {count} importados, {skipped} ya estaban al día.',
+  'homebrew.backup.items': 'Objetos propios: {count} importados, {skipped} ya estaban al día.',
+  'sheet.warn.customItemMissing':
+    'El objeto propio «{name}» no está en este dispositivo: se ha borrado o aún no se ha sincronizado. Sigue en el equipo, pero su daño, su CA o su bonificador no cuentan.',
   'sheet.warn.customBackgroundMissing':
     'El trasfondo propio «{id}» aún no está en este dispositivo. Sincroniza (o importa la copia que lo tenga) para ver sus bonificaciones.',
 

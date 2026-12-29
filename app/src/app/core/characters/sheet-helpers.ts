@@ -53,6 +53,7 @@ export function warningFix(w: SheetWarning): WarningFix {
     case 'sheet.warn.customBackgroundMissing':
       return { step: 'background' };
     case 'sheet.warn.armorBase':
+    case 'sheet.warn.customItemMissing':
       return { tab: 'equipo' };
     case 'sheet.warn.weaponMastery':
       return { tab: 'resumen' };
