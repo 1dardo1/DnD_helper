@@ -61,12 +61,12 @@
   "pagesDownloaded": 3890,
   "downloadFailures": 0,
   "parseFailures": 2,
-  "translatedAt": "2026-12-29T14:09:33+00:00",
+  "translatedAt": "2026-12-29T14:15:09+00:00",
   "translation": {
     "es": {
       "texts": 20756,
       "untranslated": 0,
-      "requests": 8,
+      "requests": 0,
       "complete": true
     }
   }

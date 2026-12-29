@@ -782,7 +782,7 @@ export const DEFS: Def[] = [
   {
     cls: 'wizard',
     sub: 'wizard/abjurer',
-    feature: 'Arcane ward',
+    feature: 'Arcane Ward',
     id: 'arcaneWard',
     to: 'stats',
     anchor: /Hit Point maximum equal to twice your Wizard level plus your Intelligence modifier/,

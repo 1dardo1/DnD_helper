@@ -2440,7 +2440,7 @@
     ]
   },
   {
-    "id": "cleric/freedom-domain-ua17-10-12-2026",
+    "id": "cleric/freedom-domain-ua",
     "type": "subclass",
     "name": "Freedom Domain",
     "edition": "2024",
@@ -2480,7 +2480,7 @@
       {
         "classLevel": 3,
         "spells": [
-          "Featherfall",
+          "Feather Fall",
           "Jump",
           "Knock",
           "Misty Step"
@@ -3937,7 +3937,7 @@
     "spellcasting": null
   },
   {
-    "id": "druid/circle-of-spores-ua17-10-12-2026",
+    "id": "druid/circle-of-spores-ua",
     "type": "subclass",
     "name": "Circle of Spores",
     "edition": "2024",
@@ -12630,7 +12630,7 @@
     ]
   },
   {
-    "id": "wizard/imaskarcanist-ua17-10-12-2026",
+    "id": "wizard/imaskarcanist-ua",
     "type": "subclass",
     "name": "Imaskarcanist",
     "edition": "2024",

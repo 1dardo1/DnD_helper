@@ -464,7 +464,7 @@
   {
     "id": "flaming-fist-outcast",
     "type": "background",
-    "name": "Puño llameante paria",
+    "name": "Paria del Puño Llameante",
     "edition": "2024",
     "source": "D&D Beyond Drops - Diciembre de 2026",
     "description": "Ya sea que te uniste a las filas de Flaming Fist o solo aspiraste a lucir la heráldica roja y dorada, no eres bienvenido dentro de esa compañía mercenaria. Es posible que te hayan rechazado por desacuerdos políticos con quienes lideraron en ausencia de Ulder Ravengard o incluso con el propio gran duque; es posible que se le haya considerado incapaz de seguir órdenes. Rechazado por Flaming Fist, ahora debes encontrar un camino diferente para sobrevivir.",
@@ -552,7 +552,7 @@
   {
     "id": "guild-debtor",
     "type": "background",
-    "name": "Deudor del gremio",
+    "name": "Deudor del Gremio",
     "edition": "2024",
     "source": "D&D Beyond Drops - Diciembre de 2026",
     "description": "Le debes algo al Gremio, un sindicato criminal que dirige la Ciudad Baja de Baldur's Gate. Es posible que el Gremio te haya concedido algo valioso, como un objeto importante o la vida de un ser querido. O tal vez le pidió prestado dinero a un capo, que ahora exige su servicio o moneda, lo que usted pueda proporcionar. Hasta que no arregles las cosas con The Guild, habrás ocultado tu identidad y vivirás con el temor de ser descubierto prematuramente.",

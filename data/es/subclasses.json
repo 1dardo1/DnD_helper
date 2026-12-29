@@ -596,7 +596,7 @@
   {
     "id": "barbarian/path-of-irradiance-ua",
     "type": "subclass",
-    "name": "Camino de la irradiancia",
+    "name": "Senda de la irradiancia",
     "edition": "2024",
     "source": "UA 17 - Opciones de la Infraoscuridad 3 (12/10/2026)",
     "description": "*Libera tu luz interior como Furia Ardiente*\n\nLos bárbaros en este camino empuñan una luz mágica y tóxica conocida como Irradiancia. La irradiancia corrompe todo lo que toca y representa una amenaza existencial para los pueblos de la Infraoscuridad. Los bárbaros en el Camino de la Irradiación abrazan este poder, usándolo para quemar y cegar a sus enemigos incluso mientras corrompe desde adentro.  \nLa mayoría de los bárbaros en este camino estuvieron expuestos por primera vez a la irradiación en la Infraoscuridad. Los Deep Imaskari imbuyen a sus guerreros elegidos con Irradiancia, pero algunos de estos campeones han huido para seguir sus propias vidas. Sin embargo, la irradiación es contagiosa y se propaga de manera impredecible. Puede infectar a personas expuestas brevemente a él y manifestarse en personas que nunca han visitado la Infraoscuridad.",
@@ -605,7 +605,7 @@
     "shortName": "Irradiancia",
     "features": [
       {
-        "name": "Rabia radiante",
+        "name": "Furia radiante",
         "level": 3,
         "description": "Mientras tu ira está activa, tienes resistencia al daño radiante y arrojas luz brillante en un radio de 20 pies.  \nAdemás, las criaturas que golpeas usando Reckless Attack mientras tu Rage está activa arrojan Bright Light en un radio de 10 pies hasta el final de tu siguiente turno. Mientras brilla de esta manera, una criatura no puede beneficiarse de la condición Invisible, y las tiradas de ataque contra la criatura tienen Ventaja si el atacante puede verla."
       },
@@ -620,7 +620,7 @@
         "description": "El daño que infliges con Brutal Strike puede ser Radiante o del tipo habitual (tú eliges). El siguiente efecto ahora se encuentra entre tus opciones de Golpe Brutal.\n\n- **Golpe tóxico.** Infectas al objetivo con irradiancia tóxica. El objetivo tiene Desventaja en las tiradas de ataque antes del final de su siguiente turno."
       },
       {
-        "name": "Rabia consumidora",
+        "name": "Furia consumidora",
         "level": 14,
         "description": "Una vez por turno, mientras tu Rabia está activa, puedes infligir daño adicional a un objetivo que golpees con un ataque basado en Fuerza. Gasta una cantidad de dados de golpe hasta tu bonificación de daño de ira y tíralos. El objetivo recibe un daño radiante igual al número total obtenido.  \nAdemás, el aura de tu Irradiancia se expande. Mientras tu ira está activa, arrojas luz brillante en un radio de 30 pies."
       }
@@ -1030,7 +1030,7 @@
     "shortName": "Sin luz",
     "features": [
       {
-        "name": "Rabia radiante",
+        "name": "Furia radiante",
         "level": 3,
         "description": "La No Luz que te atraviesa alimenta tu ira. Si una criatura te golpea con una tirada de ataque cuerpo a cuerpo mientras tu Rabia está activa, la criatura recibe daño Radiante igual a tu bonificación de Daño de Rabia.  \nAdemás, mientras tu ira está activa, arrojas luz brillante en un radio de 20 pies."
       },
@@ -2440,7 +2440,7 @@
     ]
   },
   {
-    "id": "cleric/freedom-domain-ua17-10-12-2026",
+    "id": "cleric/freedom-domain-ua",
     "type": "subclass",
     "name": "Dominio de la libertad",
     "edition": "2024",
@@ -2480,7 +2480,7 @@
       {
         "classLevel": 3,
         "spells": [
-          "Featherfall",
+          "Feather Fall",
           "Jump",
           "Knock",
           "Misty Step"
@@ -3937,7 +3937,7 @@
     "spellcasting": null
   },
   {
-    "id": "druid/circle-of-spores-ua17-10-12-2026",
+    "id": "druid/circle-of-spores-ua",
     "type": "subclass",
     "name": "Círculo de las esporas",
     "edition": "2024",
@@ -12630,7 +12630,7 @@
     ]
   },
   {
-    "id": "wizard/imaskarcanist-ua17-10-12-2026",
+    "id": "wizard/imaskarcanist-ua",
     "type": "subclass",
     "name": "Imaskarcanista",
     "edition": "2024",

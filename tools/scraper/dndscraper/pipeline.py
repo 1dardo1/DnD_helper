@@ -11,7 +11,7 @@ from pathlib import Path
 
 import yaml
 
-from . import backgrounds, classes, feats, items, plans, rules, species, spells, superseded
+from . import backgrounds, classes, feats, items, plans, rules, species, spells, stable_ids, superseded
 from .common import ALL_CLASSES, CLASSES_2024
 from .crawl import SITES, Crawler
 from .html import Page, clean, parse_page, slug
@@ -49,6 +49,7 @@ class Report:
         self.skipped: list[str] = []
         self.excluded: list[str] = []   # pages that only belong to an excluded class (Psion)
         self.excluded_names: set[str] = set()   # names of excluded entries (World of Warcraft)
+        self.gone: list[str] = []   # ids of the previous data that no longer exist (stable_ids.py)
         self.pruned_options: dict[str, int] = {}   # option group → 2014 options dropped
 
     def warn(self, page: Page | str, msgs: list[str]):
@@ -415,6 +416,18 @@ def convert_feat(e: dict, species_keys: set[str]) -> None:
 
 # -- merge -------------------------------------------------------------------------------
 
+def fix_spell_names(entries: list[dict]) -> None:
+    """Subclass spell lists with the exact name of the spell ("Featherfall" → "Feather Fall"): the app looks
+    them up by name."""
+    flat = lambda s: re.sub(r"[^a-z0-9]+", "", s.lower())
+    names = {flat(e["name"]): e["name"] for e in entries if e["type"] == "spell"}
+    known = {n.lower() for n in names.values()}
+    for e in entries:
+        if e["type"] == "subclass":
+            for group in e.get("spells") or []:
+                group["spells"] = [s if s.lower() in known else names.get(flat(s), s) for s in group["spells"]]
+
+
 def dedupe(entries: list[dict], report: Report) -> dict[tuple, dict]:
     by: dict[tuple, dict] = {}
     for e in entries:
@@ -695,7 +708,9 @@ def write(entries: list[dict], data_dir: Path, report: Report, crawler: Crawler,
             if ids[e["id"]] > 1:
                 e["id"] = f"{e['id']}--{slug(e['url'].rsplit('/', 1)[-1])}"
         counts[t] = len(rows)
-        (data_dir / f"{FILES[t]}.json").write_text(
+        path = data_dir / f"{FILES[t]}.json"
+        report.gone += [f"{FILES[t]}: {i}" for i in stable_ids.gone(rows, stable_ids.previous(path))]
+        path.write_text(
             json.dumps(rows, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     meta = {
         "generatedAt": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
@@ -720,6 +735,12 @@ def render_report(meta: dict, r: Report, crawler: Crawler) -> str:
         L.append(f"| {FILES[t]} | {meta['counts'][t]} | {be.get('2024', 0)} | {be.get('2014', 0)} |")
     L.append(f"\nPáginas descargadas en esta ejecución: {meta['pagesDownloaded']}  ")
     L.append(f"Fallos de descarga: {meta['downloadFailures']} · Páginas que no se pudieron convertir: {meta['parseFailures']}\n")
+
+    if r.gone:
+        L.append("## Ids que han desaparecido\n\nLos personajes guardados que los usen los perderían: revisar "
+                 "antes de publicar.\n")
+        L += [f"- {i}" for i in r.gone]
+        L.append("")
 
     L.append("## Sustituidos por la versión de 2024\n")
     for t in TYPES:
@@ -798,6 +819,8 @@ def run(root: Path, offline: bool = False, delay: float = 0.5, translate: bool =
     merged = drop_excluded_sources(merged, report)
     merged = options_from_features(merged)
     merged = plans.add_plans(merged, report)   # artificer magic item plans (options), from the class + items
+    fix_spell_names(merged)
+    stable_ids.keep(merged, stable_ids.previous(root / "data/subclasses.json"))   # saved characters use them
     superseded.apply(merged, superseded.load(root / superseded.PATH), report)   # older versions of a subclass
     apply_multiclass_gains(merged, root / "tools/scraper/multiclass.yaml", report)
     meta = write(merged, root / "data", report, crawler, root / "tools/scraper/report.md")

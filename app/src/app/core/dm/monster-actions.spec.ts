@@ -320,8 +320,8 @@ describe('the whole bestiary', () => {
         });
       }
     }
-    // 1315 features: 423 attacks and 173 saving throws, all read
-    expect([count.total, count.attacks, count.saves]).toEqual([1315, 423, 173]);
+    // 1318 features: 423 attacks and 173 saving throws, all read
+    expect([count.total, count.attacks, count.saves]).toEqual([1318, 423, 173]);
     expect(kinds['multiattack']).toBeGreaterThan(170);
     expect(count.attacksRead).toBe(count.attacks);
     expect(count.savesRead).toBe(count.saves);

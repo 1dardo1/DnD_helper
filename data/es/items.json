@@ -9385,7 +9385,7 @@
   {
     "id": "foiling-wedge",
     "type": "item",
-    "name": "Cuña frustrante",
+    "name": "Cuña desbaratadora",
     "edition": "2024",
     "source": "D&D Beyond Drops - Diciembre de 2026",
     "description": "Esta cuña del tamaño de una moneda es tan delgada como papel pergamino, pero parece estar hecha de una madera increíblemente dura. Como acción de Magia, puede insertar la cuña en la costura en la que se abre un cofre, una puerta, una ventana u otro contenedor o accesorio que se pueda cerrar con llave. A partir de entonces, si el objeto encajado está bloqueado o afectado por el conjuro de bloqueo arcano, puedes quitar la cuña para lanzar el conjuro de golpe, apuntando al objeto. La cuña se destruye tan pronto como se retira.",
@@ -21509,7 +21509,7 @@
   {
     "id": "salting-stick",
     "type": "item",
-    "name": "Palo salado",
+    "name": "Bastón de salar",
     "edition": "2024",
     "source": "D&D Beyond Drops - Diciembre de 2026",
     "description": "Mientras sostiene este resistente bastón, obtendrá los siguientes beneficios.\n\n**Canalizador mágico.** Puedes usar el palo como enfoque druídico para tus conjuros.\n\n**Para calmar la sed.** Debe beber solo un octavo de galón de agua por día para evitar aumentar los niveles de agotamiento debido a la deshidratación.\n\n**Sal hiriente.** Este resistente bastón tiene 6 cargas. Mientras sostienes el palo, puedes tomar un acción de Magia y gastar 1 carga para rociar sal mágica en un cono de 15 pies. Cada criatura en el Cono obtiene CD 15 Destreza tirada de salvación, recibiendo 4d8 de daño por ácido si falla la salvación o la mitad de daño si tiene éxito.\n\nEl palo recupera 1d6 + 1 cargas gastadas diariamente al amanecer. Si gastas la última carga, tira 1d20. Con un 1, el palo se desmorona formando un montón de sal y se destruye.",
