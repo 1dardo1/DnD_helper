@@ -11,7 +11,7 @@ from pathlib import Path
 
 import yaml
 
-from . import backgrounds, classes, feats, items, plans, rules, species, spells
+from . import backgrounds, classes, feats, items, plans, rules, species, spells, superseded
 from .common import ALL_CLASSES, CLASSES_2024
 from .crawl import SITES, Crawler
 from .html import Page, clean, parse_page, slug
@@ -706,6 +706,7 @@ def write(entries: list[dict], data_dir: Path, report: Report, crawler: Crawler,
         "downloadFailures": len(crawler.failed),
         "parseFailures": len(report.failures),
     }
+    superseded.set_counts(meta, by_type.get("subclass", []))
     (data_dir / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     report_path.write_text(render_report(meta, report, crawler), encoding="utf-8")
     return meta
@@ -797,6 +798,7 @@ def run(root: Path, offline: bool = False, delay: float = 0.5, translate: bool =
     merged = drop_excluded_sources(merged, report)
     merged = options_from_features(merged)
     merged = plans.add_plans(merged, report)   # artificer magic item plans (options), from the class + items
+    superseded.apply(merged, superseded.load(root / superseded.PATH), report)   # older versions of a subclass
     apply_multiclass_gains(merged, root / "tools/scraper/multiclass.yaml", report)
     meta = write(merged, root / "data", report, crawler, root / "tools/scraper/report.md")
     from .monsters import run as monsters_run   # SRD 5.2 creatures (data/monsters.json), not from the wikis

@@ -23,6 +23,7 @@ import {
   EntryType,
   Item,
   Monster,
+  isCurrent,
 } from '../../core/models/compendium';
 import { BackgroundEditor } from '../homebrew/background-editor';
 import { ClassThemeDirective } from '../../shared/theme/class-theme.directive';
@@ -124,7 +125,8 @@ export class EntryList {
   protected readonly entries = resource({
     // the revision: the user's own backgrounds changed
     params: () => ({ type: this.entryType(), revision: this.homebrew.revision() }),
-    loader: ({ params }) => this.compendium.all(params.type) as Promise<Entry[]>,
+    loader: async ({ params }) =>
+      ((await this.compendium.all(params.type)) as Entry[]).filter(isCurrent),
   });
   /** The "create your own background" form is open. */
   protected readonly creating = signal(false);

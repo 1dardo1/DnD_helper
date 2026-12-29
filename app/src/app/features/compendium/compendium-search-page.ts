@@ -5,7 +5,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { CompendiumService } from '../../core/compendium/compendium.service';
 import { DataNamePipe, DataTextService } from '../../core/i18n/data-text.service';
 import { I18nService, TranslatePipe } from '../../core/i18n/i18n.service';
-import { ENTRY_TYPES, Entry, EntryType } from '../../core/models/compendium';
+import { ENTRY_TYPES, Entry, EntryType, isCurrent } from '../../core/models/compendium';
 import { SearchDoc, normalise, searchDocs } from './compendium-search';
 import { entrySummary } from './entry-summary';
 import { LoadError } from './load-error';
@@ -188,7 +188,10 @@ export class CompendiumSearchPage {
   protected readonly all = resource({
     loader: () =>
       Promise.all(
-        ENTRY_TYPES.map(async (type) => ({ type, entries: await this.compendium.all(type) })),
+        ENTRY_TYPES.map(async (type) => ({
+          type,
+          entries: ((await this.compendium.all(type)) as Entry[]).filter(isCurrent),
+        })),
       ),
   });
 
