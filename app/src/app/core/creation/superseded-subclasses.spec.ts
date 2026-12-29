@@ -25,6 +25,16 @@ describe('older versions of a subclass (supersededBy)', () => {
     expect(meta.counts.subclass).toBe(REAL_SUBCLASSES.length - OLDER.length);
   });
 
+  it('a revised Unearthed Arcana subclass keeps the id of the characters that use it', () => {
+    const subclassIds = new Set(REAL_SUBCLASSES.map((s) => s.id));
+    for (const id of [
+      'cleric/freedom-domain-ua',
+      'druid/circle-of-spores-ua',
+      'wizard/imaskarcanist-ua',
+    ])
+      expect(subclassIds.has(id), id).toBe(true);
+  });
+
   it('the Fighter offers the Psi Warrior once', () => {
     const offered = ids(subclassesFor('fighter', REAL_SUBCLASSES));
     expect(offered).toContain('fighter/psi-warrior');

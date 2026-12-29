@@ -2140,6 +2140,42 @@
     ]
   },
   {
+    "id": "bolster-from-death",
+    "type": "spell",
+    "name": "Refuerzo de la muerte",
+    "edition": "2024",
+    "source": "D&D Beyond Drops - Diciembre de 2026",
+    "description": "Tocas el cadáver de una criatura que no sea un constructo o un no-muerto que haya muerto en el último minuto para aprovechar su vida restante. Ganas 15 puntos de golpe temporales; el conjuro termina antes de tiempo si no tienes puntos de golpe temporales.\n\nMientras dure, obtendrá los siguientes beneficios.\n\n- **Velocidad.** Tu velocidad aumenta en 15 pies.\n- **Resolución fortalecida.** Tienes ventaja en fuerza, destreza y constitución tiradas de salvación.\n- **Ataques reforzados.** Una vez por ronda, cuando golpeas a una criatura con una tirada de ataque, el objetivo sufre 2d6 de daño necrótico adicional.",
+    "url": "https://dnd2024.wikidot.com/spell:bolster-from-death",
+    "level": 3,
+    "school": "necromancy",
+    "ritual": false,
+    "castingTime": {
+      "raw": "Acción adicional",
+      "amount": 1,
+      "unit": "bonus-action"
+    },
+    "reactionTrigger": null,
+    "range": "Toque",
+    "components": {
+      "v": true,
+      "s": true,
+      "m": true,
+      "material": "2 Piezas de Plata, que consume el conjuro",
+      "cost": null,
+      "consumed": true
+    },
+    "duration": "10 minutos",
+    "concentration": false,
+    "classes": [
+      "cleric",
+      "druid",
+      "sorcerer",
+      "warlock"
+    ],
+    "higherLevels": "Por cada nivel de espacio de conjuro superior a 3, la cantidad de puntos de golpe temporales que obtienes con este conjuro aumenta en 5 y el daño de los ataques reforzados aumenta en 1d6."
+  },
+  {
     "id": "bones-of-the-earth",
     "type": "spell",
     "name": "Huesos de la tierra",
@@ -2787,6 +2823,41 @@
     "replaced": [
       "https://dnd5e.wikidot.com/spell:chill-touch"
     ]
+  },
+  {
+    "id": "chilling-fog",
+    "type": "spell",
+    "name": "Niebla escalofriante",
+    "edition": "2024",
+    "source": "D&D Beyond Drops - Diciembre de 2026",
+    "description": "Una ola de niebla fría irradia una emanación de 10 pies desde ti durante la duración del conjuro. Cuando lanzas el conjuro, puedes designar una o más criaturas. Tú y las criaturas que designes pueden ver normalmente dentro de la Emanación. Todas las demás criaturas perciben la Emanación como ligeramente oscurecida y tienen Desventaja en ataques a distancia contra objetivos dentro de la Emanación.\n\nAdemás, todas las criaturas dentro de la Emanación tienen Resistencia al daño de Fuego.",
+    "url": "https://dnd2024.wikidot.com/spell:chilling-fog",
+    "level": 3,
+    "school": "conjuration",
+    "ritual": false,
+    "castingTime": {
+      "raw": "acción",
+      "amount": 1,
+      "unit": "action"
+    },
+    "reactionTrigger": null,
+    "range": "yo mismo",
+    "components": {
+      "v": true,
+      "s": true,
+      "m": false,
+      "material": null,
+      "cost": null,
+      "consumed": false
+    },
+    "duration": "Concentración, hasta 10 minutos.",
+    "concentration": true,
+    "classes": [
+      "cleric",
+      "druid",
+      "ranger"
+    ],
+    "higherLevels": "La Emanación aumenta 10 pies por cada nivel espacio de conjuro por encima de 3."
   },
   {
     "id": "chromatic-orb",
@@ -3883,6 +3954,40 @@
       "wizard"
     ],
     "higherLevels": "Si se lanza con un nivel 3 espacio de conjuro, trabajas tan eficientemente como dos personajes al determinar cuánto tiempo lleva crear objetos no mágicos usando las herramientas."
+  },
+  {
+    "id": "conjure-vermin",
+    "type": "spell",
+    "name": "Conjurar alimañas",
+    "edition": "2024",
+    "source": "D&D Beyond Drops - Diciembre de 2026",
+    "description": "Conjuras un grupo de espíritus rebeldes que aparecen como un gran enjambre de plagas urbanas en un espacio desocupado que puedes ver dentro del alcance. El enjambre dura todo el tiempo y tú eliges la forma de los espíritus, como insectos, roedores o murciélagos.\n\nTienes Media Cobertura mientras estás a 5 pies del enjambre, y cuando te mueves en tu turno, también puedes mover el enjambre hasta 15 pies a un espacio desocupado que puedas ver.\n\nSiempre que una criatura que puedas ver entre en el espacio del enjambre o comience su turno a menos de 5 pies del enjambre, puedes obligar a esa criatura a realizar una Destreza tirada de salvación. Si falla la salvación, el objetivo sufre 3d10 de daño perforante y queda envenenado hasta el comienzo de su siguiente turno. Con una salvación exitosa, el objetivo recibe sólo la mitad del daño. Una criatura realiza esta salvación sólo una vez por turno.",
+    "url": "https://dnd2024.wikidot.com/spell:conjure-vermin",
+    "level": 4,
+    "school": "conjuration",
+    "ritual": false,
+    "castingTime": {
+      "raw": "acción",
+      "amount": 1,
+      "unit": "action"
+    },
+    "reactionTrigger": null,
+    "range": "60 pies",
+    "components": {
+      "v": true,
+      "s": true,
+      "m": false,
+      "material": null,
+      "cost": null,
+      "consumed": false
+    },
+    "duration": "Concentración, hasta 10 minutos.",
+    "concentration": true,
+    "classes": [
+      "druid",
+      "ranger"
+    ],
+    "higherLevels": "El daño aumenta en 1d10 por cada nivel espacio de conjuro superior a 4."
   },
   {
     "id": "conjure-volley",

@@ -240,6 +240,51 @@ export interface Item extends Entry {
     /** The line as the source gives it: "Weapon (Any), Uncommon (+1), Rare (+2)...". */
     raw?: string;
   };
+  /**
+   * The user's own items (core/homebrew/custom-item.ts): what the sheet adds up, as fields. In the
+   * official ones it is read from their text (core/characters/magic-base.ts).
+   */
+  effects?: ItemEffects;
+  /**
+   * The user's own weapons: id of the weapon it is a kind of (a "Longsword"), for proficiencies,
+   * Weapon Mastery and the features that name a weapon.
+   */
+  countsAs?: string;
+}
+
+/** What the user's own item does that the sheet can work out. */
+export interface ItemEffects {
+  /** +N to attack and damage rolls (weapon) or to Armor Class (armor, shield). */
+  bonus?: number;
+  /** It improves a weapon the character carries, like Repeating Shot. */
+  upgrade?: WeaponUpgrade;
+  /** It holds a spell the player picks when adding it, like a Spell Scroll. */
+  spell?: SpellHolder;
+}
+
+/** An upgrade of another weapon of the inventory (core/characters/enhancement.ts). */
+export interface WeaponUpgrade {
+  /** Property the host weapon needs ("ammunition"); '': any weapon. */
+  property: string;
+  /** +N to attack and damage rolls with the host weapon. */
+  bonus: number;
+  /** Only for ranged attacks (a Thrown weapon used in melee does not get it). */
+  rangedOnly: boolean;
+  ignoresLoading: boolean;
+  /** Makes its own (magic) ammunition when the weapon has none. */
+  freeAmmo: boolean;
+}
+
+/** Which spells an item can hold (core/spell-items). */
+export interface SpellHolder {
+  /** 'scroll': used up when cast; 'bound': stays in the item. */
+  kind: 'scroll' | 'bound';
+  minLevel: number;
+  maxLevel: number;
+  /** Schools the spell must belong to (lowercase); null: any. */
+  schools: string[] | null;
+  /** Save DC and attack bonus by spell level (0: cantrip); empty: not given. */
+  table: { level: number; rarity: string; dc: number; attack: number }[];
 }
 
 export interface Rule extends Entry {

@@ -10,8 +10,8 @@ import {
 import { BackupService } from '../core/characters/backup.service';
 import { CharacterStore } from '../core/characters/character-store.service';
 import { SyncService } from '../core/characters/sync.service';
-import { CustomBackground } from '../core/homebrew/custom-background';
 import { HomebrewStore } from '../core/homebrew/homebrew-store.service';
+import { HomebrewEntry, HomebrewImportPlan } from '../core/homebrew/homebrew-sync';
 import {
   I18nService,
   LocalDatePipe,
@@ -195,8 +195,8 @@ export class BackupPanel {
   /** Problems with the files read, shown with the summary. */
   private fileProblems: string[] = [];
   private invalid = 0;
-  /** Custom backgrounds imported from the files read (shown with the summary). */
-  private backgroundsLine = '';
+  /** Own backgrounds and items imported from the files read (shown with the summary). */
+  private homebrewLines: string[] = [];
   protected readonly messages = signal<string[]>([]);
 
   protected async exportAll(share: boolean): Promise<void> {
@@ -226,7 +226,16 @@ export class BackupPanel {
       .filter((f) => f.error)
       .map((f) => this.i18n.t(errorKey[f.error!], { file: f.fileName }));
     this.invalid = read.reduce((n, f) => n + f.invalid, 0);
-    await this.importBackgrounds(read.flatMap((f) => f.backgrounds));
+    this.homebrewLines = [];
+    const backgrounds = read.flatMap((f) => f.backgrounds);
+    if (backgrounds.length)
+      this.homebrewDone(
+        'homebrew.backup.imported',
+        await this.homebrew.importBackgrounds(backgrounds),
+      );
+    const ownItems = read.flatMap((f) => f.items);
+    if (ownItems.length)
+      this.homebrewDone('homebrew.backup.items', await this.homebrew.items.importAll(ownItems));
     await this.store.load();
     const items = planImport(
       read.flatMap((f) => f.characters),
@@ -281,24 +290,18 @@ export class BackupPanel {
         ...this.fileProblems,
         items.length || this.invalid
           ? parts.join(', ') + '.'
-          : this.backgroundsLine
+          : this.homebrewLines.length
             ? ''
             : this.i18n.t('backup.nothing'),
-        this.backgroundsLine,
+        ...this.homebrewLines,
       ].filter(Boolean),
     );
   }
 
-  private async importBackgrounds(list: CustomBackground[]): Promise<void> {
-    this.backgroundsLine = '';
-    if (!list.length) return;
-    const plan = await this.homebrew.importBackgrounds(list);
+  private homebrewDone(key: TranslationKey, plan: HomebrewImportPlan<HomebrewEntry>): void {
     const n = plan.added + plan.updated;
     if (n) void this.sync.sync();
-    this.backgroundsLine = this.i18n.t('homebrew.backup.imported', {
-      count: n,
-      skipped: plan.skipped,
-    });
+    this.homebrewLines.push(this.i18n.t(key, { count: n, skipped: plan.skipped }));
   }
 
   private count(what: 'imported' | 'skipped' | 'invalid', n: number): string {

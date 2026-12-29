@@ -46,6 +46,7 @@ import { armorDex, prerequisitesText, slotsText, weaponProperty } from './entry-
 import { ClassThemeDirective } from '../../shared/theme/class-theme.directive';
 import { BackLink } from '../../shared/back-link';
 import { CustomBackgroundPanel } from '../homebrew/custom-background-panel';
+import { CustomItemPanel } from '../homebrew/custom-item-panel';
 import { AddSpellItem } from './add-spell-item';
 import { BROWSE_TEXTS } from '../../core/i18n/browse.es';
 import { LoadError } from './load-error';
@@ -88,6 +89,7 @@ interface Printing {
     EntryPortrait,
     MonsterStatBlock,
     CustomBackgroundPanel,
+    CustomItemPanel,
     AddSpellItem,
     ScrollTop,
     SectionJump,
@@ -116,7 +118,7 @@ export class EntryDetail {
   );
 
   protected readonly entry = resource({
-    // the revision: the user's own backgrounds changed (edited, approved...)
+    // the revision: the user's own backgrounds or items changed (edited, approved...)
     params: () => ({
       type: this.entryType(),
       id: this.id(),

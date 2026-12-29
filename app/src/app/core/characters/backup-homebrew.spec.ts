@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { normalizeCustomBackground } from '../homebrew/custom-background';
+import { buildItem, emptyItemDraft, newUpgrade } from '../homebrew/custom-item';
 import { newCharacter } from '../models/character';
 import { backupOf, backupText, parseImportText } from './backup';
 
@@ -60,5 +61,29 @@ describe('backups with custom backgrounds', () => {
   it('single character files and plain arrays have no backgrounds', () => {
     expect(parseImportText(backupText(thorin)).backgrounds).toEqual([]);
     expect(parseImportText(JSON.stringify([thorin])).backgrounds).toEqual([]);
+  });
+});
+
+describe('backups with own items', () => {
+  const lamp = buildItem(
+    { ...emptyItemDraft(), name: 'Farol', kind: 'magic', rarity: 'rare', upgrade: newUpgrade() },
+    { device: 'PC' },
+  );
+
+  it('puts them in the backup file and reads them back', () => {
+    const text = backupText(backupOf([thorin], new Date(), [custom], [lamp]));
+    const parsed = parseImportText(text);
+    expect(parsed.items).toEqual([lamp]);
+    expect(parsed.backgrounds).toEqual([custom]);
+    expect(parsed.invalid).toBe(0);
+  });
+
+  it('counts the invalid ones, and older backups have none', () => {
+    const file = { kind: 'backup', version: 1, characters: [] };
+    expect(parseImportText(JSON.stringify({ ...file, items: [lamp, custom] }))).toMatchObject({
+      items: [lamp],
+      invalid: 1,
+    });
+    expect(parseImportText(JSON.stringify(file)).items).toEqual([]);
   });
 });

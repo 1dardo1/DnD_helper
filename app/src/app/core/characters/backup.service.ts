@@ -46,14 +46,19 @@ export class BackupService {
     return this.export(characterFileName(c.name), backupText(c), share);
   }
 
-  /** All the characters and custom backgrounds on this device (null: there are none). */
+  /** All the characters, own backgrounds and own items on this device (null: there are none). */
   async exportAll(share = false): Promise<ExportOutcome | null> {
     await Promise.all([this.store.load(), this.homebrew.load()]);
     const characters = this.store.visible().map((r) => r.character);
     const backgrounds = this.homebrew.backgrounds();
-    if (!characters.length && !backgrounds.length) return null;
+    const items = this.homebrew.items.list();
+    if (!characters.length && !backgrounds.length && !items.length) return null;
     const name = backupFileName(this.i18n.t('backup.fileWord'));
-    return this.export(name, backupText(backupOf(characters, new Date(), backgrounds)), share);
+    return this.export(
+      name,
+      backupText(backupOf(characters, new Date(), backgrounds, items)),
+      share,
+    );
   }
 
   /** Reads each chosen file; unreadable ones come back with an error. */
@@ -67,6 +72,7 @@ export class BackupService {
           fileName: file.name,
           characters: [],
           backgrounds: [],
+          items: [],
           invalid: 0,
           error: 'not-json',
         });

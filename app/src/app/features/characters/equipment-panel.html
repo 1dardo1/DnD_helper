@@ -295,12 +295,27 @@
                 @if (spellBinding(i)) {
                   <small>· {{ 'spellitem.anySpell' | t }}</small>
                 }
+                @if (packText(i); as pack) {
+                  <small class="pack-parts">{{
+                    'sheetx.pack.includes' | t: { items: pack }
+                  }}</small>
+                }
               </button>
             </li>
           }
           <li>
             <button type="button" class="btn-ghost" (click)="add(null)">
               + {{ 'sheet.addAsText' | t: { name: query().trim() } }}
+            </button>
+          </li>
+          <li>
+            <button
+              type="button"
+              class="btn-ghost"
+              (click)="createItem()"
+              data-testid="item-create-named"
+            >
+              ✎ {{ 'hbitem.createNamed' | t: { name: query().trim() } }}
             </button>
           </li>
         </ul>
@@ -369,6 +384,21 @@
                 >
               }
             </div>
+            @if (r.pack && !reordering()) {
+              <app-unpack-pack
+                [qty]="r.entry.qty"
+                [contents]="r.pack"
+                [notes]="packNotes(r.entry)"
+                (unpack)="unpack(r.entry, r.item!)"
+              />
+            }
+            @if (!reordering()) {
+              <app-item-entry-marks
+                [entry]="r.entry"
+                [item]="r.item"
+                (attuned)="attune(r.entry, $event)"
+              />
+            }
             @if (r.magic; as m) {
               <div class="gear">
                 @if (m.bases.length > 1) {
@@ -577,7 +607,7 @@
     </ul>
     @if (removed(); as rm) {
       <p class="undo" role="status">
-        <span>{{ 'sheetx.removed' | t: { name: rm.name } }}</span>
+        <span>{{ rm.key ?? 'sheetx.removed' | t: { name: rm.name, items: rm.items ?? '' } }}</span>
         <button type="button" (click)="undoRemove()">{{ 'sheetx.undo' | t }}</button>
       </p>
     }

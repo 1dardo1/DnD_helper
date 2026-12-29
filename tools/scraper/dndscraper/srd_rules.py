@@ -141,6 +141,7 @@ def to_markdown(parts: list[tuple[str, float, float, float, str]], tables: bool 
         else:
             paragraphs.append(re.sub(r"\s+", " ", " ".join(lines)).strip())
     md = "\n\n".join(paragraphs)
+    md = re.sub(r"([a-z])- (?!and\b|or\b|to\b)([a-z])", r"\1\2", md)   # split with its line already joined: "crea- tures"
     md = re.sub(r"\*\*\s+\*\*", " ", md)
     md = re.sub(r"(?<!\*)\* \*(?!\*)", " ", md)   # "*See* *also*" → "*See also*"
     return md.replace(" .", ".").strip()

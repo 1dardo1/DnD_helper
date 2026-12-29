@@ -277,6 +277,7 @@ export interface SheetWarning {
   key:
     | 'sheet.warn.notFound'
     | 'sheet.warn.customBackgroundMissing'
+    | 'sheet.warn.customItemMissing'
     | 'sheet.warn.noSubclass'
     | 'sheet.warn.twoPacts'
     | 'sheet.warn.armorBase'

@@ -64,6 +64,7 @@ import { ReplicatePanel } from './replicate-panel';
 import { CharacterPortrait } from './character-portrait';
 import { TraitRestDialog } from './trait-rest-dialog';
 import { pickValueLabel } from '../../shared/trait-picks';
+import { HomebrewStore } from '../../core/homebrew/homebrew-store.service';
 import { HomebrewBadge } from '../homebrew/homebrew-badge';
 import { SummonsPage } from '../summons/summons-page';
 
@@ -134,6 +135,7 @@ export class CharacterSheet {
     this.i18n.extend(SHEET_TEXTS);
     this.initTabs();
     this.initCombatTab();
+    this.followOwnItems();
     // leaving the sheet with notes still waiting: save them now
     inject(DestroyRef).onDestroy(() => this.flushNotes());
   }
@@ -189,6 +191,24 @@ export class CharacterSheet {
   private readonly present = computed(() =>
     this.store.all().some((r) => r.character.id === this.id()),
   );
+
+  /**
+   * The user's own items changed (made, edited, synced): the sheet is worked out again with the
+   * character shown, which may have changes on their way to the store.
+   */
+  private readonly homebrew = inject(HomebrewStore);
+  private followOwnItems(): void {
+    let seen = this.homebrew.items.revision();
+    effect(() => {
+      const now = this.homebrew.items.revision();
+      if (now === seen) return;
+      seen = now;
+      void this.rules.load().then((data) => {
+        const v = this.view.value();
+        if (v) this.view.set({ ...v, data, sheet: computeSheet(v.record.character, data) });
+      });
+    });
+  }
 
   protected readonly view = resource({
     params: () => ({ id: this.id(), present: this.present() }),
