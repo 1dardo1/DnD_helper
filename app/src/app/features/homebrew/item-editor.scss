@@ -126,6 +126,8 @@ fieldset {
   padding: var(--space-3) 0 0;
   border: 0;
   border-top: 1px solid var(--line-strong);
+  border-radius: 0;
+  background: none;
 
   legend {
     padding: 0 var(--space-2) 0 0;

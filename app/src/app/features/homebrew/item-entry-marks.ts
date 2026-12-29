@@ -47,8 +47,10 @@ import { Item } from '../../core/models/compendium';
     }
   `,
   styles: `
+    /* on phones the row is a grid and the name column is gone: take its whole width */
     :host {
       display: block;
+      grid-column: 1 / -1;
     }
     :host:empty {
       display: none;

@@ -3,7 +3,6 @@ import {
   baseCandidates,
   bonusOptions,
   enhancementOf,
-  gearKind,
   gearOf,
 } from '../characters/magic-base';
 import type { GearChoice } from '../characters/magic-base';
@@ -722,6 +721,3 @@ export function normalizeCustomItem(raw: unknown): CustomItem | null {
       : {}),
   };
 }
-
-/** Is this official item one the copy has to ask what weapon or armor it is? */
-export const needsBase = (item: Item) => !item.custom && gearKind(item) !== null;

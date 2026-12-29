@@ -70,7 +70,7 @@ export const homebrewItemsEs: Record<HomebrewItemKey, string> = {
   'hbitem.bonusWeapon': 'Bonificador al ataque y al daño',
   'hbitem.bonusArmor': 'Bonificador a la CA',
   'hbitem.attunement': 'Requiere sintonización',
-  'hbitem.attunementBy': 'De quién (opcional)',
+  'hbitem.attunementBy': 'Quién puede sintonizarse (opcional)',
   'hbitem.attunementAnyone': 'Cualquiera',
   'hbitem.effects': 'Otros efectos en la ficha',
   'hbitem.upgrade': 'Mejora un arma que lleve el personaje',

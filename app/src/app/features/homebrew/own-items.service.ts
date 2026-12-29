@@ -6,6 +6,8 @@ import {
   inject,
 } from '@angular/core';
 
+import { NavigationStart, Router } from '@angular/router';
+
 import { CharacterStore } from '../../core/characters/character-store.service';
 import { SyncService } from '../../core/characters/sync.service';
 import { CustomItem } from '../../core/homebrew/custom-item';
@@ -34,6 +36,8 @@ export class OwnItems {
   private readonly sync = inject(SyncService);
   private readonly i18n = inject(I18nService);
 
+  private readonly router = inject(Router);
+
   private opening = false;
 
   constructor() {
@@ -53,7 +57,14 @@ export class OwnItems {
       document.body.appendChild(ref.location.nativeElement);
       let saved: CustomItem | null = null;
       ref.instance.saved.subscribe((i) => (saved = i));
-      const closed = new Promise<void>((done) => ref.instance.closed.subscribe(() => done()));
+      // closed by its own buttons, or because the page under it is left (the phone's back button)
+      const closed = new Promise<void>((done) => {
+        ref.instance.closed.subscribe(() => done());
+        const leaving = this.router.events.subscribe((e) => {
+          if (e instanceof NavigationStart) done();
+        });
+        ref.onDestroy(() => leaving.unsubscribe());
+      });
       this.app.attachView(ref.hostView);
       await closed;
       ref.destroy();

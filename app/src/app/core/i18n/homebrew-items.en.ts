@@ -70,7 +70,7 @@ export const homebrewItemsEn = {
   'hbitem.bonusWeapon': 'Bonus to attack and damage',
   'hbitem.bonusArmor': 'Bonus to AC',
   'hbitem.attunement': 'Requires Attunement',
-  'hbitem.attunementBy': 'By whom (optional)',
+  'hbitem.attunementBy': 'Who can attune to it (optional)',
   'hbitem.attunementAnyone': 'Anyone',
   'hbitem.effects': 'Other effects on the sheet',
   'hbitem.upgrade': 'Improves a weapon the character carries',

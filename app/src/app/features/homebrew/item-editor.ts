@@ -217,6 +217,10 @@ export class ItemEditor {
     const asked = this.asked('weapon');
     return asked.length ? asked : d.weapons;
   });
+  /** The copied item can be several weapons and none has been chosen yet. */
+  protected readonly weaponAsked = computed(
+    () => this.asked('weapon').length > 0 && !this.draft().weapon.countsAs,
+  );
   protected readonly armorChoices = computed(() => {
     const d = this.data.value();
     if (!d) return [];

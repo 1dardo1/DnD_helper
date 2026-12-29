@@ -136,7 +136,9 @@
                   data-testid="item-counts-as"
                   aria-describedby="item-counts-hint"
                 >
-                  <option value="" [selected]="!w.countsAs">{{ 'hbitem.countsAsNone' | t }}</option>
+                  <option value="" [selected]="!w.countsAs">
+                    {{ (weaponAsked() ? 'gear.choose' : 'hbitem.countsAsNone') | t }}
+                  </option>
                   @for (b of weaponChoices(); track b.id) {
                     <option [value]="b.id" [selected]="b.id === w.countsAs">{{ shown(b) }}</option>
                   }
@@ -322,7 +324,7 @@
               </label>
               <div class="row">
                 <label class="field">
-                  <span class="label">{{ 'compendium.armorKind' | t }}</span>
+                  <span class="label">{{ 'compendium.category' | t }}</span>
                   <select (change)="setArmorKind($any(value($event)))">
                     @for (k of armorKinds; track k) {
                       <option [value]="k" [selected]="k === a.kind">{{ cap('armor', k) }}</option>
