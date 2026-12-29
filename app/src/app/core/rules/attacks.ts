@@ -54,6 +54,8 @@ export interface WeaponEntry {
   equipped: boolean;
   /** The weapon whose damage, properties and mastery it has: the base of a magic weapon. */
   item: Item;
+  /** What the line is called when it isn't the weapon's name (the user's own weapons). */
+  title?: string;
   /** A magic weapon (Weapon +1, Vorpal Sword...): the item itself and its bonus. */
   magic?: { item: Item; bonus: number };
   /** Upgrades put on this weapon (core/characters/enhancement.ts). */
@@ -114,7 +116,7 @@ export function attacksFor(sheet: Sheet, weapons: WeaponEntry[]): Attack[] {
   const mod = (a: Ability) => sheet.abilities[a].modifier;
   const pb = sheet.proficiencyBonus;
   const out: Attack[] = [];
-  for (const { id, equipped, item, magic, upgrades = [] } of weapons) {
+  for (const { id, equipped, item, title, magic, upgrades = [] } of weapons) {
     const w = item.weapon;
     if (!w) continue;
     const combat = sheet.combat;
@@ -190,7 +192,7 @@ export function attacksFor(sheet: Sheet, weapons: WeaponEntry[]): Attack[] {
     }
     out.push({
       entryId: id,
-      name: magic ? magic.item.name : item.name,
+      name: title ?? (magic ? magic.item.name : item.name),
       nameKey: null,
       ability,
       bonus: m + plus + styleAttack + (proficient ? pb : 0),
@@ -204,7 +206,7 @@ export function attacksFor(sheet: Sheet, weapons: WeaponEntry[]): Attack[] {
       // only the kinds of weapon the player chose for Weapon Mastery show its mastery property
       mastery: combat?.masteryChosen?.includes(item.id) ? w.mastery : null,
       equipped,
-      base: magic ? item.name : null,
+      base: (title ?? magic?.item.name ?? item.name) === item.name ? null : item.name,
       magic: plus,
       upgrades: ups,
       notes,

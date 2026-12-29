@@ -21,11 +21,14 @@ export function weaponEntriesOf(
     const base = gear?.base;
     if (gear?.kind !== 'weapon' || !base?.weapon) continue;
     if (!base.weapon.damage.length && !base.weapon.properties.length) continue;
+    // one of the user's own is magic when it says so, and always goes by its own name
+    const own = !!item?.custom;
     out.push({
       id: e.id,
       equipped: e.equipped,
       item: base,
-      magic: item && gearKind(item) ? { item, bonus: gear.bonus } : undefined,
+      ...(own ? { title: item!.name } : {}),
+      magic: item && (own ? item.magic : gearKind(item)) ? { item, bonus: gear.bonus } : undefined,
       upgrades: (byHost.get(e.id) ?? []).map((u) => ({
         item: u.item,
         bonus: u.spec.bonus,

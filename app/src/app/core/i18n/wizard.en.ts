@@ -258,6 +258,8 @@ export const wizardEn = {
   'create.equip.shopHint':
     'Click an item to buy one. Magic items without a book price use the Dungeon Master’s Guide price for their rarity (half for potions and scrolls).',
   'create.equip.bought': 'Bought',
+  'create.equip.pack.includes': 'Contains: {items}',
+  'create.equip.pack.added': '{name}: added to your inventory: {items}.',
   'create.equip.buy': 'Buy another',
   'create.equip.giveBack': 'Give one back',
   'create.equip.estimated': '(by rarity)',

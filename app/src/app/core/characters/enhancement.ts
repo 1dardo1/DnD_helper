@@ -18,7 +18,13 @@ export interface Host {
   gear: Gear;
 }
 
+// '' (an upgrade the user made for any weapon): all but ammunition, which has no damage of its own
 const hasProperty = (base: Item, property: string) =>
+  property
+    ? hasNamed(base, property)
+    : !!base.weapon && !!(base.weapon.damage.length || base.weapon.properties.length);
+
+const hasNamed = (base: Item, property: string) =>
   !!base.weapon?.properties.some((p) => p.toLowerCase().startsWith(property));
 
 /** The entry as a host for this upgrade: a weapon with a resolved base that has the property. */

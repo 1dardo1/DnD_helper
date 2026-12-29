@@ -1,6 +1,6 @@
 import { uniqueId } from '../characters/inventory';
 import { Character } from '../models/character';
-import { Item, Spell } from '../models/compendium';
+import { Item, Spell, SpellHolder } from '../models/compendium';
 
 /**
  * Items that hold a spell the player picks when adding them to the inventory: Spell Scrolls and
@@ -8,23 +8,9 @@ import { Item, Spell } from '../models/compendium';
  * bonus come from the item's own text, so they follow the data.
  */
 
-export interface SpellLevelRow {
-  /** 0: cantrip. */
-  level: number;
-  rarity: string;
-  dc: number;
-  attack: number;
-}
-
-export interface SpellBinding {
-  kind: 'scroll' | 'bound';
-  minLevel: number;
-  maxLevel: number;
-  /** Schools the spell must belong to (lowercase); null: any. */
-  schools: string[] | null;
-  /** DC and attack bonus by spell level. */
-  table: SpellLevelRow[];
-}
+/** One level of the table (0: cantrip). */
+export type SpellLevelRow = SpellHolder['table'][number];
+export type SpellBinding = SpellHolder;
 
 const ROW = /^\|\s*(Cantrip|\d+)\s*\|\s*([^|]+?)\s*\|\s*(\d+)\s*\|\s*\+?(-?\d+)\s*\|/gim;
 
@@ -56,6 +42,8 @@ function parseSchools(description: string): string[] | null {
 /** The spell choice this item asks for, or null when it isn't one of those items. */
 export function spellBinding(item: Item | null | undefined): SpellBinding | null {
   if (!item) return null;
+  // the user's own items say it in a field
+  if (item.custom) return item.effects?.spell ?? null;
   const d = item.description;
   if (item.id === 'spell-scroll') {
     const table = parseLevelTable(d);
@@ -124,7 +112,7 @@ export function addSpellItem(ch: Character, item: Item, spellId: string): Charac
       {
         id: uniqueId(ch.inventory, `${item.id}-${spellId}`),
         itemId: item.id,
-        name: '',
+        name: item.custom ? item.name : '',
         qty: 1,
         equipped: false,
         spellId,

@@ -435,6 +435,11 @@ details.fold {
     color: var(--ink-soft);
   }
 
+  // a pack: what it holds goes under its name, not squeezing it
+  .results button:has(.pack-parts) {
+    flex-direction: column;
+  }
+
   .results {
     list-style: none;
     padding: 0;

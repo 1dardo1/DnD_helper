@@ -588,7 +588,7 @@
     "type": "item",
     "name": "Amuleto de curación retributiva",
     "edition": "2024",
-    "source": "Fuente: D&D Beyond Drops - junio de 2026",
+    "source": "D&D Beyond Drops - Junio de 2026",
     "description": "Este amuleto tiene 3 cargas y recupera 1d4 cargas diarias al amanecer. Cuando restauras puntos de golpe a otra criatura, puedes gastar 1 carga para recuperar la misma cantidad de puntos de golpe.",
     "url": "https://dnd2024.wikidot.com/magic-item:amulet-of-retributive-healing",
     "category": "other",
@@ -1597,7 +1597,7 @@
     "name": "Bolsa de trucos",
     "edition": "2024",
     "source": "Guía del Dungeon Master",
-    "description": "Esta bolsa hecha de tela gris, óxido o tostado parece vacía. Sin embargo, al buscar dentro de la bolsa se revela la presencia de un objeto pequeño y borroso.\n\nPuedes tomar un acción de Magia para sacar el objeto peludo de la bolsa y lanzarlo hasta 20 pies. Cuando el objeto aterriza, se transforma en una criatura que determinas tirando en la tabla que corresponde al color de la bolsa. Consulta el Manual de monstruos para conocer el bloque de estadísticas de la criatura. La criatura desaparece al amanecer siguiente o cuando se reduce a 0 puntos de golpe.\n\nLa criatura es Amistosa contigo y tus aliados, y actúa inmediatamente después de ti en tu recuento de Iniciativa. Puedes tomar un acción adicional para ordenar cómo se mueve la criatura y qué acción realiza en su próximo turno, como atacar a un enemigo. En ausencia de tales órdenes, la criatura actúa de manera apropiada a su naturaleza.\n\nUna vez que se han sacado tres objetos borrosos de la bolsa, la bolsa no se puede volver a utilizar hasta el siguiente amanecer.\n\n#### Bolsa gris de trucos\n\n| 1d8 | Criatura |\n|---|---|\n| 1 | comadreja |\n| 2 | Rata gigante |\n| 3 | Tejón |\n| 4 | Jabalí |\n| 5 | Pantera |\n| 6 | Tejón gigante |\n| 7 | Lobo terrible |\n| 8 | Alce gigante |\n\n#### Bolsa de trucos de Rust\n\n| 1d8 | Criatura |\n|---|---|\n| 1 | Rata |\n| 2 | Búho |\n| 3 | Mastín |\n| 4 | Cabra |\n| 5 | Cabra gigante |\n| 6 | Jabalí gigante |\n| 7 | León |\n| 8 | Jabalí marrón |\n\n#### Bolsa bronceada de trucos\n\n| 1d8 | Criatura |\n|---|---|\n| 1 | Chacal |\n| 2 | Mono |\n| 3 | Babuino |\n| 4 | Pico de hacha |\n| 5 | Oso Negro |\n| 6 | Comadreja gigante |\n| 7 | Hiena gigante |\n| 8 | Tigre |",
+    "description": "Esta bolsa hecha de tela gris, óxido o tostado parece vacía. Sin embargo, al buscar dentro de la bolsa se revela la presencia de un objeto pequeño y borroso.\n\nPuedes tomar un acción de Magia para sacar el objeto peludo de la bolsa y lanzarlo hasta 20 pies. Cuando el objeto aterriza, se transforma en una criatura que determinas tirando en la tabla que corresponde al color de la bolsa. Consulta el Manual de monstruos para conocer el bloque de estadísticas de la criatura. La criatura desaparece al amanecer siguiente o cuando se reduce a 0 puntos de golpe.\n\nLa criatura es Amistosa contigo y tus aliados, y actúa inmediatamente después de ti en tu recuento de Iniciativa. Puedes tomar un acción adicional para ordenar cómo se mueve la criatura y qué acción realiza en su próximo turno, como atacar a un enemigo. En ausencia de tales órdenes, la criatura actúa de manera apropiada a su naturaleza.\n\nUna vez que se han sacado tres objetos borrosos de la bolsa, la bolsa no se puede volver a utilizar hasta el siguiente amanecer.\n\n#### Bolsa gris de trucos\n\n| 1d8 | Criatura |\n|---|---|\n| 1 | comadreja |\n| 2 | Rata Gigante |\n| 3 | Tejón |\n| 4 | Jabalí |\n| 5 | Pantera |\n| 6 | Tejón gigante |\n| 7 | Lobo terrible |\n| 8 | Alce gigante |\n\n#### Bolsa de trucos de Rust\n\n| 1d8 | Criatura |\n|---|---|\n| 1 | Rata |\n| 2 | Búho |\n| 3 | Mastín |\n| 4 | Cabra |\n| 5 | Cabra gigante |\n| 6 | Jabalí gigante |\n| 7 | León |\n| 8 | Oso pardo |\n\n#### Bolsa bronceada de trucos\n\n| 1d8 | Criatura |\n|---|---|\n| 1 | Chacal |\n| 2 | Mono |\n| 3 | Babuino |\n| 4 | Pico de hacha |\n| 5 | Oso Negro |\n| 6 | Comadreja gigante |\n| 7 | Hiena gigante |\n| 8 | Tigre |",
     "url": "https://dnd2024.wikidot.com/magic-item:bag-of-tricks",
     "category": "other",
     "cost": null,
@@ -4867,7 +4867,7 @@
     "type": "item",
     "name": "Munición de escalador",
     "edition": "2024",
-    "source": "DND Beyond Drops - julio de 2026",
+    "source": "Lanzamientos de D&D Beyond – julio de 2026",
     "description": "Cuando golpeas una superficie sólida con esta pieza de munición mágica, la munición se adhiere a la superficie y una cuerda mágica sale de detrás de ella. La cuerda permanece en su lugar durante 1 hora o hasta que la sueltes (no se requiere ninguna acción). Puede soportar hasta 500 libras a la vez, rompiéndose si se excede ese límite. Una vez que la cuerda desaparece, la munición deja de ser mágica.\n\nSi golpeas a una criatura con esta munición, la munición se rompe inmediatamente al impactar y no causa daño al objetivo.",
     "url": "https://dnd2024.wikidot.com/magic-item:climber-s-ammunition",
     "category": "weapon",
@@ -7761,10 +7761,10 @@
     "magic": {
       "rarity": "very rare",
       "type": "armor",
-      "subtype": "Half Plate or Plate Armor",
+      "subtype": "Half-Plate Armor or Plate Armor",
       "attunement": false,
       "attunementBy": null,
-      "raw": "Armadura (media placa o armadura de placas), muy rara"
+      "raw": "Armadura (armadura de media placa o armadura de placas), muy rara"
     },
     "replaced": [
       "https://dnd5e.wikidot.com/wondrous-items:dwarven-plate"
@@ -9383,6 +9383,26 @@
     "weight": null
   },
   {
+    "id": "foiling-wedge",
+    "type": "item",
+    "name": "Cuña desbaratadora",
+    "edition": "2024",
+    "source": "D&D Beyond Drops - Diciembre de 2026",
+    "description": "Esta cuña del tamaño de una moneda es tan delgada como papel pergamino, pero parece estar hecha de una madera increíblemente dura. Como acción de Magia, puede insertar la cuña en la costura en la que se abre un cofre, una puerta, una ventana u otro contenedor o accesorio que se pueda cerrar con llave. A partir de entonces, si el objeto encajado está bloqueado o afectado por el conjuro de bloqueo arcano, puedes quitar la cuña para lanzar el conjuro de golpe, apuntando al objeto. La cuña se destruye tan pronto como se retira.",
+    "url": "https://dnd2024.wikidot.com/magic-item:foiling-wedge",
+    "category": "other",
+    "cost": null,
+    "weight": null,
+    "magic": {
+      "rarity": "common",
+      "type": "wondrous item",
+      "subtype": null,
+      "attunement": false,
+      "attunementBy": null,
+      "raw": "Objeto maravilloso, común"
+    }
+  },
+  {
     "id": "folding-boat",
     "type": "item",
     "name": "Barco plegable",
@@ -10236,7 +10256,7 @@
     "type": "item",
     "name": "Gafas de búsqueda de enemigos",
     "edition": "2024",
-    "source": "DND Beyond Drops - julio de 2026",
+    "source": "Lanzamientos de D&D Beyond – julio de 2026",
     "description": "Mientras uses estas gafas, tus ataques a distancia con armas ignoran la cobertura media y la cobertura tres cuartos.",
     "url": "https://dnd2024.wikidot.com/magic-item:goggles-of-foe-finding",
     "category": "other",
@@ -17853,6 +17873,26 @@
     ]
   },
   {
+    "id": "portable-window",
+    "type": "item",
+    "name": "Ventana portátil",
+    "edition": "2024",
+    "source": "D&D Beyond Drops - Diciembre de 2026",
+    "description": "Como acción de Magia, puedes colocar este disco plano, circular y de 5 pulgadas de diámetro en una superficie plana. Luego, el disco desaparece y la superficie a la que estaba adherido se vuelve semipermeable hasta una profundidad o espesor de 5 pies. El aire, los gases y el sonido pueden pasar a través de esta abertura, pero los líquidos y sólidos no. La abertura es imperceptible y no se puede ver a través de ella. Después de 8 horas, la superficie se reconstituye.",
+    "url": "https://dnd2024.wikidot.com/magic-item:portable-window",
+    "category": "other",
+    "cost": null,
+    "weight": null,
+    "magic": {
+      "rarity": "common",
+      "type": "wondrous item",
+      "subtype": null,
+      "attunement": false,
+      "attunementBy": null,
+      "raw": "Objeto maravilloso, común"
+    }
+  },
+  {
     "id": "portal-compass",
     "type": "item",
     "name": "Brújula del portal",
@@ -21467,6 +21507,26 @@
     }
   },
   {
+    "id": "salting-stick",
+    "type": "item",
+    "name": "Bastón de salar",
+    "edition": "2024",
+    "source": "D&D Beyond Drops - Diciembre de 2026",
+    "description": "Mientras sostiene este resistente bastón, obtendrá los siguientes beneficios.\n\n**Canalizador mágico.** Puedes usar el palo como enfoque druídico para tus conjuros.\n\n**Para calmar la sed.** Debe beber solo un octavo de galón de agua por día para evitar aumentar los niveles de agotamiento debido a la deshidratación.\n\n**Sal hiriente.** Este resistente bastón tiene 6 cargas. Mientras sostienes el palo, puedes tomar un acción de Magia y gastar 1 carga para rociar sal mágica en un cono de 15 pies. Cada criatura en el Cono obtiene CD 15 Destreza tirada de salvación, recibiendo 4d8 de daño por ácido si falla la salvación o la mitad de daño si tiene éxito.\n\nEl palo recupera 1d6 + 1 cargas gastadas diariamente al amanecer. Si gastas la última carga, tira 1d20. Con un 1, el palo se desmorona formando un montón de sal y se destruye.",
+    "url": "https://dnd2024.wikidot.com/magic-item:salting-stick",
+    "category": "other",
+    "cost": null,
+    "weight": null,
+    "magic": {
+      "rarity": "rare",
+      "type": "staff",
+      "subtype": null,
+      "attunement": true,
+      "attunementBy": "un Druida o Explorador",
+      "raw": "Bastón, poco común (requiere sintonía con un Druida o Explorador)"
+    }
+  },
+  {
     "id": "salubrious-armor",
     "type": "item",
     "name": "Armadura saludable",
@@ -22737,7 +22797,7 @@
     "type": "item",
     "name": "Cartera silenciadora",
     "edition": "2024",
-    "source": "DND Beyond Drops - Agosto de 2026",
+    "source": "D&D Beyond Drops - Agosto de 2026",
     "description": "Esta cartera mágica tiene 3 cargas y recupera 1d3 cargas gastadas diariamente al amanecer. Como acción de Magia, puedes gastar 1 carga y apretar el cordón de la cartera para infligir un maleficio silenciador a una criatura que puedas ver a 60 pies de ti. El objetivo debe tener éxito con un CD 15 Carisma tirada de salvación o quedará maldecido durante 1 minuto. Mientras el objetivo está maldito, su boca está sellada. El objetivo no puede lanzar ningún conjuro con componente verbal, consumir pociones ni ingerir comida o bebida. El objetivo realiza una salvación de Carisma de CD 15 al final de cada uno de sus turnos, poniendo fin a la maldición desde el principio si tiene éxito.",
     "url": "https://dnd2024.wikidot.com/magic-item:silencing-satchel",
     "category": "other",
@@ -23131,10 +23191,10 @@
     "magic": {
       "rarity": "common",
       "type": "armor",
-      "subtype": "Any Heavy, Medium, or Light",
+      "subtype": "Any Light, Medium, or Heavy",
       "attunement": false,
       "attunementBy": null,
-      "raw": "Armadura (cualquiera pesada, media o ligera), común"
+      "raw": "Armadura (cualquiera ligera, media o pesada), común"
     },
     "replaced": [
       "https://dnd5e.wikidot.com/wondrous-items:smoldering-armor"
@@ -24741,7 +24801,7 @@
     "type": "item",
     "name": "Capa de caminatormentas",
     "edition": "2024",
-    "source": "DND Beyond Drops - julio de 2026",
+    "source": "Lanzamientos de D&D Beyond – julio de 2026",
     "description": "Al usar esta capa, obtienes los siguientes beneficios.\n\n**Comentarios impactantes.** La capa tiene 3 cargas y recupera todas las cargas gastadas diariamente al amanecer. Puedes gastar 1 carga para lanzar Hellish Rebuke desde la capa (CD 13), y el conjuro inflige daño de Rayo o Trueno a tu elección en lugar del daño de Fuego habitual.\n\n**Resistencia a tormentas.** Tienes resistencia al daño de rayos y truenos.",
     "url": "https://dnd2024.wikidot.com/magic-item:stormwalker-s-cloak",
     "category": "other",
@@ -25197,7 +25257,7 @@
     "type": "item",
     "name": "Anillo de sincronización",
     "edition": "2024",
-    "source": "DND Beyond Drops - Agosto de 2026",
+    "source": "D&D Beyond Drops - Agosto de 2026",
     "description": "Cuando te sintonices con este anillo, elige un libro en blanco que estés tocando. A partir de entonces, cada vez que escribes algo con la mano que lleva el anillo, aparece mágicamente una copia de tu escritura en el libro elegido. La escritura mágica, como un conjuro copiado de un Pergamino de Conjuro o un glifo inscrito para el conjuro Glifo de Protección, se transcribe literalmente pero no es mágica.\n\nSi no quedan páginas en blanco en el libro o el libro está en un plano de existencia diferente al tuyo durante más de 24 horas, tu Sintonía con el anillo finaliza.",
     "url": "https://dnd2024.wikidot.com/magic-item:sync-ring",
     "category": "other",
@@ -26348,7 +26408,7 @@
     "type": "item",
     "name": "Capa que se deshace",
     "edition": "2024",
-    "source": "DND Beyond Drops - Agosto de 2026",
+    "source": "D&D Beyond Drops - Agosto de 2026",
     "description": "Cuando tomas un acción de Magia para quitar el botón de la capucha de esta capa, la tela de la capa se deshace detrás de ti dondequiera que vayas, dejando un hilo continuo. Otras criaturas pueden ver el hilo sólo si toman el acción de Buscar para buscarlo y superan una prueba de CD 15 de Sabiduría (Percepción).\n\nLa capa deja de desenredarse después de 100 millas o si tomas un acción de Magia para volver a abrocharla. Si te teletransportas mientras la capa se está desenredando, cualquier hilo desenredado se destruye inmediatamente.",
     "url": "https://dnd2024.wikidot.com/magic-item:unraveling-cloak",
     "category": "other",
@@ -26873,7 +26933,7 @@
     "type": "item",
     "name": "Varita de despiste",
     "edition": "2024",
-    "source": "DND Beyond Drops - Agosto de 2026",
+    "source": "D&D Beyond Drops - Agosto de 2026",
     "description": "Esta varita tiene 4 cargas y recupera 1d4 cargas gastadas diariamente al amanecer. Mientras sostienes la varita, puedes gastar 1 carga para lanzar Engañar desde ella.",
     "url": "https://dnd2024.wikidot.com/magic-item:wand-of-misdirection",
     "category": "other",

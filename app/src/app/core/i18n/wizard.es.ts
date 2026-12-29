@@ -255,6 +255,8 @@ export const wizardEs: Record<keyof typeof wizardEn, string> = {
   'create.equip.shopHint':
     'Pulsa un objeto para comprar uno. Los objetos mágicos sin precio en el libro usan el de la Guía del Dungeon Master según su rareza (la mitad si son pociones o pergaminos).',
   'create.equip.bought': 'Comprado',
+  'create.equip.pack.includes': 'Trae: {items}',
+  'create.equip.pack.added': '{name}: añadido al inventario: {items}.',
   'create.equip.buy': 'Comprar otro',
   'create.equip.giveBack': 'Devolver uno',
   'create.equip.estimated': '(según rareza)',

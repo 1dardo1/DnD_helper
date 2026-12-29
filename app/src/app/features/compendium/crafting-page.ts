@@ -606,7 +606,7 @@ export class CraftingPage {
 
   protected readonly items = resource({
     loader: async () => {
-      const all = (await this.compendium.all('item')).filter(isCraftable);
+      const all = (await this.compendium.all('item')).filter((i) => !i.custom && isCraftable(i));
       const rows: Row[] = all.map((item) => ({ item, p: craftProfile(item) }));
       return {
         all,

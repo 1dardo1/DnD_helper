@@ -594,6 +594,41 @@
     "spellcasting": null
   },
   {
+    "id": "barbarian/path-of-irradiance-ua",
+    "type": "subclass",
+    "name": "Path of Irradiance",
+    "edition": "2024",
+    "source": "UA 17 - Underdark Options 3 (10/12/2026)",
+    "description": "*Unleash Your Inner Light as Blazing Fury*\n\nBarbarians on this path wield magical, toxic light known as Irradiance. Irradiance corrupts everything it touches and represents an existential threat to the peoples of the Underdark. Barbarians on the Path of Irradiance embrace this power, using it to burn and blind their enemies even as it corrupts from within.  \nMost barbarians on this path were first exposed to Irradiance in the Underdark. The Deep Imaskari imbue their chosen warriors with Irradiance, but some of these champions have fled to pursue lives of their own. Irradiance is contagious, however, and spreads in unpredictable ways. It can infect people only briefly exposed to it and manifest in people who have never visited the Underdark.",
+    "url": "https://dnd2024.wikidot.com/ua:subclass-barbarian-path-of-irradiance",
+    "classId": "barbarian",
+    "shortName": "Irradiance",
+    "features": [
+      {
+        "name": "Radiant Rage",
+        "level": 3,
+        "description": "While your Rage is active, you have Resistance to Radiant damage and shed Bright Light in a 20-foot radius.  \nIn addition, creatures you hit using Reckless Attack while your Rage is active shed Bright Light in a 10-foot radius until the end of your next turn. While shining in this way, a creature can't benefit from the Invisible condition, and attack rolls against the creature have Advantage if the attacker can see it."
+      },
+      {
+        "name": "Piercing Irradiance",
+        "level": 6,
+        "description": "Enemies in the area of the light you shed while your Radiant Rage is active can't benefit from the Invisible condition. In addition, magical darkness — such as that created by the Darkness spell — in the area of this light is dispelled."
+      },
+      {
+        "name": "Infectious Irradiance",
+        "level": 10,
+        "description": "Damage you deal with Brutal Strike can be Radiant or the usual type (your choice). The following effect is now among your Brutal Strike options.\n\n- **Toxic Blow.** You infect the target with toxic Irradiance. The target has Disadvantage on attack rolls before the end of its next turn."
+      },
+      {
+        "name": "Consuming Rage",
+        "level": 14,
+        "description": "Once per turn while your Rage is active, you can deal extra damage to a target you hit with a Strength based attack. Expend a number of Hit Dice up to your Rage Damage bonus and roll them. The target takes Radiant damage equal to the total number rolled.  \nIn addition, the aura of your Irradiance expands. While your Rage is active, you shed Bright Light in a 30-foot radius."
+      }
+    ],
+    "spells": null,
+    "spellcasting": null
+  },
+  {
     "id": "barbarian/path-of-lament-ua",
     "type": "subclass",
     "name": "Path of Lament",
@@ -1179,7 +1214,7 @@
     "name": "College of Glamour",
     "edition": "2024",
     "source": "Player's Handbook",
-    "description": "*Weave Beguiling Fey Magic*  \nThe College of Glamour traces its origins to the beguiling magic of the Feywild. Bards who study this magic weave threads of beauty and terror into their songs and stories, and the mightiest among them can cloak themselves in otherworldly majesty. Their performances stir up wistful longing for forgotten innocence, evoke unconscious memories of longheld fears, and tug at the emotions of even the most hard-hearted listeners.",
+    "description": "*Weave Beguiling Fey Magic*\n\nThe College of Glamour traces its origins to the beguiling magic of the Feywild. Bards who study this magic weave threads of beauty and terror into their songs and stories, and the mightiest among them can cloak themselves in otherworldly majesty. Their performances stir up wistful longing for forgotten innocence, evoke unconscious memories of longheld fears, and tug at the emotions of even the most hard-hearted listeners.",
     "url": "https://dnd2024.wikidot.com/bard:college-of-glamour",
     "classId": "bard",
     "shortName": "Glamour",
@@ -1197,7 +1232,7 @@
       {
         "name": "Mantle of Majesty",
         "level": 6,
-        "description": "You always have the Command spell prepared.\n\nAs a Bonus Action, you cast Command without expending a spell slot, and you take on an unearthly appearance for 1 minute or until your Concentration ends. During this time, you can cast Command as a Bonus Action without expending a spell slot,\n\nAny creature Charmed by you automatically fails its saving throw against the Command you cast with this feature.\n\nOnce you use this feature, you can't use it again until you finish a Long Rest. You can also restore your use of it by expending a level 3+ spell slot (no action required)."
+        "description": "You always have the Command spell prepared.\n\nAs a Bonus Action, you cast Command without expending a spell slot, and you take on an unearthly appearance for 1 minute or until your Concentration ends. During this time, you can cast Command as a Bonus Action without expending a spell slot.\n\nAny creature Charmed by you automatically fails its saving throw against the Command you cast with this feature.\n\nOnce you use this feature, you can't use it again until you finish a Long Rest. You can also restore your use of it by expending a level 3+ spell slot (no action required)."
       },
       {
         "name": "Unbreakable Majesty",
@@ -2409,43 +2444,43 @@
     "type": "subclass",
     "name": "Freedom Domain",
     "edition": "2024",
-    "source": "UA16 - Underdark Options 2 (10.09.2026)",
-    "description": "*Spread Liberty and Break Chains*  \nThe Freedom Domain provides magic of liberation, movement, and free thought. Clerics use this magic to inspire hope among the oppressed, to help prisoners break free from their cages, and to lead revolutions in which toiling laborers throw off the chains of oppressive rule.  \nGods of freedom embody free will, choice, and rebellion against tyrannical regimes or stifling traditions. These deities protect everyone's right to determine their own destiny. In the Underdark, Eilistraee and Sehanine Moonbow both stand for freedom. Surface dwellers devoted to the cause of freedom might worship Ilmater or Meilikki instead.",
-    "url": "https://dnd2024.wikidot.com/ua:subclass-cleric-freedom-domain",
+    "source": "UA 17 - Underdark Options 3 (10/12/2026)",
+    "description": "*Spread Liberty and Break Chains*\n\nThe Freedom Domain provides magic of liberation, movement, and free thought. Clerics use this magic to inspire hope among the oppressed, to help prisoners break free from their cages, and to lead revolutions in which laborers throw off the chains of oppressive rule.  \nGods of freedom epitomize free will, choice, and rebellion against tyrannical regimes or stifling traditions. These deities protect everyone's right to determine their own destiny. In the Underdark, Eilistraee and Sehanine Moonbow both stand for freedom. Surface dwellers devoted to the cause of freedom might worship Ilmater or Meilikki instead.",
+    "url": "https://dnd2024.wikidot.com/ua:subclass-cleric-freedom-domain2",
     "classId": "cleric",
-    "shortName": "Freedom",
+    "shortName": "Freedom Domain (UA17 - 10.12.2026)",
     "features": [
       {
         "name": "Freedom Domain Spells",
         "level": 3,
-        "description": "Your connection to this divine domain ensures you always have certain spells ready. When you reach a Cleric level specified in the Freedom Domain Spells table, you thereafter always have the listed spells prepared.\n\n### Freedom Domain Spells\n\n| Cleric Level | Prepared Spells |\n|---|---|\n| 3 | Expeditious Retreat, Jump, Knock, Misty Step |\n| 5 | Fly, Gaseous Form |\n| 7 | Dimension Door, Freedom of Movement |\n| 9 | Passwall, Tree Stride |"
+        "description": "Your connection to this divine domain ensures you always have certain spells ready. When you reach a Cleric level specified in the Freedom Domain Spells table, you thereafter always have the listed spells prepared.\n\n### Freedom Domain Spells\n\n| Cleric Level | Prepared Spells |\n|---|---|\n| 3 | Featherfall, Jump, Knock, Misty Step |\n| 5 | Fly, Gaseous Form |\n| 7 | Dimension Door, Freedom of Movement |\n| 9 | Greater Restoration, Passwall |"
       },
       {
         "name": "Invoke Liberty",
         "level": 3,
-        "description": "As a Magic Action, you present your Holy Symbol and expend a use of your Channel Divinity. Each allied creature within a 30-foot Emanation originating from you can end one of the following conditions on itself (its choice): Frightened, Grappled, Paralyzed, or Restrained. The creature can then use its Reaction to move up to its Speed without provoking Opportunity Attacks.  \nWhen you reach Cleric level 9, the list of conditions your allies can choose to end expands to include Charmed and Petrified."
+        "description": "As a Magic Action, you present your Holy Symbol and expend a use of your Channel Divinity. Each allied creature within a 30-foot Emanation originating from you can end one of the following conditions on itself (its choice): Charmed, Frightened, Grappled, or Restrained. The creature can then use its Reaction to move up to its Speed without provoking Opportunity Attacks.  \nWhen you reach Cleric level 9, the list of conditions your allies can choose to end expands to include Paralyzed, Petrified, and Stunned."
       },
       {
         "name": "Unencumbered Grace",
         "level": 3,
-        "description": "While you aren't wearing armor, your base Armor Class equals 10 plus your Dexterity and Wisdom modifiers. You can use a Shield and still gain this benefit.  \nIn addition, you gain Proficiency in Acrobatics. If you already have Proficiency in Acrobatics, you gain Expertise in it instead."
+        "description": "While you aren't wearing armor, your base Armor Class equals 10 plus your Dexterity and Wisdom modifiers. You can use a Shield and still gain this benefit.  \nIn addition, you gain proficiency in Acrobatics. If you already have proficiency in Acrobatics, you gain Expertise in it instead."
       },
       {
         "name": "Unstoppable",
         "level": 6,
-        "description": "You mystical connection to freedom allows you to swiftly navigate obstacles. Your movement is unaffected by Difficult Terrain.  \nIn addition, you gain proficiency in Dexterity saving throws. If you already have this proficiency, you instead gain proficiency with one saving throw in which you lack it."
+        "description": "You can call upon divine powers of freedom to escape enemies and work magic. When you do, you can take a Bonus Action to cast a cantrip and move up to your Speed; this movement doesn't provoke Opportunity Attacks.  \nOnce you use this ability, you can't do so again until you finish a Short or Long Rest.  \nIn addition, you gain proficiency in Dexterity saving throws. If you already have this proficiency, you instead gain proficiency with one saving throw in which you lack it."
       },
       {
-        "name": "Avatar of Freedom",
+        "name": "Word of Freedom",
         "level": 17,
-        "description": "As a Bonus Action, you can manifest a 30-foot Emanation that surrounds you for 10 minutes. It ends early if you dismiss it (no action required) or have the Incapacitated condition. This Emanation has the following effects:\n\n• Whenever an ally enters the Emanation for the first time on a turn or starts its turn there, the ally's Speed increases by 30 feet until the end of the ally's next turn.\n\n• The movement of allies within the Emanation is unaffected by Difficult Terrain.\n\n• Allies within the Emanation have Advantage on Dexterity checks.\n\nOnce you use this ability, you can't do so again until you finish a Short or Long Rest."
+        "description": "You can take a Magic Action to utter a holy word of freedom. When you do, you cast Freedom of Movement without expending a spell slot. The spell targets all allies within 30 feet of you. Targets' Speed also increases by 30 feet for the duration of the spell.  \nOnce you use this ability, you can't do so again until you finish a Long Rest."
       }
     ],
     "spells": [
       {
         "classLevel": 3,
         "spells": [
-          "Expeditious Retreat",
+          "Feather Fall",
           "Jump",
           "Knock",
           "Misty Step"
@@ -2468,8 +2503,8 @@
       {
         "classLevel": 9,
         "spells": [
-          "Passwall",
-          "Tree Stride"
+          "Greater Restoration",
+          "Passwall"
         ]
       }
     ],
@@ -3906,41 +3941,41 @@
     "type": "subclass",
     "name": "Circle of Spores",
     "edition": "2024",
-    "source": "UA16 - Underdark Options 2 (10.09.2026)",
-    "description": "*Steward the Cycle of Life, Death, and Decay*  \nDruids of the Circle of Spores find beauty in decay. They revere the ability of mold and other fungi to grow from and transform lifeless material. These Druids believe that life and death are parts of a grand cycle, where each stage feeds into the next.  \nDruids of the Circle of Spores also see undeath as a part of this grand cycle so long as it's temporary. But all things must eventually decompose to make room for new life. Undead that seek to replace all life with undeath or that try to avoid passing to a final rest violate the cycle and must be thwarted.",
-    "url": "https://dnd2024.wikidot.com/ua:subclass-druid-circle-of-spores",
+    "source": "UA17 - Underdark Options 3 (10.12.2026)",
+    "description": "*Steward the Cycle of Life, Death, and Decay*\n\nDruids of the Circle of Spores find beauty in decay. They revere the ability of mold and other fungi to grow from and transform lifeless material. These Druids believe that life and death are parts of a grand cycle, where each stage feeds into the next.",
+    "url": "https://dnd2024.wikidot.com/ua:subclass-druid-circle-of-spores2",
     "classId": "druid",
-    "shortName": "Spores",
+    "shortName": "Spores (UA17 - 10.12.2026)",
     "features": [
       {
         "name": "Circle Spells",
         "level": 3,
-        "description": "When you reach a Druid level specified in the Circle of Spores Spells table, you thereafter always have the listed spells prepared.\n\n### Circle of Spores Spells\n\n| Druid Level | Prepared Spells |\n|---|---|\n| 3 | Blindness/Deafness, Charm Person, Chill Touch |\n| 5 | Animate Dead |\n| 7 | Confusion |\n| 9 | Contagion |"
+        "description": "When you reach a Druid level specified in the Circle of Spores Spells table, you thereafter always have the listed spells prepared.\n\n### Circle of Spores Spells\n\n| Druid Level | Prepared Spells |\n|---|---|\n| 3 | Blindness/Deafness, Charm Person, Chill Touch, Gentle Repose |\n| 5 | Animate Dead, Gaseous Form |\n| 7 | Blight, Confusion |\n| 9 | Cloudkill, Contagion |"
       },
       {
         "name": "Halo of Spores",
         "level": 3,
-        "description": "Invisible spores fill a 10-foot Emanation originating from you, providing you with a telepathic link to those who step inside. You have telepathy with a range of 10 feet. If you already have telepathy, your range increases by 10 feet.  \nAdditionally, when a creature you can see moves into your Emanation or starts its turn there, you can use your Reaction to infect the creature with your spores. The target makes a Constitution saving throw against your spell save DC. On a failed save, the target takes 1d4 Necrotic damage. On a success, the target has Disadvantage on its next attack roll before the end of its turn.  \nThe Necrotic damage increases to 1d6 at 6th level, 1d8 at 10th level, and 1d10 at 14th level."
+        "description": "Invisible spores fill a 10-foot Emanation originating from you, granting you the following benefits.  \n**Mycelial Grasp.** Your spores extend your magic's reach. When you cast a spell with a range of Touch, your range instead equals your Halo of Spores range.  \n**Rapport Spores.** You have telepathy with a range equal to your Halo of Spores range. If you already have telepathy, its range increases by 10 feet."
       },
       {
         "name": "Symbiotic Entity",
         "level": 3,
-        "description": "As a Bonus Action, you can expend a use of your Wild Shape feature to waken your spores, rather than for shape-shifting. When you waken your spores, you gain a number of Temporary Hit Points equal to four times your Druid level. This awakening lasts for 10 minutes. It ends early if you dismiss it (no action required), have the Incapacitated condition, or use this feature again. While your spores are awakened, you gain the following benefits.\n\n**Deadly Halo.** When you deal your Halo of Spores damage, roll the damage die a second time and add the number rolled to the total.\n\n**Entropic Empowerment.** Once per turn, you can deal an extra 1d6 Necrotic damage to a target you hit with a melee attack roll using a weapon or an Unarmed Strike."
+        "description": "As a Bonus Action, you can expend a use of your Wild Shape feature to awaken your spores, rather than for shape-shifting. When you do so, you gain a number of Temporary Hit Points equal to four times your Druid level. This awakening lasts for 10 minutes. It ends early if you dismiss it (no action required), have the Incapacitated condition, or use this feature again. While your spores are awakened, you gain the following benefits.  \n**Deadly Halo.** When a creature you can see moves into the Emanation created by your Halo of Spores or starts its turn there, you can take a Reaction to infect the creature with your spores. The target makes a Constitution saving throw against your spell save DC. On a failed save, the target takes 2d4 Necrotic damage.  \nThe Necrotic damage increases to 2d6 at level 6, 2d8 at level 10, and 2d10 at level 14.  \n**Accelerated Decay.** Once per turn, you can deal an extra 1d6 Necrotic damage to a target you hit with a melee attack roll using a spell, a weapon, or an Unarmed Strike."
       },
       {
         "name": "Fungal Infestation",
         "level": 6,
-        "description": "Your spores can infest a corpse and animate it. If a Beast or Humanoid that is Small or Medium dies within 10 feet of you, you can take a Reaction to reanimate it, causing it to stand up immediately with 1 Hit Point. If your Symbiotic Entity feature is active, you can transfer any number of Temporary Hit Points you have to your reanimated creature as part of this Reaction.  \nThe creature uses the Zombie stat block in the Player's Handbook. It remains animate for 1 hour, at which time it dies. The animation ends early if you end it as a Bonus Action or if the zombie drops to 0 Hit Points.  \nThe zombie is an ally to you and your allies. In combat, the zombie shares your Initiative count, but it takes its turn immediately after yours. It obeys your mental commands (no action required by you). If you don't issue any, it takes the Dodge action and uses its movement to avoid danger.  \nYou can use this feature a number of times equal to your Wisdom modifier (minimum of once), and you regain all expended uses of it when you finish a Long Rest."
+        "description": "If a Small or Medium creature that isn't a Construct dies within 30 feet of you, you can immediately repurpose its corpse with your spores (no action required). Choose one of the following options.  \nYou can use this feature a number of times equal to your Wisdom modifier (minimum of once), and you regain all expended uses of it when you finish a Long Rest.  \n**Grasping Mycelia.** Mycelia sprout from the corpse and lash out at enemies. Each creature of your choice within 15 feet of the corpse makes a Strength saving throw against your spell save DC. On a failed save, a creature takes 1d6 Necrotic damage and is pulled up to 5 feet toward the corpse. This damage increases to 1d10 at level 14.  \n**Network Extension.** You cause a second Halo of Spores to surround the corpse in a 10-foot Emanation for 1 minute. You can activate any Halo of Spores or Symbiotic Entity ability in the corpse's Emanation as though it were your own.  \n**Rapid Decomposition.** Your spores rapidly decompose the corpse, destroying it and restoring Hit Points to you or another creature you can see within 30 feet of the corpse. The number of Hit Points is equal to 4 times your Druid level."
       },
       {
-        "name": "Explosive Burst",
+        "name": "Improved Halo of Spores",
         "level": 10,
-        "description": "When an Undead creature you created dies, it explodes in a burst of spores. Each creature you choose within 10 feet of the dead creature makes a Constitution saving throw against your spell save DC, taking 2d8 Necrotic damage on a failure or half as much on a success."
+        "description": "Your Halo of Spores is now a 20-foot Emanation. Additionally, when you awaken your Symbiotic Entity, you gain the following benefit.  \n**Obfuscating Spores.** A creature that takes damage from the Deadly Halo benefit of your Symbiotic Entity also has the Blinded condition until the end of its next turn."
       },
       {
         "name": "Fungal Body",
         "level": 14,
-        "description": "You have Immunity to the Blinded, Deafened, Frightened, and Poisoned conditions. Any Critical Hit against you counts as a normal hit instead, unless you have the Incapacitated condition.  \nAdditionally, if you have the Unconscious condition, your spores take over your body's motor functions to steer you to safety. The Unconscious condition doesn't make your Speed 0. On your turn, your spores direct your movement, keeping you near allies and away from danger."
+        "description": "You have Immunity to the Blinded, Deafened, Frightened, and Poisoned conditions. Any Critical Hit against you counts as a normal hit instead, unless you have the Incapacitated condition.  \nAdditionally, if you have the Unconscious condition, your spores take over your body's motor functions to steer you to safety. The Unconscious condition doesn't reduce your Speed to 0. On your turn, your spores direct your movement, moving you away from enemies by the safest route."
       }
     ],
     "spells": [
@@ -3949,24 +3984,28 @@
         "spells": [
           "Blindness/Deafness",
           "Charm Person",
-          "Chill Touch"
+          "Chill Touch",
+          "Gentle Repose"
         ]
       },
       {
         "classLevel": 5,
         "spells": [
-          "Animate Dead"
+          "Animate Dead",
+          "Gaseous Form"
         ]
       },
       {
         "classLevel": 7,
         "spells": [
+          "Blight",
           "Confusion"
         ]
       },
       {
         "classLevel": 9,
         "spells": [
+          "Cloudkill",
           "Contagion"
         ]
       }
@@ -4251,7 +4290,7 @@
       {
         "name": "Circle of the Sea Spells",
         "level": 3,
-        "description": "When you reach a Druid level specified in the Circle of the Sea Spells table, you thereafter always have the listed spells prepared.\n\n##### Circle of the Sea Spells\n\n| Druid Level | Prepared Spells |\n|---|---|\n| 3 | Fog Cloud, Gust of Wind, Ray of Frost, Thunderwave |\n| 5 | Lightning Bolt, Water Breathing |\n| 7 | Control Water, Ice Storm |\n| 9 | Conjure Elemental, Hold Monster |"
+        "description": "When you reach a Druid level specified in the Circle of the Sea Spells table, you thereafter always have the listed spells prepared.\n\n##### Circle of the Sea Spells\n\n| Druid Level | Prepared Spells |\n|---|---|\n| 3 | Fog Cloud, Gust of Wind, Ray of Frost, Shatter, Thunderwave |\n| 5 | Lightning Bolt, Water Breathing |\n| 7 | Control Water, Ice Storm |\n| 9 | Conjure Elemental, Hold Monster |"
       },
       {
         "name": "Wrath of the Sea",
@@ -4281,6 +4320,7 @@
           "Fog Cloud",
           "Gust of Wind",
           "Ray of Frost",
+          "Shatter",
           "Thunderwave"
         ]
       },
@@ -4498,6 +4538,77 @@
     "adjustments": [
       "Levels moved to the 2024 Druid subclass levels [3, 6, 10, 14] (2→3)"
     ]
+  },
+  {
+    "id": "druid/circle-of-vermin",
+    "type": "subclass",
+    "name": "Circle of Vermin",
+    "edition": "2024",
+    "source": "D&D Beyond Drops - December 2026",
+    "description": "*Find Power in Pernicious Pests*\n\nDruids of the Circle of Vermin find solace and power in the company of creatures shunned by polite society. They are friends with and champions of the tiny, unobserved beasts living in the shadows beneath our feet and lurking in our walls.\n\n**Vermin Connection**\n\n| 1d6 | You Are Drawn to Vermin Because... |\n|---|---|\n| 1 | They were your closest friends and companions growing up in the city streets. |\n| 2 | You believe the power of many is always mightier than the strength of a few. |\n| 3 | You, like they, are often feared and misunderstood. |\n| 4 | You are fascinated by their incredible diversity. |\n| 5 | They are the unsung heroes that steward the natural and necessary cycles of life and death. |\n| 6 | You draw immense comfort in knowing that wherever you go, one of your friends is always nearby. |",
+    "url": "https://dnd2024.wikidot.com/druid:circle-of-vermin",
+    "classId": "druid",
+    "shortName": "Vermin",
+    "features": [
+      {
+        "name": "Circle of Vermin Spells",
+        "level": 3,
+        "description": "When you reach a Druid level specified in the Circle of Vermin Spells table, you thereafter always have the listed spells prepared.\n\n**Circle of Vermin Spells**\n\n| Druid Level | Circle Spells |\n|---|---|\n| 3 | Animal Friendship, Animal Messenger, Expeditious Retreat, Pass Without Trace |\n| 5 | Conjure Animals, Fear |\n| 7 | Conjure Vermin, Phantasmal Killer |\n| 9 | Insect Plague, Yolande's Regal Presence |"
+      },
+      {
+        "name": "Vermin Companions",
+        "level": 3,
+        "description": "When you use your Wild Companion feature to cast Find Familiar, you can choose one of the normal forms for your familiar or one of the following special forms: Swarm of Bats, Swarm of Piranhas, or Swarm of Rats. In addition to the normal benefits of the Find Familiar spell, when your familiar uses a swarm form, it gains the following benefits.\n\n**Biting Menace.** If the swarm is occupying another creature's space when the swarm ends its turn, that creature takes 1d10 Piercing damage. Allies and other creatures you designate aren't damaged by this effect.\n\n**Underfoot.** The space within a 5-foot Emanation originating from the swarm is Difficult Terrain for your enemies, unless the swarm has the Incapacitated condition or its Speed is reduced to 0."
+      },
+      {
+        "name": "Strengthened Swarm",
+        "level": 6,
+        "description": "Your Vermin Companions feature grants the following benefits while you have a familiar with a swarm form summoned.\n\n**Greater Vigor.** When you summon your swarm familiar, its Hit Points and Hit Point maximum increases by a number equal to three times your Druid level. In addition, it gains a bonus to its AC equal to your Wisdom modifier.\n\n**Scamper.** You gain the ability to move up, down, and across vertical surfaces and along ceilings, while leaving your hands free. You also gain a Climb Speed equal to your Speed.\n\n**Vile Bites.** Your swarm familiar's Biting Menace can deal its normal damage type or Necrotic damage. You make this choice each time your swarm familiar deals damage."
+      },
+      {
+        "name": "Vermin Protectors",
+        "level": 10,
+        "description": "As a Bonus Action, you can manifest a 5-foot Emanation that appears as a swarm of intangible nature spirits (appearing as vermin of your choice) that surrounds you for 10 minutes. It ends early if you dismiss it (no action required), manifest it again, or have the Incapacitated condition. While active, the spirits confer the following benefits.\n\n**Cloak of Scurrying Limbs.** When you manifest the Emanation, you can take the Disengage and Dash actions as part of that Bonus Action. While the Emanation is active, you can take a Bonus Action to take both of those actions.\n\n**Infectious Bites.** When you hit a creature with a melee or ranged attack roll or your swarm familiar deals damage using Biting Menace, you can confer an infestation of your spirit swarm to the target. The target must succeed on a Constitution saving throw against your spell save DC, or it takes 1d8 Necrotic damage and is pushed 10 feet away from you.\n\nOnce you use this feature, you can't do so again until you finish a Long Rest. You can also restore a use of the feature by expending a use of Wild Shape (no action required)."
+      },
+      {
+        "name": "Vermin Dominion",
+        "level": 14,
+        "description": "Your Vermin Companions feature grants the following benefits while you have a familiar with a swarm form summoned.\n\n**Biting Assault.** When your swarm familiar deals damage using Biting Menace, the target must succeed on a Strength saving throw against your spell save DC or have the Prone condition.\n\n**Swarm Defense.** While Vermin Protectors is active, you gain Resistance to Bludgeoning, Piercing, and Slashing damage."
+      }
+    ],
+    "spells": [
+      {
+        "classLevel": 3,
+        "spells": [
+          "Animal Friendship",
+          "Animal Messenger",
+          "Expeditious Retreat",
+          "Pass Without Trace"
+        ]
+      },
+      {
+        "classLevel": 5,
+        "spells": [
+          "Conjure Animals",
+          "Fear"
+        ]
+      },
+      {
+        "classLevel": 7,
+        "spells": [
+          "Conjure Vermin",
+          "Phantasmal Killer"
+        ]
+      },
+      {
+        "classLevel": 9,
+        "spells": [
+          "Insect Plague",
+          "Yolande's Regal Presence"
+        ]
+      }
+    ],
+    "spellcasting": null
   },
   {
     "id": "druid/circle-of-wildfire",
@@ -5798,7 +5909,7 @@
       {
         "name": "Dreaded Appearance",
         "level": 7,
-        "description": "When you use Tactical Shift, you can teleport to an unoccupied space you can see within 30 feet of yourself instead of moving.\n\nImmediately after you reappear, you can briefly take on the appearance of creatures' fears, visible only to those creatures. Each creature of your choice within a 10-foot Emanation originating from you makes a Wisdom saving throw (DC equals 8 plus your Wisdom modifier and your Proficiency Bonus). On a failed save, a target takes Psychic damage equal to a roll of your Despairing Strike die and has the Frightened condition until the end of your next turn. On a successful save, it takes half damage only.\n\nOnce you take on this appearance, you can't do so again until you finish a Short or Long Rest."
+        "description": "When you use Tactical Shift, you can teleport to an unoccupied space you can see within 30 feet of yourself instead of moving.\n\nImmediately after you reappear, you can briefly take on the appearance of creatures' fears, visible only to those creatures. Each creature of your choice within a 5-foot Emanation originating from you makes a Wisdom saving throw (DC equals 8 plus your Wisdom modifier and your Proficiency Bonus). On a failed save, a target takes Psychic damage equal to a roll of your Despairing Strike die and has the Frightened condition until the end of your next turn. On a successful save, it takes half damage only."
       },
       {
         "name": "Unsettled Strikes",
@@ -8852,7 +8963,10 @@
           0
         ]
       ]
-    }
+    },
+    "replaced": [
+      "https://dnd5e.wikidot.com/rogue:arcane-trickster"
+    ]
   },
   {
     "id": "rogue/assassin",
@@ -12097,7 +12211,7 @@
         "description": "Choose two Wizard spells from the Abjuration school, each of which must be no higher than level 2, and add them to your spellbook for free.\n\nIn addition, whenever you gain access to a new level of spell slots in this class, you can add one Wizard spell from the Abjuration school to your spellbook for free. The chosen spell must be of a level for which you have spell slots."
       },
       {
-        "name": "Arcane ward",
+        "name": "Arcane Ward",
         "level": 3,
         "description": "You can weave magic around yourself for protection. When you cast an Abjuration spell with a spell slot, you can simultaneously use a strand of the spell's magic to create a magical ward on yourself that lasts until you finish a Long Rest. The ward has a Hit Point maximum equal to twice your Wizard level plus your Intelligence modifier. Whenever you take damage, the ward takes the damage instead, and if you have any Resistances or Vulnerabilities, apply them before reducing the ward's Hit Points. If the damage reduces the ward to 0 Hit Points, you take any remaining damage. While the ward has 0 Hit Points, it can't absorb damage, but its magic remains.\n\nWhenever you cast an Abjuration spell with a spell slot, the ward regains a number of Hit Points equal to twice the level of the spell slot. Alternatively, as a Bonus Action, you can expend a spell slot, and the ward regains a number of Hit Points equal to twice the level of the spell slot expended.\n\nOnce you create the ward, you can't create it again until you finish a Long Rest."
       },
@@ -12520,36 +12634,36 @@
     "type": "subclass",
     "name": "Imaskarcanist",
     "edition": "2024",
-    "source": "UA15 - Underdark Options (20.08.2026)",
-    "description": "*Master the Secrets of Unlight and the Artifacts of Ancient Imaskar*  \nImaskarcanists have learned the ancient secrets of Deep Imaskar, a once-human society living in the deepest depths of the Underdark. Through these eldritch arts—taught to the Deep Imaskari by sentient artifacts called the Imaskarcana - they have mastered the power of Unlight, a brilliant, destructive, and infectious energy that can be used to both heal and destroy. With this power, the Deep Imaskari have launched a war of conquest to bring light to every corner of the Underdark. Each Imaskarcanist must decide for themself whether to aid the conquering army or use their power against it and preserve the comforting darkness of the world below.",
-    "url": "https://dnd2024.wikidot.com/ua:subclass-wizard-imaskarcanist",
+    "source": "UA17 - Underdark Options 3 (10.12.2026)",
+    "description": "*Master the Toxic Power of Irradiance*\n\nImaskarcanists study the ancient secrets of Deep Imaskar, a once-human society living in the deepest depths of the Underdark. Through these eldritch arts—taught by sentient Artifacts collectively called the Imaskarcana—the Deep Imaskari have mastered the power of Irradiance, a magical, toxic light that is both infectious and all-consuming.  \nUnder the leadership of a new general, the Deep Imaskari have gone to war against their aboleth neighbors, driving mind flayers, kuo-toa, and other Underdark inhabitants upwards and sowing chaos.  \nSome Imaskarcanists serve Deep Imaskar in this war, but others travel the Underdark and the world above, continuing their studies and questing for lost or hidden artifacts.",
+    "url": "https://dnd2024.wikidot.com/ua:subclass-wizard-imaskarcanist2",
     "classId": "wizard",
-    "shortName": "Imaskarcanist",
+    "shortName": "Imaskarcanist (UA17 - 10.12.2026)",
     "features": [
       {
-        "name": "Unlight Adept",
+        "name": "Irradiance Adept",
         "level": 3,
-        "description": "You know how to weave Unlight into your damaging spells. When you cast a spell that deals Acid, Cold, Fire, Lightning, or Thunder damage, you can change that damage type to Radiant.  \nIn addition, Dim Light created by spells you cast is Bright Light instead."
+        "description": "You know how to weave Irradiance into your damaging spells. When you cast a spell that deals Acid, Cold, Fire, Lightning, Poison, or Thunder damage, you can change that damage type to Radiant.  \nIn addition, Dim Light created by spells you cast is Bright Light instead."
       },
       {
-        "name": "Unlight Invigoration",
+        "name": "Irradiance Invigoration",
         "level": 3,
-        "description": "You can imbue creatures with Unlight drawn from your own energy, making them stronger and fiercer.  \nAs a Bonus action, choose a willing creature you can see within 30 feet of you and roll one or two of your Hit Point Dice. Those dice are then expended. The target gains Temporary Hit Points equal to the total rolled plus your Intelligence modifier, and until the target has no Temporary Hit Points, it has Advantage on Strength checks and sheds Bright Light in a 10-foot radius."
+        "description": "You can imbue creatures with Irradiance, making them stronger and fiercer. As a Bonus action, choose a willing creature you can see within 30 feet of you.  \nThe target gains Temporary Hit Points equal to 3d6 plus your Intelligence modifier. For as long as it has Temporary Hit Points, it sheds Bright Light in a 10-foot radius, and once per turn when it hits with a Strength-based attack, it deals extra Radiant damage equal to your Intelligence modifier.  \nYou can use this feature a number of times equal to your Proficiency Bonus. You regain all expended uses when you finish a Long Rest."
       },
       {
-        "name": "Unlight Restoration",
+        "name": "Explosive Irradiance",
         "level": 6,
-        "description": "You can wield the restorative effects of Unlight to heal injuries and remove harmful effects. As a Bonus action, choose a creature you can see within 30 feet of you and roll one or two of your Hit Point Dice. Those dice are then expended. The target regains Hit Points equal to the total rolled and sheds Bright Light in a 10-foot radius until the end of its next turn.  \nIf you expended two Hit Point Dice, you can choose to end one of the following conditions on the target: Blinded, Deafened, Paralyzed, or Poisoned. If you do, the target does not regain Hit Points."
+        "description": "When a creature that you can see within 60 feet of you is reduced to 0 Hit Points, you can take a Reaction to cause the creature to explode in a burst of Irradiance. Roll a number of d6s equal to half your Wizard level. Creatures in a 10foot Emanation originating from the target must succeed on a Constitution saving throw against your spell save DC or take Radiant damage equal to the total rolled.  \nOnce you use this ability, you can't do so again until you finish a Short or Long Rest."
       },
       {
         "name": "Secrets of Deep Imaskar",
         "level": 10,
-        "description": "Your research into the secrets of the *Imaskarcana* grants you the following benefits.\n\n**Imaskarcana Lore.** You can attune yourself to a magic item as a Magic action. Once you use this feature, you can't do so again until you finish a Long Rest.\n\n**Piercing Unlight.** Your spells ignore Resistance to Radiant damage.\n\n**Unlight Resilience.** You gain Resistance to Radiant damage.\n\n**Imaskar Seals.** You always have the Glyph of Warding spell prepared and can cast it once without a spell slot. When you cast the spell in this way, you don't need Material components, you cast the spell as if using a spell slot equal to the highest Wizard spell slot you have. Any previous glyph you created in this way is broken, and its spell ends without being triggered. You regain the ability to cast Glyph of Warding in this way when you finish a Long Rest."
+        "description": "Your research into the secrets of the Imaskarcana grants you the following benefits.  \n**Imaskar Seals.** You always have the Glyph of Warding spell prepared and can cast it once without a spell slot. When you cast the spell in this way, you don't need Material components, and you cast the spell as if using the highest Wizard spell slot you have. Any previous glyph you created in this way is broken, and its spell ends without being triggered.  \nYou regain the ability to cast Glyph of Warding in this way when you finish a Long Rest.  \n**Imaskarcana Lore.** You can attune yourself to a magic item as a Magic action. Once you use this benefit, you can't do so again until you finish a Long Rest.  \n**Irradiance Mastery.** Your spells ignore Resistance to Radiant damage, and you gain Resistance to Radiant damage."
       },
       {
-        "name": "Doom of Unlight",
+        "name": "Doom of Irradiance",
         "level": 14,
-        "description": "You can curse your enemies with corrosive Unlight, and the only escape from the curse is physical violence or an explosive death.  \nWhen a creature takes Radiant damage from a spell you cast, you can take a Reaction to curse that creature with Unlight. The creature makes a Constitution save against your spell save DC. On a failure, the creature is cursed. Until the curse ends, the target suffers the following effects:\n\n• The target emits Bright Light in a 20-foot radius.\n\n• Attack rolls against the target have Advantage.\n\n• At the start of each of the target's turns, it takes Radiant damage equal to your character level.\n\n• The target has Advantage on Strength checks and melee attack rolls.\n\n• If the target hits another creature with a melee attack roll, the target can repeat the Constitution save, ending this curse on a success.\n\n• If the target is reduced to 0 Hit Points, it explodes.  \nRoll a number of d8s equal to half your character level. Creatures in a 10-foot Emanation centered on the target take Radiant damage equal to the total rolled.\n\nOnce you have attempted to curse a creature using this feature, you can't do so again until you finish a Long Rest or until you expend a level 6+ spell slot (no action required)."
+        "description": "You can curse your enemies with toxic Irradiance that burns them from the inside out.  \nWhen a creature takes Radiant damage from a spell you cast, you can take a Reaction to curse that creature with Irradiance. The creature makes a Constitution saving throw against your spell save DC. On a successful save, your use of this ability isn't expended. On a failure, the creature is cursed. Until the curse ends, the target suffers the following effects:\n\n• The creature has the Poisoned condition.  \n• Attack rolls against the target have Advantage.  \n• The target emits Bright Light in a 20-foot radius and can't benefit from the Invisible condition.  \n• At the start of each of the target's turns, it takes Radiant damage equal to your Wizard level.\n\nThe creature repeats the save at the end of each of its turns, ending the effect on a success.  \nOnce you have cursed a creature using this feature, you can't do so again until you finish a Long Rest or expend a level 6+ spell slot (no action required)."
       }
     ],
     "spells": null,

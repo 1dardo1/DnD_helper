@@ -32,7 +32,9 @@
       }}</span>
     </p>
     <app-section-jump [root]="article" />
-    @if (e.custom) {
+    @if (e.type === 'item') {
+      <app-custom-item-panel [item]="asItem(e)" />
+    } @else if (e.custom) {
       <app-custom-background-panel [background]="$any(e)" />
     }
 

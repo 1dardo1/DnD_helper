@@ -268,6 +268,8 @@ export interface SheetPdfInput {
   spells: PdfSpellRow[];
   /** One line per item ("Espada larga x1 (equipado)"). */
   equipment: string[];
+  /** Magic items the character is attuned to (the three lines of the sheet). */
+  attuned?: string[];
   coins: { cp: number; sp: number; ep: number; gp: number; pp: number };
   notes: string;
 }
@@ -1237,8 +1239,11 @@ function page2(pg: Pg, d: SheetPdfInput, appendix: Appendix[]): PdfSpellRow[] {
   );
   pg.caption(L.attunement, 573, 826);
   for (let n = 0; n < 3; n++) {
-    pg.diamond(580, 846 + n * 25, 5, false);
+    // a fourth one shares the last line
+    const name = (n < 2 ? d.attuned?.slice(n, n + 1) : d.attuned?.slice(2))?.join(', ') ?? '';
+    pg.diamond(580, 846 + n * 25, 5, !!name);
     pg.line(592, 849 + n * 25, 814, 849 + n * 25, 'soft');
+    pg.fit(name, 594, 846 + n * 25, 218, 6.4, { min: 4.5 });
   }
   // coins
   pg.box(565, 930, 257, 105);

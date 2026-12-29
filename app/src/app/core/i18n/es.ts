@@ -236,17 +236,17 @@ export const es: Record<keyof typeof en, string> = {
   'gear.configure': 'Elegir base de {name}',
   'gear.price': 'Precio: {price}',
   'gear.up.on': 'Mejora de',
-  'gear.up.applied': '+{n} al ataque y al daño (a distancia)',
+  'gear.up.applied': '+{n} al ataque y al daño',
   'gear.up.rangedOnly': '+{n} solo en ataques a distancia (no cuerpo a cuerpo)',
   'gear.up.ignores': 'ignora',
   'gear.up.freeAmmo': 'crea munición mágica si te falta',
   'gear.up.pick': 'Elige el arma a la que mejora',
   'gear.up.broken':
     'Su arma ya no está en el inventario (o ya no vale): sin efecto hasta elegir otra',
-  'gear.up.noHost': 'Necesitas tener antes en el inventario un arma con munición.',
+  'gear.up.noHost': 'Necesitas tener antes en el inventario un arma a la que sirva.',
   'gear.up.stack': 'Se suma al +{n} del arma (son objetos distintos): total +{total}',
   'gear.up.hostFirst':
-    'Necesitas tener antes un arma con munición (en el inventario o en la cesta).',
+    'Necesitas tener antes un arma a la que sirva (en el inventario o en la cesta).',
   'gear.up.lost': 'Sin arma: se quitó la que mejoraba',
   'gear.basket': '{name} ({base})',
   'sheet.what.class': 'la clase',
@@ -1634,6 +1634,9 @@ export const es: Record<keyof typeof en, string> = {
   'homebrew.err.qty': 'Cada cantidad debe estar entre 1 y 99.',
   'homebrew.backup.imported':
     'Trasfondos propios: {count} importados, {skipped} ya estaban al día.',
+  'homebrew.backup.items': 'Objetos propios: {count} importados, {skipped} ya estaban al día.',
+  'sheet.warn.customItemMissing':
+    'El objeto propio «{name}» no está en este dispositivo: se ha borrado o aún no se ha sincronizado. Sigue en el equipo, pero su daño, su CA o su bonificador no cuentan.',
   'sheet.warn.customBackgroundMissing':
     'El trasfondo propio «{id}» aún no está en este dispositivo. Sincroniza (o importa la copia que lo tenga) para ver sus bonificaciones.',
 

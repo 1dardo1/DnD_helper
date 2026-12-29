@@ -131,5 +131,5 @@ describe('retrieval evaluation on the real compendium', () => {
       expect(m.hit5, `${name} hit@5`).toBeGreaterThanOrEqual(floor.hit5);
       expect(m.mrr, `${name} MRR`).toBeGreaterThanOrEqual(floor.mrr);
     }
-  });
+  }, 30_000); // ~4 s alone on the real compendium; the default 5 s fails on a busy machine
 });

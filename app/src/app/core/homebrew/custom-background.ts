@@ -201,7 +201,7 @@ export function equipmentText(
 
 const RANDOM_CHARS = 'abcdefghijklmnopqrstuvwxyz0123456789';
 
-export function slugify(text: string): string {
+export function slugify(text: string, fallback = 'background'): string {
   return (
     text
       .toLowerCase()
@@ -210,15 +210,19 @@ export function slugify(text: string): string {
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/^-|-$/g, '')
       .slice(0, 40)
-      .replace(/-$/, '') || 'background'
+      .replace(/-$/, '') || fallback
   );
 }
 
 /** "custom-<slug>-<6 random characters>" */
-export function newCustomId(name: string, random: () => number = Math.random): string {
+export function newCustomId(
+  name: string,
+  random: () => number = Math.random,
+  fallback?: string,
+): string {
   let suffix = '';
   for (let i = 0; i < 6; i++) suffix += RANDOM_CHARS[Math.floor(random() * RANDOM_CHARS.length)];
-  return `${CUSTOM_PREFIX}${slugify(name)}-${suffix}`;
+  return `${CUSTOM_PREFIX}${slugify(name, fallback)}-${suffix}`;
 }
 
 export function isCustomId(id: string | null | undefined): boolean {
@@ -270,7 +274,7 @@ export function buildBackground(
 
 // -- reading files -------------------------------------------------------------------------------
 
-/** Ids become a path in the repo (homebrew/backgrounds/<id>.json): only safe characters. */
+/** Ids become a path in the repo (homebrew/<kind>/<id>.json): only safe characters. */
 const SAFE_ID = /^custom-[a-z0-9][a-z0-9-]{0,80}$/;
 
 export function isSafeCustomId(id: string): boolean {

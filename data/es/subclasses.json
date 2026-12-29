@@ -594,6 +594,41 @@
     "spellcasting": null
   },
   {
+    "id": "barbarian/path-of-irradiance-ua",
+    "type": "subclass",
+    "name": "Senda de la irradiancia",
+    "edition": "2024",
+    "source": "UA 17 - Opciones de la Infraoscuridad 3 (12/10/2026)",
+    "description": "*Libera tu luz interior como Furia Ardiente*\n\nLos bárbaros en este camino empuñan una luz mágica y tóxica conocida como Irradiancia. La irradiancia corrompe todo lo que toca y representa una amenaza existencial para los pueblos de la Infraoscuridad. Los bárbaros en el Camino de la Irradiación abrazan este poder, usándolo para quemar y cegar a sus enemigos incluso mientras corrompe desde adentro.  \nLa mayoría de los bárbaros en este camino estuvieron expuestos por primera vez a la irradiación en la Infraoscuridad. Los Deep Imaskari imbuyen a sus guerreros elegidos con Irradiancia, pero algunos de estos campeones han huido para seguir sus propias vidas. Sin embargo, la irradiación es contagiosa y se propaga de manera impredecible. Puede infectar a personas expuestas brevemente a él y manifestarse en personas que nunca han visitado la Infraoscuridad.",
+    "url": "https://dnd2024.wikidot.com/ua:subclass-barbarian-path-of-irradiance",
+    "classId": "barbarian",
+    "shortName": "Irradiancia",
+    "features": [
+      {
+        "name": "Furia radiante",
+        "level": 3,
+        "description": "Mientras tu ira está activa, tienes resistencia al daño radiante y arrojas luz brillante en un radio de 20 pies.  \nAdemás, las criaturas que golpeas usando Reckless Attack mientras tu Rage está activa arrojan Bright Light en un radio de 10 pies hasta el final de tu siguiente turno. Mientras brilla de esta manera, una criatura no puede beneficiarse de la condición Invisible, y las tiradas de ataque contra la criatura tienen Ventaja si el atacante puede verla."
+      },
+      {
+        "name": "Irradiación penetrante",
+        "level": 6,
+        "description": "Los enemigos en el área de la luz que arrojas mientras tu Radiant Rage está activa no pueden beneficiarse de la condición Invisible. Además, la oscuridad mágica (como la creada por el conjuro Oscuridad) en el área de esta luz se disipa."
+      },
+      {
+        "name": "Irradiación infecciosa",
+        "level": 10,
+        "description": "El daño que infliges con Brutal Strike puede ser Radiante o del tipo habitual (tú eliges). El siguiente efecto ahora se encuentra entre tus opciones de Golpe Brutal.\n\n- **Golpe tóxico.** Infectas al objetivo con irradiancia tóxica. El objetivo tiene Desventaja en las tiradas de ataque antes del final de su siguiente turno."
+      },
+      {
+        "name": "Furia consumidora",
+        "level": 14,
+        "description": "Una vez por turno, mientras tu Rabia está activa, puedes infligir daño adicional a un objetivo que golpees con un ataque basado en Fuerza. Gasta una cantidad de dados de golpe hasta tu bonificación de daño de ira y tíralos. El objetivo recibe un daño radiante igual al número total obtenido.  \nAdemás, el aura de tu Irradiancia se expande. Mientras tu ira está activa, arrojas luz brillante en un radio de 30 pies."
+      }
+    ],
+    "spells": null,
+    "spellcasting": null
+  },
+  {
     "id": "barbarian/path-of-lament-ua",
     "type": "subclass",
     "name": "Senda del lamento",
@@ -995,7 +1030,7 @@
     "shortName": "Sin luz",
     "features": [
       {
-        "name": "Rabia radiante",
+        "name": "Furia radiante",
         "level": 3,
         "description": "La No Luz que te atraviesa alimenta tu ira. Si una criatura te golpea con una tirada de ataque cuerpo a cuerpo mientras tu Rabia está activa, la criatura recibe daño Radiante igual a tu bonificación de Daño de Rabia.  \nAdemás, mientras tu ira está activa, arrojas luz brillante en un radio de 20 pies."
       },
@@ -1179,7 +1214,7 @@
     "name": "Colegio del glamour",
     "edition": "2024",
     "source": "Manual del jugador",
-    "description": "*Teje magia seductora de hadas*  \nEl Colegio del Glamour tiene sus orígenes en la magia seductora de Feywild. Los bardos que estudian esta magia tejen hilos de belleza y terror en sus canciones e historias, y los más poderosos entre ellos pueden envolverse en una majestad sobrenatural. Sus actuaciones despiertan un anhelo melancólico por la inocencia olvidada, evocan recuerdos inconscientes de miedos largamente arraigados y conmueven las emociones incluso de los oyentes más duros.",
+    "description": "*Teje magia seductora de hadas*\n\nEl Colegio del Glamour tiene sus orígenes en la magia seductora de Feywild. Los bardos que estudian esta magia tejen hilos de belleza y terror en sus canciones e historias, y los más poderosos entre ellos pueden envolverse en una majestad sobrenatural. Sus actuaciones despiertan un anhelo melancólico por la inocencia olvidada, evocan recuerdos inconscientes de miedos largamente arraigados y conmueven las emociones incluso de los oyentes más duros.",
     "url": "https://dnd2024.wikidot.com/bard:college-of-glamour",
     "classId": "bard",
     "shortName": "Glamour",
@@ -1197,7 +1232,7 @@
       {
         "name": "Manto de Majestad",
         "level": 6,
-        "description": "Siempre tienes preparado el conjuro Comando.\n\nComo acción adicional, lanzas Comando sin gastar un espacio de conjuro y adoptas una apariencia sobrenatural durante 1 minuto o hasta que termine tu Concentración. Durante este tiempo, puedes lanzar Comando como acción adicional sin gastar un espacio de conjuro,\n\nCualquier criatura Hechizada por ti automáticamente falla su tirada de salvación contra el Comando que lanzas con esta característica.\n\nUna vez que uses esta función, no podrás volver a usarla hasta que termines un descanso largo. También puedes restaurar tu uso gastando un nivel 3+ espacio de conjuro (no se requiere ninguna acción)."
+        "description": "Siempre tienes preparado el conjuro Comando.\n\nComo acción adicional, lanzas Comando sin gastar un espacio de conjuro y adoptas una apariencia sobrenatural durante 1 minuto o hasta que termine tu Concentración. Durante este tiempo, puedes lanzar Comando como acción adicional sin gastar un espacio de conjuro.\n\nCualquier criatura Hechizada por ti automáticamente falla su tirada de salvación contra el Comando que lanzas con esta característica.\n\nUna vez que uses esta función, no podrás volver a usarla hasta que termines un descanso largo. También puedes restaurar tu uso gastando un nivel 3+ espacio de conjuro (no se requiere ninguna acción)."
       },
       {
         "name": "Majestad inquebrantable",
@@ -2102,7 +2137,7 @@
       {
         "name": "Competencias adicionales",
         "level": 3,
-        "description": "Además, a partir del nivel 1, adquieres competencia con armas de mano y competencia con vehículos (terrestres)."
+        "description": "Además, a partir del primer nivel, adquieres competencia con armas de mano y competencia con Vehículos (terrestres)."
       },
       {
         "name": "Corazón de la ciudad",
@@ -2409,43 +2444,43 @@
     "type": "subclass",
     "name": "Dominio de la libertad",
     "edition": "2024",
-    "source": "UA16 - Opciones de la Infraoscuridad 2 (10.09.2026)",
-    "description": "*Difunde la libertad y rompe cadenas*  \nEl Dominio de la Libertad proporciona magia de liberación, movimiento y libre pensamiento. Los clérigos utilizan esta magia para inspirar esperanza entre los oprimidos, para ayudar a los prisioneros a liberarse de sus jaulas y para liderar revoluciones en las que los trabajadores se liberan de las cadenas del gobierno opresivo.  \nLos dioses de la libertad encarnan el libre albedrío, la elección y la rebelión contra regímenes tiránicos o tradiciones asfixiantes. Estas deidades protegen el derecho de todos a determinar su propio destino. En la Infraoscuridad, Eilistraee y Sehanine Moonbow defienden la libertad. Los habitantes de la superficie dedicados a la causa de la libertad podrían adorar a Ilmater o Meilikki.",
-    "url": "https://dnd2024.wikidot.com/ua:subclass-cleric-freedom-domain",
+    "source": "UA 17 - Opciones de la Infraoscuridad 3 (12/10/2026)",
+    "description": "*Difunde la libertad y rompe cadenas*\n\nEl Dominio de la Libertad proporciona magia de liberación, movimiento y libre pensamiento. Los clérigos utilizan esta magia para inspirar esperanza entre los oprimidos, ayudar a los prisioneros a liberarse de sus jaulas y liderar revoluciones en las que los trabajadores se liberan de las cadenas del gobierno opresivo.  \nLos dioses de la libertad personifican el libre albedrío, la elección y la rebelión contra regímenes tiránicos o tradiciones asfixiantes. Estas deidades protegen el derecho de todos a determinar su propio destino. En la Infraoscuridad, Eilistraee y Sehanine Moonbow defienden la libertad. Los habitantes de la superficie dedicados a la causa de la libertad podrían adorar a Ilmater o Meilikki.",
+    "url": "https://dnd2024.wikidot.com/ua:subclass-cleric-freedom-domain2",
     "classId": "cleric",
-    "shortName": "Libertad",
+    "shortName": "Dominio de la Libertad (UA17 - 12.10.2026)",
     "features": [
       {
         "name": "Conjuros de dominio de libertad",
         "level": 3,
-        "description": "Tu conexión con este dominio divino garantiza que siempre tengas ciertos conjuros listos. Cuando alcanzas un nivel Clérigo especificado en la tabla de Conjuros del Dominio de la Libertad, a partir de entonces siempre tendrás preparados los conjuros enumerados.\n\n### Conjuros de dominio de libertad\n\n| Clérigo Nivel | Conjuros preparados |\n|---|---|\n| 3 | Retirada expedita, salto, golpe, paso brumoso |\n| 5 | Mosca, forma gaseosa |\n| 7 | Puerta Dimensional, Libertad de Movimiento |\n| 9 | Muro de paso, zancada de árbol |"
+        "description": "Tu conexión con este dominio divino garantiza que siempre tengas ciertos conjuros listos. Cuando alcanzas un nivel Clérigo especificado en la tabla de Conjuros del Dominio de la Libertad, a partir de entonces siempre tendrás preparados los conjuros enumerados.\n\n### Conjuros de dominio de libertad\n\n| Clérigo Nivel | Conjuros preparados |\n|---|---|\n| 3 | Caída de plumas, salto, golpe, paso brumoso |\n| 5 | Mosca, forma gaseosa |\n| 7 | Puerta Dimensional, Libertad de Movimiento |\n| 9 | Mayor Restauración, Passwall |"
       },
       {
         "name": "Invocar la libertad",
         "level": 3,
-        "description": "Como acción de Magia, presentas tu Símbolo Sagrado y gastas un uso de tu Canalizar divinidad. Cada criatura aliada dentro de una Emanación de 30 pies que se origina en ti puede terminar una de las siguientes condiciones sobre sí misma (a su elección): Asustada, Atrapada, Paralizada o Restringida. Luego, la criatura puede usar su Reacción para moverse hasta su Velocidad sin provocar ataques de oportunidad.  \nCuando alcanzas el nivel Clérigo 9, la lista de condiciones que tus aliados pueden elegir para finalizar se expande para incluir Charmed y Petrified."
+        "description": "Como acción de Magia, presentas tu Símbolo Sagrado y gastas un uso de tu Canalizar divinidad. Cada criatura aliada dentro de una Emanación de 30 pies que se origina en ti puede terminar una de las siguientes condiciones sobre sí misma (a su elección): Hechizada, Asustada, Apresada o Restringida. Luego, la criatura puede usar su Reacción para moverse hasta su Velocidad sin provocar ataques de oportunidad.  \nCuando alcanzas el nivel Clérigo 9, la lista de condiciones que tus aliados pueden elegir para finalizar se expande para incluir Paralizado, Petrificado y Aturdido."
       },
       {
         "name": "Gracia sin trabas",
         "level": 3,
-        "description": "Mientras no uses armadura, tu base Clase de Armadura es igual a 10 más tus modificadores de Destreza y Sabiduría. Puedes usar un escudo y aun así obtener este beneficio.  \nAdemás, obtienes competencia en acrobacias. Si ya tienes competencia en acrobacias, obtendrás Pericia en su lugar."
+        "description": "Mientras no uses armadura, tu base Clase de Armadura es igual a 10 más tus modificadores de Destreza y Sabiduría. Puedes usar un escudo y aun así obtener este beneficio.  \nAdemás, adquieres competencia en acrobacias. Si ya tienes competencia en acrobacias, obtendrás Pericia en ella."
       },
       {
         "name": "Imparable",
         "level": 6,
-        "description": "Tu conexión mística con la libertad te permite sortear obstáculos rápidamente. Tu movimiento no se ve afectado por terreno difícil.  \nAdemás, adquieres competencia en Destreza tiradas de salvación. Si ya tienes esta competencia, obtendrás competencia con uno tirada de salvación en el que te falta."
+        "description": "Puedes invocar poderes divinos de libertad para escapar de los enemigos y hacer magia. Cuando lo hagas, puedes tomar un acción adicional para lanzar un truco y subir a tu Velocidad; este movimiento no provoca ataques de oportunidad.  \nUna vez que uses esta habilidad, no podrás volver a hacerlo hasta que termines un Corto o descanso largo.  \nAdemás, adquieres competencia en Destreza tiradas de salvación. Si ya tienes esta competencia, obtendrás competencia con uno tirada de salvación en el que te falta."
       },
       {
-        "name": "Avatar de la libertad",
+        "name": "Palabra de libertad",
         "level": 17,
-        "description": "Como acción adicional, puedes manifestar una Emanación de 30 pies que te rodea durante 10 minutos. Finaliza anticipadamente si lo descartas (no se requiere acción) o tienes la condición de Incapacitado. Esta Emanación tiene los siguientes efectos:\n\n• Cada vez que un aliado ingresa a la Emanación por primera vez en un turno o comienza su turno allí, la velocidad del aliado aumenta en 30 pies hasta el final del siguiente turno del aliado.\n\n• El movimiento de los aliados dentro de la Emanación no se ve afectado por terreno difícil.\n\n• Los aliados dentro de la Emanación tienen Ventaja en las pruebas de Destreza.\n\nUna vez que uses esta habilidad, no podrás volver a hacerlo hasta que termines un Corto o descanso largo."
+        "description": "Puedes tomar un acción de Magia para pronunciar una santa palabra de libertad. Cuando lo haces, lanzas Libertad de movimiento sin gastar un espacio de conjuro. El conjuro apunta a todos los aliados que se encuentren a 30 pies de ti. La velocidad de los objetivos también aumenta en 30 pies durante la duración del conjuro.  \nUna vez que uses esta habilidad, no podrás volver a hacerlo hasta que termines un descanso largo."
       }
     ],
     "spells": [
       {
         "classLevel": 3,
         "spells": [
-          "Expeditious Retreat",
+          "Feather Fall",
           "Jump",
           "Knock",
           "Misty Step"
@@ -2468,8 +2503,8 @@
       {
         "classLevel": 9,
         "spells": [
-          "Passwall",
-          "Tree Stride"
+          "Greater Restoration",
+          "Passwall"
         ]
       }
     ],
@@ -3528,7 +3563,7 @@
         "spells": [
           "Faerie Fire",
           "Sleep",
-          "Rayo de luna",
+          "Moonbeam",
           "See Invisibility"
         ]
       },
@@ -3906,41 +3941,41 @@
     "type": "subclass",
     "name": "Círculo de las esporas",
     "edition": "2024",
-    "source": "UA16 - Opciones de la Infraoscuridad 2 (10.09.2026)",
-    "description": "*Administrador del ciclo de la vida, la muerte y la decadencia*  \nLos druidas del Círculo de Esporas encuentran la belleza en la decadencia. Veneran la capacidad del moho y otros hongos para crecer y transformar material sin vida. Estos druidas creen que la vida y la muerte son partes de un gran ciclo, donde cada etapa alimenta la siguiente.  \nLos druidas del Círculo de Esporas también ven la muerte viviente como parte de este gran ciclo siempre que sea temporal. Pero con el tiempo todas las cosas deben descomponerse para dejar espacio a una nueva vida. Los no-muertos que buscan reemplazar toda vida con no-muertos o que intentan evitar pasar a un descanso final violan el ciclo y deben ser frustrados.",
-    "url": "https://dnd2024.wikidot.com/ua:subclass-druid-circle-of-spores",
+    "source": "UA17 - Opciones de la Infraoscuridad 3 (12.10.2026)",
+    "description": "*Administrador del ciclo de la vida, la muerte y la decadencia*\n\nLos druidas del Círculo de Esporas encuentran la belleza en la decadencia. Veneran la capacidad del moho y otros hongos para crecer y transformar material sin vida. Estos druidas creen que la vida y la muerte son partes de un gran ciclo, donde cada etapa alimenta la siguiente.",
+    "url": "https://dnd2024.wikidot.com/ua:subclass-druid-circle-of-spores2",
     "classId": "druid",
-    "shortName": "Esporas",
+    "shortName": "Esporas (UA17 - 12.10.2026)",
     "features": [
       {
         "name": "Conjuros circulares",
         "level": 3,
-        "description": "Cuando alcanzas un nivel Druida especificado en la tabla de conjuros del Círculo de Esporas, a partir de entonces siempre tendrás preparados los conjuros enumerados.\n\n### Círculo de conjuros de esporas\n\n| Druida Nivel | Conjuros preparados |\n|---|---|\n| 3 | Ceguera/sordera, Persona encantadora, Toque frío |\n| 5 | Animar muertos |\n| 7 | Confusión |\n| 9 | Contagio |"
+        "description": "Cuando alcanzas un nivel Druida especificado en la tabla de conjuros del Círculo de Esporas, a partir de entonces siempre tendrás preparados los conjuros enumerados.\n\n### Círculo de conjuros de esporas\n\n| Druida Nivel | Conjuros preparados |\n|---|---|\n| 3 | Ceguera/sordera, Persona encantadora, Toque frío, Reposo apacible |\n| 5 | Animar forma muerta y gaseosa |\n| 7 | Plaga, Confusión |\n| 9 | Cloudkill, contagio |"
       },
       {
         "name": "Halo de esporas",
         "level": 3,
-        "description": "Las esporas invisibles llenan una emanación de 10 pies que se origina en ti, proporcionándote un vínculo telepático con quienes entran. Tienes telepatía con un alcance de 10 pies. Si ya tienes telepatía, tu alcance aumenta en 10 pies.  \nAdemás, cuando una criatura que puedes ver entra en tu Emanación o comienza su turno allí, puedes usar tu Reacción para infectar a la criatura con tus esporas. El objetivo hace una Constitución tirada de salvación contra tu CD de salvación de conjuros. Si falla la salvación, el objetivo sufre 1d4 de daño necrótico. Si tiene éxito, el objetivo tiene Desventaja en su siguiente tirada de ataque antes del final de su turno.  \nEl daño necrótico aumenta a 1d6 en el nivel 6, 1d8 en el nivel 10 y 1d10 en el nivel 14."
+        "description": "Las esporas invisibles llenan una emanación de 10 pies que se origina en ti, otorgándote los siguientes beneficios.  \n**Agarre micelial.** Tus esporas extienden el alcance de tu magia. Cuando lanzas un conjuro con un alcance de Toque, tu alcance es igual a tu alcance de Halo of Spores.  \n**Rapport Spores.** Tienes telepatía con un alcance igual a tu alcance de Halo of Spores. Si ya tienes telepatía, su alcance aumenta en 10 pies."
       },
       {
         "name": "Entidad simbiótica",
         "level": 3,
-        "description": "Como acción adicional, puedes utilizar tu función Forma salvaje para despertar tus esporas, en lugar de cambiar de forma. Cuando despiertas tus esporas, obtienes un número de puntos de golpe temporales igual a cuatro veces tu nivel Druida. Este despertar tiene una duración de 10 minutos. Finaliza antes de tiempo si lo descarta (no se requiere ninguna acción), tiene la condición de Incapacitado o usa esta función nuevamente. Mientras tus esporas se despiertan, obtienes los siguientes beneficios.\n\n**Halo mortal.** Cuando inflijas daño de Halo de esporas, tira el dado de daño por segunda vez y suma el número obtenido al total.\n\n**Empoderamiento entrópico.** Una vez por turno, puedes infligir 1d6 de daño necrótico adicional a un objetivo que golpees con una tirada de ataque cuerpo a cuerpo usando un arma o un ataque sin armas."
+        "description": "Como acción adicional, puedes utilizar tu función Forma salvaje para despertar tus esporas, en lugar de cambiar de forma. Cuando lo haces, obtienes un número de puntos de golpe temporales igual a cuatro veces tu nivel Druida. Este despertar tiene una duración de 10 minutos. Finaliza antes de tiempo si lo descarta (no se requiere ninguna acción), tiene la condición de Incapacitado o usa esta función nuevamente. Mientras tus esporas se despiertan, obtienes los siguientes beneficios.  \n**Halo mortal.** Cuando una criatura que puedes ver se mueve hacia la emanación creada por tu Halo de esporas o comienza su turno allí, puedes tomar una reacción para infectar a la criatura con tus esporas. El objetivo hace una Constitución tirada de salvación contra tu CD de salvación de conjuros. Si falla la salvación, el objetivo sufre 2d4 de daño necrótico.  \nEl daño necrótico aumenta a 2d6 en el nivel 6, 2d8 en el nivel 10 y 2d10 en el nivel 14.  \n**Decadencia acelerada.** Una vez por turno, puedes infligir 1d6 de daño necrótico adicional a un objetivo que golpees con una tirada de ataque cuerpo a cuerpo usando un conjuro, un arma o un ataque sin armas."
       },
       {
         "name": "Infestación por hongos",
         "level": 6,
-        "description": "Tus esporas pueden infestar un cadáver y animarlo. Si una Bestia o Humanoide pequeño o mediano muere a 10 pies de ti, puedes realizar una Reacción para reanimarlo, haciendo que se ponga de pie inmediatamente con 1 punto de golpe. Si tu función de Entidad Simbiótica está activa, puedes transferir cualquier cantidad de puntos de golpe temporales que tengas a tu criatura reanimada como parte de esta Reacción.  \nLa criatura usa el bloque de estadísticas Zombie en el Manual del jugador. Permanece animado durante 1 hora, momento en el cual muere. La animación termina antes si la terminas como acción adicional o si el zombie cae a 0 puntos de golpe.  \nEl zombie es un aliado para ti y tus aliados. En combate, el zombi comparte tu recuento de iniciativa, pero toma su turno inmediatamente después del tuyo. Obedece tus órdenes mentales (no requieres ninguna acción por tu parte). Si no emites ninguno, toma el acción de Esquivar y usa su movimiento para evitar el peligro.  \nPuedes usar esta característica una cantidad de veces igual a tu modificador de Sabiduría (mínimo una vez) y recuperas todos los usos gastados cuando terminas un descanso largo."
+        "description": "Si una criatura Pequeña o Mediana que no es una Construcción muere a 30 pies de ti, puedes reutilizar inmediatamente su cadáver con tus esporas (no se requiere ninguna acción). Elija una de las siguientes opciones.  \nPuedes usar esta función una cantidad de veces igual a tu modificador de Sabiduría (mínimo una vez) y recuperas todos los usos gastados cuando terminas un descanso largo.  \n**Agarrando a Mycelia.** Mycelia brota del cadáver y ataca a los enemigos. Cada criatura de tu elección dentro de los 15 pies del cadáver genera una Fuerza tirada de salvación contra tu CD de salvación de conjuros. Si falla la salvación, la criatura sufre 1d6 de daño necrótico y es arrastrada hasta 5 pies hacia el cadáver. Este daño aumenta a 1d10 en el nivel 14.  \n**Extensión de red.** Causas que un segundo halo de esporas rodee el cadáver en una emanación de 10 pies durante 1 minuto. Puedes activar cualquier habilidad de Halo de esporas o Entidad simbiótica en la Emanación del cadáver como si fuera tuya.  \n**Descomposición rápida.** Tus esporas descomponen rápidamente el cadáver, destruyéndolo y devolviéndote puntos de golpe a ti o a otra criatura que puedas ver a menos de 30 pies del cadáver. El número de puntos de golpe es igual a 4 veces tu nivel de Druida."
       },
       {
-        "name": "Explosión explosiva",
+        "name": "Halo de esporas mejorado",
         "level": 10,
-        "description": "Cuando una criatura no muerta que creaste muere, explota en una explosión de esporas. Cada criatura que elijas dentro de 10 pies de la criatura muerta genera una Constitución tirada de salvación contra tu CD de salvación de conjuros, recibiendo 2d8 de daño necrótico si fallas o la mitad si tienes éxito."
+        "description": "Tu Halo de esporas ahora es una emanación de 20 pies. Además, cuando despiertas tu entidad simbiótica, obtienes el siguiente beneficio.  \n**Esporas ofuscadoras.** Una criatura que recibe daño del beneficio Halo mortal de tu entidad simbiótica también tiene la condición de ceguera hasta el final de su siguiente turno."
       },
       {
         "name": "Cuerpo de hongos",
         "level": 14,
-        "description": "Tienes inmunidad a las condiciones de ceguera, sordera, miedo y envenenamiento. Cualquier golpe crítico contra ti cuenta como un golpe normal, a menos que tengas la condición de Incapacitado.  \nAdemás, si tiene la condición Inconsciente, sus esporas se hacen cargo de las funciones motoras de su cuerpo para llevarlo a un lugar seguro. La condición Inconsciente no hace que tu Velocidad sea 0. En tu turno, tus esporas dirigen tu movimiento, manteniéndote cerca de los aliados y lejos del peligro."
+        "description": "Tienes inmunidad a las condiciones de ceguera, sordera, miedo y envenenamiento. Cualquier golpe crítico contra ti cuenta como un golpe normal, a menos que tengas la condición de Incapacitado.  \nAdemás, si tiene la condición Inconsciente, sus esporas se hacen cargo de las funciones motoras de su cuerpo para llevarlo a un lugar seguro. La condición Inconsciente no reduce tu Velocidad a 0. En tu turno, tus esporas dirigen tu movimiento, alejándote de los enemigos por la ruta más segura."
       }
     ],
     "spells": [
@@ -3949,24 +3984,28 @@
         "spells": [
           "Blindness/Deafness",
           "Charm Person",
-          "Chill Touch"
+          "Chill Touch",
+          "Gentle Repose"
         ]
       },
       {
         "classLevel": 5,
         "spells": [
-          "Animate Dead"
+          "Animate Dead",
+          "Gaseous Form"
         ]
       },
       {
         "classLevel": 7,
         "spells": [
+          "Blight",
           "Confusion"
         ]
       },
       {
         "classLevel": 9,
         "spells": [
+          "Cloudkill",
           "Contagion"
         ]
       }
@@ -4166,7 +4205,7 @@
         "classLevel": 3,
         "spells": [
           "Cure Wounds",
-          "Rayo de luna",
+          "Moonbeam",
           "Starry Wisp"
         ]
       },
@@ -4251,7 +4290,7 @@
       {
         "name": "Conjuros del Círculo del Mar",
         "level": 3,
-        "description": "Cuando alcanzas un nivel Druida especificado en la tabla de Conjuros del Círculo del Mar, a partir de entonces siempre tendrás preparados los conjuros enumerados.\n\n##### Conjuros del Círculo del Mar\n\n| Druida Nivel | Conjuros preparados |\n|---|---|\n| 3 | Nube de niebla, ráfaga de viento, rayo de escarcha, ola atronadora |\n| 5 | Rayo, respiración de agua |\n| 7 | Controlar el agua y la tormenta de hielo |\n| 9 | Conjurar elemental, sujetar monstruo |"
+        "description": "Cuando alcanzas un nivel Druida especificado en la tabla de Conjuros del Círculo del Mar, a partir de entonces siempre tendrás preparados los conjuros enumerados.\n\n##### Conjuros del Círculo del Mar\n\n| Druida Nivel | Conjuros preparados |\n|---|---|\n| 3 | Nube de niebla, Ráfaga de viento, Rayo de escarcha, Destrozo, Ola atronadora |\n| 5 | Rayo, respiración de agua |\n| 7 | Controlar el agua y la tormenta de hielo |\n| 9 | Conjurar elemental, sujetar monstruo |"
       },
       {
         "name": "La ira del mar",
@@ -4281,6 +4320,7 @@
           "Fog Cloud",
           "Gust of Wind",
           "Ray of Frost",
+          "Shatter",
           "Thunderwave"
         ]
       },
@@ -4498,6 +4538,77 @@
     "adjustments": [
       "Los niveles se trasladaron a los niveles de subclase 2024 Druida [3, 6, 10, 14] (2→3)"
     ]
+  },
+  {
+    "id": "druid/circle-of-vermin",
+    "type": "subclass",
+    "name": "Círculo de alimañas",
+    "edition": "2024",
+    "source": "D&D Beyond Drops - Diciembre de 2026",
+    "description": "*Encuentra poder en plagas perniciosas*\n\nLos druidas del Círculo de Alimañas encuentran consuelo y poder en compañía de criaturas rechazadas por la sociedad educada. Son amigos y defensores de las pequeñas bestias inadvertidas que viven en las sombras bajo nuestros pies y acechan en nuestras paredes.\n\n**Conexión de alimañas**\n\n| 1d6 | Te atraen las alimañas porque... |\n|---|---|\n| 1 | Eran tus amigos y compañeros más cercanos cuando crecías en las calles de la ciudad. |\n| 2 | Crees que el poder de muchos es siempre más poderoso que la fuerza de unos pocos. |\n| 3 | Usted, como ellos, a menudo es temido e incomprendido. |\n| 4 | Te fascina su increíble diversidad. |\n| 5 | Son los héroes anónimos que administran los ciclos naturales y necesarios de la vida y la muerte. |\n| 6 | Te consuela muchísimo saber que vayas donde vayas, siempre hay uno de tus amigos cerca. |",
+    "url": "https://dnd2024.wikidot.com/druid:circle-of-vermin",
+    "classId": "druid",
+    "shortName": "Alimañas",
+    "features": [
+      {
+        "name": "Círculo de conjuros de alimañas",
+        "level": 3,
+        "description": "Cuando alcanzas un nivel Druida especificado en la tabla de conjuros del Círculo de alimañas, a partir de entonces siempre tendrás preparados los conjuros enumerados.\n\n**Círculo de conjuros de alimañas**\n\n| Druida Nivel | Conjuros circulares |\n|---|---|\n| 3 | Amistad Animal, Mensajero Animal, Retiro Expeditivo, Pasar Sin Rastro |\n| 5 | Conjurar animales, miedo |\n| 7 | Conjurar alimañas, asesino fantasmal |\n| 9 | Plaga de insectos, la presencia regia de Yolande |"
+      },
+      {
+        "name": "Compañeros de alimañas",
+        "level": 3,
+        "description": "Cuando usas tu función Wild Companion para lanzar Buscar familiar, puedes elegir una de las formas normales para tu familiar o una de las siguientes formas especiales: Enjambre de murciélagos, Enjambre de pirañas o Enjambre de ratas. Además de los beneficios normales del conjuro Buscar familiar, cuando tu familiar usa una forma de enjambre, obtiene los siguientes beneficios.\n\n**Amenaza mordedora.** Si el enjambre está ocupando el espacio de otra criatura cuando termina su turno, esa criatura sufre 1d10 de daño perforante. Los aliados y otras criaturas que designes no resultan dañados por este efecto.\n\n**Bajo los pies.** El espacio dentro de una emanación de 5 pies que se origina en el enjambre es terreno difícil para tus enemigos, a menos que el enjambre tenga la condición de Incapacitado o su Velocidad se reduzca a 0."
+      },
+      {
+        "name": "Enjambre fortalecido",
+        "level": 6,
+        "description": "Tu función Vermin Companions otorga los siguientes beneficios mientras convocas a un familiar con una forma de enjambre.\n\n**Mayor vigor.** Cuando convocas a tu enjambre familiar, su puntos de golpe y máximo de puntos de golpe aumentan en un número igual a tres veces tu nivel Druida. Además, obtiene una bonificación a su CA igual a tu modificador de Sabiduría.\n\n**Scamper.** Obtienes la capacidad de moverte hacia arriba, hacia abajo y a través de superficies verticales y a lo largo de techos, dejando tus manos libres. También obtienes una velocidad de ascenso igual a tu velocidad.\n\n**Mordeduras viles.** La amenaza mordedora de tu familiar del enjambre puede causar su tipo de daño normal o daño necrótico. Tomas esta decisión cada vez que tu familiar del enjambre causa daño."
+      },
+      {
+        "name": "Protectores de alimañas",
+        "level": 10,
+        "description": "Como acción adicional, puedes manifestar una emanación de 5 pies que aparece como un enjambre de espíritus de la naturaleza intangibles (que aparecen como alimañas de tu elección) que te rodean durante 10 minutos. Termina anticipadamente si lo descartas (no se requiere ninguna acción), lo manifiestas nuevamente o tienes la condición de Incapacitado. Mientras están activos, los espíritus confieren los siguientes beneficios.\n\n**Capa de miembros escurridizos.** Cuando manifiestas la Emanación, puedes realizar las acciones Desengancharse y Correr como parte de eso acción adicional. Mientras la Emanación está activa, puedes tomar un acción adicional para realizar ambas acciones.\n\n**Mordeduras infecciosas.** Cuando golpeas a una criatura con una tirada de ataque cuerpo a cuerpo o a distancia o tu familiar del enjambre inflige daño usando Biting Menace, puedes conferir una infestación de tu enjambre espiritual al objetivo. El objetivo debe tener éxito en una Constitución tirada de salvación contra tu CD de salvación de conjuros, o sufrirá 1d8 de daño necrótico y será empujado a 10 pies de ti.\n\nUna vez que uses esta función, no podrás volver a hacerlo hasta que termines un descanso largo. También puedes restaurar el uso de la función gastando un uso de Forma salvaje (no se requiere ninguna acción)."
+      },
+      {
+        "name": "Dominio de las alimañas",
+        "level": 14,
+        "description": "Tu función Vermin Companions otorga los siguientes beneficios mientras convocas a un familiar con una forma de enjambre.\n\n**Asalto mordedor.** Cuando tu familiar del enjambre inflige daño usando Amenaza mordedora, el objetivo debe tener éxito en una Fuerza tirada de salvación contra tu CD de salvación de conjuros o tener la condición Prone.\n\n**Defensa de enjambre.** Mientras Protectores de alimañas está activo, obtienes resistencia al daño contundente, perforante y cortante."
+      }
+    ],
+    "spells": [
+      {
+        "classLevel": 3,
+        "spells": [
+          "Animal Friendship",
+          "Animal Messenger",
+          "Expeditious Retreat",
+          "Pass Without Trace"
+        ]
+      },
+      {
+        "classLevel": 5,
+        "spells": [
+          "Conjure Animals",
+          "Fear"
+        ]
+      },
+      {
+        "classLevel": 7,
+        "spells": [
+          "Conjure Vermin",
+          "Phantasmal Killer"
+        ]
+      },
+      {
+        "classLevel": 9,
+        "spells": [
+          "Insect Plague",
+          "Yolande's Regal Presence"
+        ]
+      }
+    ],
+    "spellcasting": null
   },
   {
     "id": "druid/circle-of-wildfire",
@@ -5798,7 +5909,7 @@
       {
         "name": "Apariencia temida",
         "level": 7,
-        "description": "Cuando usas Cambio Táctico, puedes teletransportarte a un espacio desocupado que puedas ver a 30 pies de ti en lugar de moverte.\n\nInmediatamente después de reaparecer, puedes adoptar brevemente la apariencia de los miedos de las criaturas, visibles solo para esas criaturas. Cada criatura de tu elección dentro de una Emanación de 10 pies que se origina en ti genera una Sabiduría tirada de salvación (CD equivale a 8 más tu modificador de Sabiduría y tu bonificador de competencia). En una salvación fallida, un objetivo recibe daño psíquico igual a una tirada de tu dado de Golpe desesperado y tiene la condición de Asustado hasta el final de tu siguiente turno. Si se salva con éxito, solo recibe la mitad del daño.\n\nUna vez que adoptes esta apariencia, no podrás volver a hacerlo hasta que termines un Corto o descanso largo."
+        "description": "Cuando usas Cambio Táctico, puedes teletransportarte a un espacio desocupado que puedas ver a 30 pies de ti en lugar de moverte.\n\nInmediatamente después de reaparecer, puedes adoptar brevemente la apariencia de los miedos de las criaturas, visibles solo para esas criaturas. Cada criatura de tu elección dentro de una Emanación de 5 pies que se origina en ti genera una Sabiduría tirada de salvación (CD equivale a 8 más tu modificador de Sabiduría y tu bonificador de competencia). En una salvación fallida, un objetivo recibe daño psíquico igual a una tirada de tu dado de Golpe desesperado y tiene la condición de Asustado hasta el final de tu siguiente turno. Si se salva con éxito, solo recibe la mitad del daño."
       },
       {
         "name": "Huelgas sin resolver",
@@ -7145,7 +7256,7 @@
         "classLevel": 5,
         "spells": [
           "Misty Step",
-          "Rayo de luna"
+          "Moonbeam"
         ]
       },
       {
@@ -7472,7 +7583,7 @@
       {
         "classLevel": 5,
         "spells": [
-          "Rayo de luna",
+          "Moonbeam",
           "See Invisibility"
         ]
       },
@@ -8852,7 +8963,10 @@
           0
         ]
       ]
-    }
+    },
+    "replaced": [
+      "https://dnd5e.wikidot.com/rogue:arcane-trickster"
+    ]
   },
   {
     "id": "rogue/assassin",
@@ -12097,7 +12211,7 @@
         "description": "Elige dos conjuros Mago de la escuela Abjuración, cada uno de los cuales no debe ser superior al nivel 2, y agrégalos a tu libro de conjuros de forma gratuita.\n\nAdemás, cada vez que obtengas acceso a un nuevo nivel de espacios de conjuro en esta clase, podrás agregar un conjuro Mago de la escuela Abjuración a tu libro de conjuros de forma gratuita. El conjuro elegido debe ser de un nivel para el que tengas espacios de conjuro."
       },
       {
-        "name": "Guardián arcano",
+        "name": "Resguardo arcano",
         "level": 3,
         "description": "Puedes tejer magia a tu alrededor para protegerte. Cuando lanzas un conjuro de Abjuración con un espacio de conjuro, puedes usar simultáneamente una hebra de la magia del conjuro para crear una protección mágica sobre ti que dura hasta que termines un descanso largo. El resguardo tiene un máximo de puntos de golpe igual al doble de tu nivel Mago más tu modificador de Inteligencia. Cada vez que recibes daño, el resguardo recibe el daño, y si tienes Resistencias o Vulnerabilidades, aplícalas antes de reducir el puntos de golpe del resguardo. Si el daño reduce la protección a 0 puntos de golpe, recibirás el daño restante. Mientras el resguardo tenga 0 puntos de golpe, no puede absorber daño, pero su magia permanece.\n\nSiempre que lanzas un conjuro de Abjuración con un espacio de conjuro, el pupilo recupera una cantidad de puntos de golpe igual al doble del nivel del espacio de conjuro. Alternativamente, como acción adicional, puedes gastar un espacio de conjuro, y el pupilo recupera una cantidad de puntos de golpe igual al doble del nivel del espacio de conjuro gastado.\n\nUna vez que crees el pupilo, no podrás volver a crearlo hasta que termines un descanso largo."
       },
@@ -12520,36 +12634,36 @@
     "type": "subclass",
     "name": "Imaskarcanista",
     "edition": "2024",
-    "source": "UA15 - Opciones de la Infraoscuridad (20.08.2026)",
-    "description": "*Domina los secretos de la Unlight y los artefactos del antiguo Imaskar*  \nLos imakarcanistas han aprendido los antiguos secretos de Deep Imaskar, una sociedad que alguna vez fue humana y que vive en las profundidades más profundas de la Infraoscuridad. A través de estas artes sobrenaturales, enseñadas a los Imaskari Profundos mediante artefactos sensibles llamados Imaskarcana, han dominado el poder de la Unlight, una energía brillante, destructiva e infecciosa que puede usarse tanto para curar como para destruir. Con este poder, los Imaskari Profundos han lanzado una guerra de conquista para llevar luz a todos los rincones de la Infraoscuridad. Cada Imaskarcanista debe decidir por sí mismo si ayuda al ejército conquistador o usa su poder contra él y preserva la reconfortante oscuridad del mundo inferior.",
-    "url": "https://dnd2024.wikidot.com/ua:subclass-wizard-imaskarcanist",
+    "source": "UA17 - Opciones de la Infraoscuridad 3 (12.10.2026)",
+    "description": "*Domina el poder tóxico de la irradiancia*\n\nLos imakarcanistas estudian los antiguos secretos de Deep Imaskar, una sociedad que alguna vez fue humana y que vive en las profundidades más profundas de la Infraoscuridad. A través de estas artes sobrenaturales, enseñadas por artefactos sensibles llamados colectivamente Imaskarcana, los Imaskarcana profundos han dominado el poder de la irradiación, una luz mágica y tóxica que es a la vez contagiosa y consumidora.  \nBajo el liderazgo de un nuevo general, los Imaskari Profundos han ido a la guerra contra sus vecinos aboleth, expulsando a los desolladores, kuo-toa y otros habitantes de la Infraoscuridad hacia arriba y sembrando el caos.  \nAlgunos Imaskarcanistas sirven a Deep Imaskar en esta guerra, pero otros viajan por la Infraoscuridad y el mundo de arriba, continuando sus estudios y buscando artefactos perdidos u ocultos.",
+    "url": "https://dnd2024.wikidot.com/ua:subclass-wizard-imaskarcanist2",
     "classId": "wizard",
-    "shortName": "Imaskarcanista",
+    "shortName": "Imaskarcanista (UA17 - 12.10.2026)",
     "features": [
       {
-        "name": "Adepto de la Luz",
+        "name": "Adepto a la irradiancia",
         "level": 3,
-        "description": "Sabes cómo incorporar Unlight en tus conjuros dañinos. Cuando lanzas un conjuro que causa daño de ácido, frío, fuego, relámpago o trueno, puedes cambiar ese tipo de daño a Radiante.  \nAdemás, la Luz tenue creada por los conjuros que lanzas es Luz brillante."
+        "description": "Sabes cómo incorporar Irradiancia en tus conjuros dañinos. Cuando lanzas un conjuro que causa daño de ácido, frío, fuego, relámpago, veneno o trueno, puedes cambiar ese tipo de daño a Radiante.  \nAdemás, la Luz tenue creada por los conjuros que lanzas es Luz brillante."
       },
       {
-        "name": "Vigorización sin luz",
+        "name": "Vigorización de la irradiancia",
         "level": 3,
-        "description": "Puedes imbuir a las criaturas con Unlight extraída de tu propia energía, haciéndolas más fuertes y feroces.  \nComo acción adicional, elige una criatura voluntaria que puedas ver a 30 pies de ti y tira uno o dos de tus punto de golpe Dados. Luego se gastan esos dados. El objetivo gana puntos de golpe temporales igual al total obtenido más tu modificador de Inteligencia, y hasta que el objetivo no tenga puntos de golpe temporales, tiene Ventaja en las pruebas de Fuerza y ​​arroja Luz Brillante en un radio de 10 pies."
+        "description": "Puedes imbuir a las criaturas con irradiancia, haciéndolas más fuertes y feroces. Como acción adicional, elige una criatura voluntaria que puedas ver a 30 pies de ti.  \nEl objetivo gana puntos de golpe temporales igual a 3d6 más tu modificador de Inteligencia. Mientras tenga puntos de golpe temporales, arroja Luz brillante en un radio de 10 pies, y una vez por turno, cuando golpea con un ataque basado en Fuerza, inflige daño Radiante adicional igual a tu modificador de Inteligencia.  \nPuedes utilizar esta función un número de veces igual a tu bonificador de competencia. Recuperas todos los usos gastados cuando terminas un descanso largo."
       },
       {
-        "name": "Restauración sin luz",
+        "name": "Irradiancia explosiva",
         "level": 6,
-        "description": "Puedes ejercer los efectos restauradores de Unlight para curar heridas y eliminar efectos dañinos. Como acción adicional, elige una criatura que puedas ver a 30 pies de ti y tira uno o dos de tus punto de golpe Dados. Luego se gastan esos dados. El objetivo recupera puntos de golpe igual al total obtenido y arroja Luz brillante en un radio de 10 pies hasta el final de su siguiente turno.  \nSi gastaste dos Dados punto de golpe, puedes elegir terminar una de las siguientes condiciones en el objetivo: Cegado, Ensordecido, Paralizado o Envenenado. Si lo haces, el objetivo no recupera puntos de golpe."
+        "description": "Cuando una criatura que puedes ver a 60 pies de ti se reduce a 0 puntos de golpe, puedes realizar una Reacción para hacer que la criatura explote en una explosión de irradiancia. Tira una cantidad de d6 igual a la mitad de tu nivel Mago. Las criaturas en una Emanación de 10 pies que se origina en el objetivo deben tener éxito en una Constitución tirada de salvación contra tu CD de salvación de conjuros o recibir daño Radiante igual al total obtenido.  \nUna vez que uses esta habilidad, no podrás volver a hacerlo hasta que termines un Corto o descanso largo."
       },
       {
         "name": "Secretos del Imaskar profundo",
         "level": 10,
-        "description": "Tu investigación sobre los secretos del *Imaskarcana* te otorga los siguientes beneficios.\n\n**Conocimiento de Imaskarcana.** Puedes sintonizarte con un objeto mágico como acción de Magia. Una vez que uses esta función, no podrás volver a hacerlo hasta que termines un descanso largo.\n\n**Piercing Unlight.** Tus conjuros ignoran la resistencia al daño radiante.\n\n**Resiliencia a la luz.** Obtienes resistencia al daño radiante.\n\n**Sellos de Imaskar.** Siempre tienes preparado el conjuro Glifo de protección y puedes lanzarlo una vez sin espacio de conjuro. Cuando lanzas el conjuro de esta manera, no necesitas componentes materiales, lanzas el conjuro como si usaras un espacio de conjuro igual al Mago espacio de conjuro más alto que tienes. Cualquier glifo anterior que hayas creado de esta manera se rompe y su conjuro finaliza sin activarse. Recuperas la capacidad de lanzar Glifo de protección de esta manera cuando terminas un descanso largo."
+        "description": "Tu investigación sobre los secretos del Imaskarcana te otorga los siguientes beneficios.  \n**Sellos de Imaskar.** Siempre tienes preparado el conjuro Glifo de protección y puedes lanzarlo una vez sin espacio de conjuro. Cuando lanzas el conjuro de esta manera, no necesitas componentes materiales y lanzas el conjuro como si usaras el Mago espacio de conjuro más alto que tienes. Cualquier glifo anterior que hayas creado de esta manera se rompe y su conjuro finaliza sin activarse.  \nRecuperas la capacidad de lanzar Glifo de protección de esta manera cuando terminas un descanso largo.  \n**Conocimiento de Imaskarcana.** Puedes sintonizarte con un objeto mágico como acción de Magia. Una vez que uses este beneficio, no podrás volver a hacerlo hasta que termines un descanso largo.  \n**Maestría en irradiancia.** Tus conjuros ignoran la resistencia al daño radiante y tú obtienes resistencia al daño radiante."
       },
       {
-        "name": "Perdición de la falta de luz",
+        "name": "Perdición de la irradiancia",
         "level": 14,
-        "description": "Puedes maldecir a tus enemigos con la corrosiva Unlight, y el único escape de la maldición es la violencia física o una muerte explosiva.  \nCuando una criatura recibe daño Radiante por un conjuro que lanzas, puedes tomar una Reacción para maldecir a esa criatura con Desluz. La criatura realiza una salvación de Constitución contra tu CD de salvación de conjuros. Si falla, la criatura queda maldita. Hasta que termine la maldición, el objetivo sufre los siguientes efectos:\n\n• El objetivo emite luz brillante en un radio de 20 pies.\n\n• Las tiradas de ataque contra el objetivo tienen Ventaja.\n\n• Al comienzo de cada uno de los turnos del objetivo, este recibe un daño Radiante igual a tu nivel de personaje.\n\n• El objetivo tiene Ventaja en las pruebas de Fuerza y ​​en las tiradas de ataque cuerpo a cuerpo.\n\n• Si el objetivo golpea a otra criatura con una tirada de ataque cuerpo a cuerpo, el objetivo puede repetir la salvación de Constitución, poniendo fin a esta maldición si tiene éxito.\n\n• Si el objetivo se reduce a 0 puntos de golpe, explota.  \nTira una cantidad de d8 igual a la mitad de tu nivel de personaje. Las criaturas en una emanación de 10 pies centrada en el objetivo reciben un daño radiante igual al total obtenido.\n\nUna vez que hayas intentado maldecir a una criatura usando esta función, no podrás volver a hacerlo hasta que termines un descanso largo o hasta que gastes un nivel 6+ espacio de conjuro (no se requiere ninguna acción)."
+        "description": "Puedes maldecir a tus enemigos con irradiancia tóxica que los quema desde adentro hacia afuera.  \nCuando una criatura recibe daño Radiante por un conjuro que lanzas, puedes tomar una Reacción para maldecir a esa criatura con Irradiancia. La criatura hace una Constitución tirada de salvación contra tu CD de salvación de conjuros. En una salvación exitosa, el uso de esta habilidad no se gasta. Si falla, la criatura queda maldita. Hasta que termine la maldición, el objetivo sufre los siguientes efectos:\n\n• La criatura tiene la condición de Envenenado.  \n• Las tiradas de ataque contra el objetivo tienen Ventaja.  \n• El objetivo emite Luz Brillante en un radio de 20 pies y no puede beneficiarse de la condición Invisible.  \n• Al comienzo de cada uno de los turnos del objetivo, este recibe un daño Radiante igual a tu nivel Mago.\n\nLa criatura repite la salvación al final de cada uno de sus turnos, finalizando el efecto si tiene éxito.  \nUna vez que hayas maldecido a una criatura usando esta función, no podrás volver a hacerlo hasta que termines un descanso largo o gastes un nivel 6+ espacio de conjuro (no se requiere ninguna acción)."
       }
     ],
     "spells": null,

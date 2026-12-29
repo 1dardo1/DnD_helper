@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-16T10:37:19+00:00",
+  "generatedAt": "2026-12-29T14:08:34+00:00",
   "sources": {
     "2014": "https://dnd5e.wikidot.com",
     "2024": "https://dnd2024.wikidot.com",
@@ -8,13 +8,13 @@
   },
   "counts": {
     "class": 14,
-    "subclass": 192,
+    "subclass": 194,
     "option": 167,
-    "spell": 641,
+    "spell": 644,
     "feat": 313,
     "species": 89,
-    "background": 61,
-    "item": 1369,
+    "background": 63,
+    "item": 1372,
     "rule": 107,
     "monster": 331
   },
@@ -24,7 +24,7 @@
       "2014": 1
     },
     "subclass": {
-      "2024": 105,
+      "2024": 107,
       "2014": 87
     },
     "option": {
@@ -32,7 +32,7 @@
       "2014": 44
     },
     "spell": {
-      "2024": 469,
+      "2024": 472,
       "2014": 172
     },
     "feat": {
@@ -44,10 +44,10 @@
       "2014": 59
     },
     "background": {
-      "2024": 61
+      "2024": 63
     },
     "item": {
-      "2024": 730,
+      "2024": 733,
       "2014": 639
     },
     "rule": {
@@ -58,13 +58,13 @@
       "2024": 331
     }
   },
-  "pagesDownloaded": 0,
+  "pagesDownloaded": 3890,
   "downloadFailures": 0,
-  "parseFailures": 3,
-  "translatedAt": "2026-12-29T13:06:59+00:00",
+  "parseFailures": 2,
+  "translatedAt": "2026-12-29T14:15:09+00:00",
   "translation": {
     "es": {
-      "texts": 20677,
+      "texts": 20756,
       "untranslated": 0,
       "requests": 0,
       "complete": true

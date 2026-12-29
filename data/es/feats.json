@@ -4905,7 +4905,7 @@
     "name": "Lucha en manada",
     "edition": "2024",
     "source": "Lanzamientos de D&D Beyond – julio de 2026",
-    "description": "Cuando realizas un ataque cuerpo a cuerpo con un arma o un ataque sin armas contra una criatura, obtienes una bonificación de +1 a la tirada de daño si al menos uno de tus aliados está a 5 pies de la criatura y el aliado no tiene la condición de Incapacitado. Si al menos un aliado dentro de 5 pies de la criatura también tiene esta dote y no tiene la condición de Incapacitado, esta bonificación aumenta a +2.",
+    "description": "Cuando dañas a una criatura con un ataque cuerpo a cuerpo, obtienes una bonificación al daño igual a la mitad de tu bonificador de competencia si al menos uno de tus aliados está a 5 pies de la criatura y ese aliado no tiene la condición de Incapacitado. Si al menos un aliado dentro de 5 pies de tu objetivo también tiene esta dote, y ese aliado no tiene la condición de Incapacitado, esta bonificación es igual a tu bonificador de competencia.",
     "url": "https://dnd2024.wikidot.com/feat:pack-fighting",
     "category": "fighting-style",
     "prerequisites": {
@@ -5930,7 +5930,7 @@
     "name": "Combatiente cambiante",
     "edition": "2024",
     "source": "DND Beyond Drops - julio de 2026",
-    "description": "Obtienes los siguientes beneficios.\n\n**Puntuación de característica Incremento.** Incrementa tu puntuación de Fuerza o Destreza en 1, hasta un máximo de 20.\n\n**Golpe de dominó.** Cuando golpeas a una criatura con un arma y activas la propiedad de maestría Empujar para empujar a esa criatura a un espacio ocupado por una criatura grande o más pequeña, puedes forzar a las criaturas a colisionar. Cada criatura obtiene una Destreza tirada de salvación (CD 8 más el modificador de habilidad de la puntuación aumentada por esta hazaña y tu bonificador de competencia), recibiendo 1d10 de daño contundente en una salvación fallida.\n\n**Salto intrépido.** Cuando realizas un salto largo, te mueves al menos 10 pies inmediatamente antes del salto y aterrizas en un espacio a 5 pies de dos o más enemigos, las tiradas de ataque realizadas contra ti tienen desventaja hasta el comienzo de tu siguiente turno.",
+    "description": "Obtienes los siguientes beneficios.\n\n**Puntuación de característica Incremento.** Incrementa tu puntuación de Fuerza o Destreza en 1, hasta un máximo de 20.\n\n**Golpe de dominó.** Cuando golpeas a una criatura con un arma y activas la propiedad de maestría Empujar para empujar a esa criatura a un espacio ocupado por una criatura grande o más pequeña, puedes forzar a las criaturas a colisionar. Cada criatura obtiene una Destreza tirada de salvación (CD 8 más el modificador de habilidad de la puntuación aumentada por esta hazaña y tu bonificador de competencia), recibiendo 1d10 de daño contundente en una salvación fallida.\n\n**Salto intrépido.** Cuando realizas un salto largo y aterrizas en un espacio a 5 pies de dos o más enemigos, las tiradas de ataque realizadas contra ti tienen desventaja hasta el comienzo de tu siguiente turno.",
     "url": "https://dnd2024.wikidot.com/feat:shifting-combatant",
     "category": "general",
     "prerequisites": {
