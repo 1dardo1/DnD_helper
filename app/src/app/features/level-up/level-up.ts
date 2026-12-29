@@ -271,7 +271,9 @@ export class LevelUp {
       ...g,
       entry,
       sub,
-      subclasses: this.shown(subclassesFor(cls.id, [...d.rules.subclasses.values()])),
+      subclasses: this.shown(
+        subclassesFor(cls.id, [...d.rules.subclasses.values()], [entry.subclassId]),
+      ),
       // by level required, then by the name shown
       optionGroups: g.optionGroups.map((og) => ({ ...og, options: this.shown(og.options) })),
       spellLists: sl,

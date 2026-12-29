@@ -126,6 +126,10 @@ Attribution 4.0 International License. La app lo dice en el pie del compendio y 
 - **`successors.yaml`**: cambios de nombre entre 2014 y 2024 que no se pueden deducir
   (p. ej. *Totem Warrior → Wild Heart*). El informe tiene una sección *Posibles sucesores por revisar*
   con candidatos.
+- **`superseded.yaml`**: subclases repetidas con otro nombre (casi siempre un borrador de Unearthed Arcana).
+  No se quitan: quedan marcadas con `supersededBy` y la app no las ofrece ni las lista, pero los
+  personajes que ya las tienen las conservan. `python -m dndscraper.superseded` lo aplica sin red. Si un
+  nombre deja de existir, sale como aviso en el informe y el validador comprueba las referencias.
 - **`multiclass.yaml`**: lo que da multiclasear en las clases cuyo texto no lo dice (Blood Hunter). Una
   clase nueva sin texto ni entrada en la tabla recibe una estimación (armaduras salvo pesada, armas
   marciales si todas sus armas lo son) marcada como `origin: estimate`, que la app avisa.

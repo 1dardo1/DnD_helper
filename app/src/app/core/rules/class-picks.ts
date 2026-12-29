@@ -1,5 +1,5 @@
 import { Character } from '../models/character';
-import { DndClass, Feature, Item, Subclass } from '../models/compendium';
+import { DndClass, Feature, Item, Subclass, isCurrent } from '../models/compendium';
 import { SpeciesPick, SpeciesTraitView, WEAPON_PREFIX } from './species-picks';
 import {
   TraitChoiceSplit,
@@ -245,6 +245,7 @@ function subclassChoice(text: string, related: ReadonlyMap<string, Subclass>): F
     preamble: text,
     tail: '',
     options: subs.map((s) => ({ name: s.name, text: '' })),
+    older: subs.filter((s) => !isCurrent(s)).map((s) => s.name),
     linked: 'subclass',
   };
 }
@@ -303,6 +304,8 @@ export interface FeatureSplit extends TraitChoiceSplit {
    * patron); 'subclass': they give the chosen subclass's benefits (Theurgy's domain).
    */
   linked?: 'bold' | 'subclass';
+  /** Options no longer offered (older versions of a subclass), still valid if already chosen. */
+  older?: string[];
 }
 
 /** "one of the following [sacred roles|options|feature options] of your choice". */
@@ -526,14 +529,16 @@ export function classFeatureViews(
         // each option says what it gives in the features that depend on it
         split = {
           ...split,
-          options: split.options.map((o) => ({
-            name: o.name,
-            text: [...dependents]
-              .map(([g, d]) => ({ g, said: d.summary(o.name) }))
-              .filter((x) => x.said)
-              .map((x) => `**${x.g.name} (${x.g.level}).** ${x.said}`)
-              .join('\n\n'),
-          })),
+          options: split.options
+            .filter((o) => o.name === master!.chosen || !split!.older?.includes(o.name))
+            .map((o) => ({
+              name: o.name,
+              text: [...dependents]
+                .map(([g, d]) => ({ g, said: d.summary(o.name) }))
+                .filter((x) => x.said)
+                .map((x) => `**${x.g.name} (${x.g.level}).** ${x.said}`)
+                .join('\n\n'),
+            })),
         };
       const chosenName = choices.traitChoices?.[key] ?? null;
       const chosen = dependent

@@ -11,6 +11,7 @@ import re
 import sys
 from pathlib import Path
 
+from . import superseded
 from .common import EXCLUDED_CLASSES
 from .pipeline import FILES as WIKI_FILES
 
@@ -120,6 +121,11 @@ def validate(root: Path) -> list[str]:
             errors.append(f"subclass '{e['id']}': unknown class '{e['classId']}'")
         if any(not isinstance(f.get("level"), int) or not 1 <= f["level"] <= 20 for f in e["features"]):
             errors.append(f"subclass '{e['id']}': feature without a valid level")
+    try:
+        rules = superseded.load(root / superseded.PATH)
+        errors.extend(superseded.errors_in(data["subclass"], rules))
+    except (KeyError, TypeError, ValueError) as e:
+        errors.append(f"superseded.yaml: {e!r}")
     for e in data["class"]:
         if len(e["progression"].get("rows", [])) != 20:
             errors.append(f"class '{e['id']}': progression doesn't have 20 levels")
@@ -188,6 +194,10 @@ def validate(root: Path) -> list[str]:
                 if any(x in e.get("url", "") for x in EXCLUDED_URLS):
                     errors.append(f"es/{f}.json[{e.get('id')}]: excluded page made it into the data ({e['url']})")
                 errors.extend(excluded_class_errors(f"es/{f}.json[{e.get('id')}]", e))
+                if t == "subclass":
+                    en = index.get((t, e.get("id")), {}).get(superseded.FIELD)
+                    if e.get(superseded.FIELD) != en:
+                        errors.append(f"es/{f}.json[{e.get('id')}]: {superseded.FIELD} differs from the English one")
     missing_feats = sorted({e["featId"] for e in data["background"] if e.get("featId") and e["featId"] not in feat_ids})
     if len(missing_feats) > 5:
         errors.append(f"backgrounds reference unknown feats: {missing_feats}")

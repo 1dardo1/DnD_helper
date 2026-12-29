@@ -3631,7 +3631,8 @@
     "spellcasting": null,
     "adjustments": [
       "Los niveles se trasladaron a los niveles de subclase 2024 Clérigo [3, 6, 17] (1→3, 2→3, 8→17)"
-    ]
+    ],
+    "supersededBy": "cleric/peace-domain"
   },
   {
     "id": "cleric/war-domain",
@@ -5370,7 +5371,8 @@
       }
     ],
     "spells": null,
-    "spellcasting": null
+    "spellcasting": null,
+    "supersededBy": "fighter/cavalier-ua"
   },
   {
     "id": "fighter/monster-hunter",
@@ -5460,7 +5462,8 @@
       }
     ],
     "spells": null,
-    "spellcasting": null
+    "spellcasting": null,
+    "supersededBy": "fighter/psi-warrior"
   },
   {
     "id": "fighter/psi-warrior",
@@ -5548,7 +5551,8 @@
       }
     ],
     "spells": null,
-    "spellcasting": null
+    "spellcasting": null,
+    "supersededBy": "fighter/psi-warrior"
   },
   {
     "id": "fighter/purple-dragon-knight-ua",
@@ -6537,7 +6541,8 @@
       }
     ],
     "spells": null,
-    "spellcasting": null
+    "spellcasting": null,
+    "supersededBy": "monk/warrior-of-intoxication-ua"
   },
   {
     "id": "monk/way-of-the-kensei",
@@ -7007,7 +7012,8 @@
         ]
       }
     ],
-    "spellcasting": null
+    "spellcasting": null,
+    "supersededBy": "paladin/oath-of-glory"
   },
   {
     "id": "paladin/oath-of-redemption",
@@ -7845,7 +7851,8 @@
         ]
       }
     ],
-    "spellcasting": null
+    "spellcasting": null,
+    "supersededBy": "ranger/gloom-stalker"
   },
   {
     "id": "ranger/drakewarden",
@@ -9175,7 +9182,8 @@
       }
     ],
     "spells": null,
-    "spellcasting": null
+    "spellcasting": null,
+    "supersededBy": "rogue/phantom"
   },
   {
     "id": "rogue/scion-of-the-three",
@@ -10006,7 +10014,8 @@
     "spellcasting": null,
     "adjustments": [
       "Los niveles se trasladaron a los niveles de subclase 2024 Hechicero [3, 6, 14, 18] (1→3)"
-    ]
+    ],
+    "supersededBy": "sorcerer/divine-soul"
   },
   {
     "id": "sorcerer/favored-soul-ua",
@@ -10267,7 +10276,8 @@
     "spellcasting": null,
     "adjustments": [
       "Los niveles se trasladaron a los niveles de subclase 2024 Hechicero [3, 6, 14, 18] (1→3)"
-    ]
+    ],
+    "supersededBy": "sorcerer/aberrant-sorcery"
   },
   {
     "id": "sorcerer/pyromancy",
@@ -11200,7 +11210,8 @@
     "spellcasting": null,
     "adjustments": [
       "Los niveles se trasladaron a los niveles de subclase 2024 Brujo [3, 6, 10, 14] (1→3)"
-    ]
+    ],
+    "supersededBy": "warlock/the-fathomless"
   },
   {
     "id": "warlock/primordial-patron-ua",
@@ -11576,7 +11587,8 @@
     "spellcasting": null,
     "adjustments": [
       "Los niveles se trasladaron a los niveles de subclase 2024 Brujo [3, 6, 10, 14] (1→3)"
-    ]
+    ],
+    "supersededBy": "warlock/hexblade-patron-ua6-26-06-25"
   },
   {
     "id": "warlock/the-noble-genie-ua",
@@ -11655,7 +11667,8 @@
     "spellcasting": null,
     "adjustments": [
       "Los niveles se trasladaron a los niveles de subclase 2024 Brujo [3, 6, 10, 14] (1→3)"
-    ]
+    ],
+    "supersededBy": "warlock/the-genie"
   },
   {
     "id": "warlock/the-raven-queen",
@@ -11951,7 +11964,8 @@
     "spellcasting": null,
     "adjustments": [
       "Los niveles se trasladaron a los niveles de subclase 2024 Brujo [3, 6, 10, 14] (1→3)"
-    ]
+    ],
+    "supersededBy": "warlock/celestial-patron"
   },
   {
     "id": "warlock/undead-patron",
