@@ -33,6 +33,7 @@ export class SheetPdfService {
       this.compendium.all('spell'),
       import('./sheet-pdf-render'),
     ]);
+    await this.data.settled(); // the texts are read once, here
     const input = buildSheetPdfInput({
       character,
       sheet: computeSheet(character, rules),

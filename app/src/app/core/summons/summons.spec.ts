@@ -18,6 +18,7 @@ import {
   maxSlotOf,
   resolveOption,
   slotLevelOf,
+  summonNeedsOf,
   summonSourcesOf,
 } from './catalog';
 import { SummonContext, conditionHolds, evalSum, resolveText } from './resolve';
@@ -513,10 +514,13 @@ describe('characters', () => {
   }
   const sourcesOf = (c: Character) => {
     const sheet = computeSheet(c, rules);
-    return {
-      sheet,
-      sources: summonSourcesOf(c, sheet, rules.subclasses as never, catalog),
-    };
+    const subclasses = rules.subclasses as never;
+    const sources = summonSourcesOf(c, sheet, subclasses, catalog);
+    // the sheet reads only the character's own spells, and the monsters if they are needed
+    const needs = summonNeedsOf(c, sheet, subclasses, allSpells);
+    const own = buildCatalog(needs.spells, needs.monsters ? allMonsters : []);
+    expect(summonSourcesOf(c, sheet, subclasses, own)).toEqual(sources);
+    return { sheet, sources };
   };
 
   it('a Druid with Summon Beast, Conjure Animals and Find Familiar', () => {

@@ -70,6 +70,10 @@ interface Printing {
   traits: Feature[];
 }
 
+/** The types whose page names a class, and those that also name a subclass. */
+const WITH_CLASSES: ReadonlySet<EntryType> = new Set(['class', 'subclass', 'option', 'spell']);
+const WITH_SUBCLASSES: ReadonlySet<EntryType> = new Set(['class', 'subclass', 'option']);
+
 @Component({
   selector: 'app-entry-detail',
   imports: [
@@ -124,8 +128,11 @@ export class EntryDetail {
       id: this.id(),
       revision: this.homebrew.revision(),
     }),
-    loader: ({ params }) =>
-      this.compendium.get(params.type, params.id) as Promise<Entry | undefined>,
+    loader: async ({ params }) => {
+      const entry = (await this.compendium.get(params.type, params.id)) as Entry | undefined;
+      await this.data.drawOnce();
+      return entry;
+    },
   });
 
   /** Subclasses of the class being shown (without the older versions of another one). */
@@ -192,10 +199,11 @@ export class EntryDetail {
 
   /** Names of the entries linked from here: class and subclass by id, spell id by name. */
   private readonly lookups = resource({
-    loader: async () => {
+    params: () => this.entryType(),
+    loader: async ({ params: type }) => {
       const [classes, subclasses, spells] = await Promise.all([
-        this.compendium.all('class'),
-        this.compendium.all('subclass'),
+        WITH_CLASSES.has(type) ? this.compendium.all('class') : [],
+        WITH_SUBCLASSES.has(type) ? this.compendium.all('subclass') : [],
         this.compendium.all('spell'),
       ]);
       return {

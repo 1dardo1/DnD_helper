@@ -30,6 +30,6 @@ export function worthPreloading(connection: Connection | undefined): boolean {
   return !/(^|-)2g$/.test(connection?.effectiveType ?? '');
 }
 
-function connectionOf(nav: Navigator): Connection | undefined {
+export function connectionOf(nav: Navigator): Connection | undefined {
   return (nav as Navigator & { connection?: Connection }).connection;
 }

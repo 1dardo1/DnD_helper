@@ -8,17 +8,17 @@ import { RulesData } from './engine';
 export class RulesDataService {
   private readonly compendium = inject(CompendiumService);
 
-  async load(): Promise<RulesData> {
+  /** `shown: false`: only for the numbers (the character list), see CompendiumService.all(). */
+  async load(use = { shown: true }): Promise<RulesData> {
     const [classes, subclasses, species, backgrounds, feats, items, options] = await Promise.all([
-      this.compendium.all('class'),
-      this.compendium.all('subclass'),
-      this.compendium.all('species'),
-      this.compendium.all('background'),
-      this.compendium.all('feat'),
-      this.compendium.all('item'),
-      this.compendium.all('option'),
+      this.compendium.all('class', use),
+      this.compendium.all('subclass', use),
+      this.compendium.all('species', use),
+      this.compendium.all('background', use),
+      this.compendium.all('feat', use),
+      this.compendium.all('item', use),
+      this.compendium.all('option', use),
     ]);
-    const byId = <T extends { id: string }>(xs: T[]) => new Map(xs.map((x) => [x.id, x]));
     return {
       classes: byId(classes),
       subclasses: byId(subclasses),
@@ -29,4 +29,13 @@ export class RulesDataService {
       options: byId(options),
     };
   }
+}
+
+/** The tables already built: the compendium gives the same list until its data changes. */
+const tables = new WeakMap<object, Map<string, unknown>>();
+
+function byId<T extends { id: string }>(list: T[]): Map<string, T> {
+  let table = tables.get(list) as Map<string, T> | undefined;
+  if (!table) tables.set(list, (table = new Map(list.map((x) => [x.id, x]))));
+  return table;
 }

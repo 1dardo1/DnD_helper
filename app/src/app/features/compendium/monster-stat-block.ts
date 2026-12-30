@@ -127,6 +127,10 @@ export class MonsterStatBlock {
 
   protected readonly signed = signed;
 
+  constructor() {
+    this.data.need('item'); // the names of its armor and gear
+  }
+
   private t(key: string, params?: Record<string, string | number>): string {
     return this.i18n.t(key as never, params);
   }

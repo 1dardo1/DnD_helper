@@ -9,6 +9,7 @@ import esSpells from '../../../../../data/es/spells.json';
 import species from '../../../../../data/species.json';
 import spells from '../../../../../data/spells.json';
 import { CompendiumService } from '../../core/compendium/compendium.service';
+import { fakeCompendium } from '../../core/compendium/compendium.testing';
 import { Species, Spell } from '../../core/models/compendium';
 import { SettingsService } from '../../core/settings/settings.service';
 import { MarkdownPipe } from '../markdown.pipe';
@@ -142,10 +143,7 @@ describe('SpellLinksPipe and the spell pop-up', () => {
         provideRouter([]),
         {
           provide: CompendiumService,
-          useValue: {
-            all: async (type: string) => (type === 'spell' ? SPELLS : []),
-            translated: async () => [],
-          },
+          useValue: fakeCompendium({ spell: SPELLS }),
         },
       ],
     });
@@ -202,10 +200,7 @@ describe('SpellLinksService in Spanish', () => {
         provideRouter([]),
         {
           provide: CompendiumService,
-          useValue: {
-            all: async (type: string) => (type === 'spell' ? SPELLS : []),
-            translated: async (type: string) => (type === 'spell' ? esSpells : []),
-          },
+          useValue: fakeCompendium({ spell: SPELLS }, { spell: esSpells }),
         },
       ],
     });

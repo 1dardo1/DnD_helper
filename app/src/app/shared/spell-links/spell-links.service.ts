@@ -66,6 +66,8 @@ export class SpellLinksService {
   private readonly current = computed(() => {
     const spells = this.spells();
     if (!spells) return null;
+    // the other names on their way: every new linker goes through all the texts on screen again
+    if (ALIASES[this.i18n.language()] && !this.aliases()[this.i18n.language()]) return null;
     // the translated names change with the language and once the translations are loaded
     const language = this.data.shownLanguage();
     const aliases = new Map<string, string[]>();
@@ -145,7 +147,10 @@ export class SpellLinksService {
     this.aliasesAsked.add(language);
     ALIASES[language]().then(
       (names) => this.aliases.update((a) => ({ ...a, [language]: names })),
-      () => this.aliasesAsked.delete(language),
+      () => {
+        this.aliases.update((a) => ({ [language]: {}, ...a }));
+        this.aliasesAsked.delete(language);
+      },
     );
   }
 

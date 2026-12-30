@@ -160,7 +160,9 @@ export function defaultOrder<T>(
   speciesName: (id: string) => string = (id) => id,
   className: (id: string) => string = (id) => id,
 ): T[] {
-  const byName = [...items].sort((a, b) => shownName(a).localeCompare(shownName(b)));
+  // each name once: a sort asks for them thousands of times
+  const names = new Map(items.map((e) => [e, shownName(e)]));
+  const byName = [...items].sort((a, b) => names.get(a)!.localeCompare(names.get(b)!));
   const keys = new Map(byName.map((e) => [e, key((e ?? {}) as Entry)]));
   // racial feats by the species they require; subclasses by their class
   const group = new Map(

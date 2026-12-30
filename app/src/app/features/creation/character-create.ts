@@ -287,6 +287,7 @@ export class CharacterCreate implements LeaveCheck {
         this.compendium.all('option'),
         this.compendium.getMeta(),
       ]);
+      await this.dataText.drawOnce();
       const sorted = <T extends { name: string }>(xs: Iterable<T>) =>
         [...xs].sort((a, b) => a.name.localeCompare(b.name));
       return {

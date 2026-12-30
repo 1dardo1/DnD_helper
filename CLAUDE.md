@@ -38,6 +38,9 @@ fijada en `.github/workflows/{pages,apk}.yml` y en `app/src/app/core/settings/se
 - Nombres en español ya decididos por el usuario (no "corregir"): "Tiflin", "Caballero
   sobrenatural", "Cuchillo del alma".
 - Antes de empujar: skill `verificar` (tests, prettier, glosario, build de producción).
+- El compendio se carga por tipo: una pantalla traduce solo los tipos que pide con
+  `CompendiumService.all()`. Si muestra nombres de un tipo que no carga, llama a
+  `DataTextService.need(tipo)` o saldrán en inglés.
 
 ## Skills del proyecto (`.claude/skills/`)
 

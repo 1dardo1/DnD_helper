@@ -189,13 +189,15 @@ export class LevelUp {
   protected readonly data = resource({
     params: () => ({ id: this.id(), present: this.present() }),
     loader: async ({ params }) => {
-      const [record, rules, spells, options, meta] = await Promise.all([
-        this.store.get(params.id),
+      const [, rules, spells, options, meta] = await Promise.all([
+        this.store.load(),
         this.rules.load(),
         this.compendium.all('spell'),
         this.compendium.all('option'),
         this.compendium.getMeta(),
       ]);
+      await this.dataText.drawOnce();
+      const record = await this.store.get(params.id); // after the waits: the sync may change it
       const stored = record ? normalizeCharacter(record.character) : null;
       const spellsById = new Map(spells.map((s) => [s.id, s]));
       // an older character gets its spells assigned to classes now (as it is, before the level)
